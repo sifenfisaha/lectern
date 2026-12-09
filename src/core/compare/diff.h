@@ -12,6 +12,10 @@ struct DocumentDiff {
     int unchangedWords = 0;
     int removedWords = 0;
     int addedWords = 0;
+    /// The change each range belongs to, parallel to `removed` and `added`. A removal and the
+    /// addition that replaces it share an index. changes() reads these.
+    QVector<int> removedChange;
+    QVector<int> addedChange;
 
     bool identical() const { return removed.isEmpty() && added.isEmpty(); }
 };
@@ -28,8 +32,8 @@ DocumentDiff diffDocuments(const QVector<PageTextPtr> &left, const QVector<PageT
 struct Change {
     PageIndex leftPage = -1;  ///< -1 when the change only adds text on the right.
     PageIndex rightPage = -1; ///< -1 when the change only removes text from the left.
-    int leftBegin = 0;        ///< Start of the change on the left page, or of the text after it.
-    int rightBegin = 0;
+    int leftBegin = 0;        ///< Start of the change on the left page; 0 when leftPage is -1.
+    int rightBegin = 0;       ///< Start of the change on the right page; 0 when rightPage is -1.
 };
 
 /// The changes of a diff in document order. A removal and the addition that replaces it are
