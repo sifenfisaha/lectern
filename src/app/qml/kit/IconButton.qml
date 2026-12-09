@@ -1,0 +1,45 @@
+// A square button that shows one icon. Give it a `tip`: an icon alone does not say what it does.
+import QtQuick
+import QtQuick.Templates as T
+import Lectern
+
+T.AbstractButton {
+    id: control
+
+    property string iconName
+    property string tip
+    /// The key combination shown beside the tip, for example "Ctrl+F".
+    property string shortcut
+    property real iconSize: 17
+    property color iconColor: !enabled ? Theme.textFaint : checked ? Theme.accent : hovered ? Theme.text : Theme.textMuted
+    /// Draws the filled icon while checked.
+    property bool fillWhenChecked: true
+
+    implicitWidth: Theme.control
+    implicitHeight: Theme.control
+    hoverEnabled: true
+    focusPolicy: Qt.TabFocus
+    opacity: enabled ? 1 : 0.5
+
+    contentItem: Icon {
+        name: control.iconName
+        size: control.iconSize
+        color: control.iconColor
+        filled: control.checked && control.fillWhenChecked
+    }
+    background: Rectangle {
+        radius: Theme.radius
+        color: control.checked ? Theme.accentSoft : control.down ? Theme.pressed : control.hovered ? Theme.hover : "transparent"
+        Behavior on color { ColorAnimation { duration: Theme.fast } }
+        FocusRing { visible: control.visualFocus }
+    }
+    Loader {
+        active: control.tip !== "" && control.hovered && !control.down
+        sourceComponent: Tip {
+            parent: control
+            visible: true
+            text: control.tip
+            shortcut: control.shortcut
+        }
+    }
+}
