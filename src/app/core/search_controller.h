@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
 // Find in document: runs a query over the text as it is read, lists the matches, and marks
 // them on the page.
 #pragma once

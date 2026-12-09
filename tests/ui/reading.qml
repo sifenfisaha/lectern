@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
 // Time spent on a page is recorded and shows in the library.
 import QtQuick
 import Lectern

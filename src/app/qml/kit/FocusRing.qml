@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
 // The outline a control shows while it has keyboard focus.
 import QtQuick
 import Lectern

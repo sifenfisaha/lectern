@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
 // A PdfView that follows the theme: paper, ink and picture handling come from Theme. Use this
 // wherever pages are shown, so every view recolours the same way.
 import QtQuick

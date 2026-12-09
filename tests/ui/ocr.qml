@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
 // A PDF made of page images gets its text read automatically, so it can be searched and selected.
 import QtQuick
 import Lectern

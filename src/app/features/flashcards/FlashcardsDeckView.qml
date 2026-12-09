@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
 // The flashcards overview: what is due today, and each deck with its cards.
 import QtQuick
 import QtQuick.Templates as T

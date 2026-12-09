@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
 // What a screen shows when it has nothing yet: what belongs here and how to get it.
 import QtQuick
 import Lectern

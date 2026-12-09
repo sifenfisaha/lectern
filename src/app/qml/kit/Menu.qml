@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
 // A menu of MenuItem and MenuSeparator rows.
 import QtQuick
 import QtQuick.Effects

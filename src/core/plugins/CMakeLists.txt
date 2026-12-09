@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
 pkg_check_modules(LUA REQUIRED IMPORTED_TARGET lua)
 
 lectern_add_module(plugins

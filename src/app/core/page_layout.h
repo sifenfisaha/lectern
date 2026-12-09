@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
 // Where each page sits on the scrollable canvas. Pure geometry: no rendering, no Qt Quick.
 //
 // Canvas coordinates are logical pixels at the current zoom, origin at the canvas top-left.

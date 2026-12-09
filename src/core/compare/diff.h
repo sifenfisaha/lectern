@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
 // Word-level comparison of two documents. Pure functions.
 #pragma once
 

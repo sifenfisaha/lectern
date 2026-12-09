@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
 // A locked PDF asks for its password and opens with the right one.
 import QtQuick
 import Lectern

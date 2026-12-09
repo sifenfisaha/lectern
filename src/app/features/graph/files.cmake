@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
 # The library graph: every PDF of the library as a node, joined by links, mentions and likeness.
 list(APPEND LECTERN_APP_SOURCES
     features/graph/graph_controller.h features/graph/graph_controller.cpp

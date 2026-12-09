@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
 // The card editor. It opens on selected text with the quote in place (App.flashcardRequested),
 // on an existing card (Flashcards.editRequested), and with nothing at all for a card of one's own.
 import QtQuick

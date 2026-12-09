@@ -1,4 +1,5 @@
 #!/usr/bin/env bash
+# SPDX-License-Identifier: GPL-3.0-or-later
 # Regenerates the text module's fixture PDFs. Needs chromium and python3.
 #   prose.pdf  one A5 page: a heading, abbreviations and decimals, and two hand-made line-break hyphens.
 #   dense.pdf  one A4 page of three columns with about 1000 words; paragraph n starts with "Paranm".

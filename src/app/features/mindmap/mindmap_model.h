@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
 // The mind map of one open document, as rows the map view draws. Each row is a node whose
 // branch is unfolded, with where it was and where it is going, so that one progress value
 // animates every fold, unfold and rebuild.

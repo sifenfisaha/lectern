@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
 // The reader's own database: the library, reading history, flashcards and saved state.
 // One SQLite file. Use a Store from the thread that opened it.
 #pragma once

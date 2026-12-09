@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
 // The signer certificates inside a signed PDF, read from the bytes of its signatures.
 //
 // The sign module says who signed and whether the signature holds, but not when the signer's

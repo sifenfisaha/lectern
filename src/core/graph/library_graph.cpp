@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
 #include "graph/library_graph.h"
 
 #include <QFileInfo>

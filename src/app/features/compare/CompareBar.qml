@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
 // The bar above a comparison: stepping through the changes, what changed in numbers or how far
 // the reading has come, and the controls both sides share.
 import QtQuick

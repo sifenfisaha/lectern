@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
 // The graph's other two edge kinds, from real PDFs: a paper that names another without linking
 // to it (a mention) and papers that share their vocabulary (similar).
 import QtQuick

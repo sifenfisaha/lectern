@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
 // Every card in one list: search it, narrow it to a deck, edit, delete, or open a card's page.
 import QtQuick
 import QtQuick.Templates as T

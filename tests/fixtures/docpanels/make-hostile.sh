@@ -1,4 +1,5 @@
 #!/usr/bin/env bash
+# SPDX-License-Identifier: GPL-3.0-or-later
 # Builds hostile.pdf: twocol.pdf carrying attachments that a careless reader would mishandle.
 # A name that climbs out of the folder, two attachments that save under one name, a picture,
 # a nested PDF, a script, an archive, and a "text" file whose bytes are binary.

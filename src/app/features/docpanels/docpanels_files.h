@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
 // What an attached file is, and where it may be written. An attachment comes from whoever made
 // the PDF, so its name, declared type and bytes are checked here before anything reaches the disk.
 #pragma once

@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
 // The controls of reading aloud, shown while the reader speaks or explains why it cannot.
 import QtQuick
 import QtQuick.Effects

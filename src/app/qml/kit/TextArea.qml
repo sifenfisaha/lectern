@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
 // A text field of several lines. It grows with its text; put it in a Scroller to cap its height.
 import QtQuick
 import QtQuick.Templates as T

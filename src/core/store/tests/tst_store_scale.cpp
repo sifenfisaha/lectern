@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
 // A year of reading history: 200,000 five-second readings, then every stats query timed.
 #include "store/store.h"
 

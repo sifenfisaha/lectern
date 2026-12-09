@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
 // One plugin's sandboxed Lua state. Private to the plugins module.
 #pragma once
 

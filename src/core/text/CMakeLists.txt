@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
 lectern_add_module(text
     SOURCES page_text.h page_text.cpp
     DEPS lectern_base

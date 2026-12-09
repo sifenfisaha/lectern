@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
 // The small bar that appears by selected text: mark it, copy it, turn it into a card.
 import QtQuick
 import QtQuick.Effects

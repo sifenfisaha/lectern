@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
 // The main window: the rail, the tab strip, and the page of each open tab.
 import QtQuick
 import QtQuick.Dialogs

@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
 // A square button that shows one icon. Give it a `tip`: an icon alone does not say what it does.
 import QtQuick
 import QtQuick.Templates as T

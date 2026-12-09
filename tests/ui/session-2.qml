@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
 // Second half: a fresh start brings back the tabs and each document's place.
 import QtQuick
 import Lectern

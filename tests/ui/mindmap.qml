@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
 // The mind map of book.pdf: a node for every heading, folding, jumping to a chapter, a new
 // highlight landing under its heading, the keyboard, panning and zooming, the Markdown copy and
 // the saved image. Expected values come from the PDF itself, read with qpdf and pdfinfo.

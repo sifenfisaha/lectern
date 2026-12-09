@@ -1,4 +1,5 @@
 #!/usr/bin/env bash
+# SPDX-License-Identifier: GPL-3.0-or-later
 # Runs a command inside a private, invisible Wayland compositor and returns its exit status.
 # Used to drive the real app without touching the desktop:
 #

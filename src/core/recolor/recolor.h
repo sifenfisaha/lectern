@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
 // Page colour themes. The GPU does the recolouring in src/app/shaders/recolor.frag; this module
 // is the same arithmetic on the CPU (for colours the app draws itself, and for tests), plus the
 // detection of pictures that a dark theme must leave alone.

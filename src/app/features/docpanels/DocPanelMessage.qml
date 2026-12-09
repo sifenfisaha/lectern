@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
 // What a sidebar panel shows across its whole area: what it is doing, or what belongs here and
 // how to get it. Matches the messages of the sidebar's own panels.
 import QtQuick

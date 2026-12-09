@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
 // One side of a comparison: a header with the file and the page, the pages themselves, and
 // what the side shows while its document cannot be read yet.
 import QtQuick

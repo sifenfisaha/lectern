@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
 // A mind map of one document, generated from its headings and the reader's notes. Pure.
 #pragma once
 

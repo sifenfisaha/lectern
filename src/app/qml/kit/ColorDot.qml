@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
 // A round colour swatch that can be picked.
 import QtQuick
 import QtQuick.Templates as T

@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
 // The square that stands for an attached file: its type's icon on a quiet tile.
 import QtQuick
 import Lectern

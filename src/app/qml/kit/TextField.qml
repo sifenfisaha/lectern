@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
 // A one-line text field.
 import QtQuick
 import QtQuick.Templates as T

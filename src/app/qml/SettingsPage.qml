@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
 // Settings: appearance, reading, and where Lectern keeps its data.
 import QtQuick
 import Lectern

@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
 // Small pictures of pages for the library and the sidebar, as a QML image source:
 //
 //   Image { source: App.thumbnail(path, 0); sourceSize.width: 240 }

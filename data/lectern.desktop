@@ -1,0 +1,12 @@
+[Desktop Entry]
+Type=Application
+Name=Lectern
+GenericName=PDF Reader
+Comment=Read, annotate and study PDF documents
+Exec=lectern %F
+Icon=lectern
+Terminal=false
+Categories=Office;Viewer;
+MimeType=application/pdf;
+Keywords=pdf;reader;viewer;annotate;highlight;flashcards;
+StartupWMClass=lectern

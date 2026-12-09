@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
 // The text of an open document. Pages in view get their full text with character geometry.
 // Every page gets a slim copy (text, lines and blocks, no character boxes) once the background
 // pass reaches it, which is what search, the outline guess and the word counts read.

@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
 // The app's colours, sizes and timings. Every colour animates when the theme changes.
 pragma Singleton
 import QtQuick

@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
 // A row of exclusive choices. `options` is a list of { value, icon, text, tip }.
 import QtQuick
 import QtQuick.Templates as T

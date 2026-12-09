@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
 // A row of a list: an icon, a title, a second line, and a short note at the right.
 import QtQuick
 import QtQuick.Templates as T

@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
 // Digital signatures: checking the ones in a PDF and adding a new one.
 //
 // Signing identities (a certificate with its private key) live in an NSS database that

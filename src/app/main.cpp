@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
 #include "core/app.h"
 #include "core/driver.h"
 #include "core/render_service.h"
@@ -23,6 +24,7 @@ int main(int argc, char *argv[])
     QCoreApplication::setApplicationName(QStringLiteral("Lectern"));
     QCoreApplication::setApplicationVersion(QStringLiteral(LECTERN_VERSION));
     QGuiApplication::setDesktopFileName(QStringLiteral("lectern"));
+    QGuiApplication::setWindowIcon(QIcon(QStringLiteral(":/lectern.svg")));
 
     for (const char *font : {":/fonts/inter/InterVariable.ttf", ":/fonts/phosphor/Phosphor.ttf",
                              ":/fonts/phosphor/Phosphor-Fill.ttf"}) {

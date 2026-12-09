@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
 // The library lists what was opened, with covers, and the tab keys move between tabs.
 import QtQuick
 import Lectern

@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
 // Links inside the document jump, and back and forward retrace the jumps.
 import QtQuick
 import Lectern

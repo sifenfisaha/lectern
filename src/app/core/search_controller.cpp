@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
 #include "core/search_controller.h"
 
 #include "core/pdf_view.h"

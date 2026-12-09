@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
 // Shown in place of a page whose feature is not part of this build, or failed to load.
 import QtQuick
 import Lectern

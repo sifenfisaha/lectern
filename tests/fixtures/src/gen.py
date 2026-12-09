@@ -1,4 +1,5 @@
 #!/usr/bin/env python3
+# SPDX-License-Identifier: GPL-3.0-or-later
 """Writes the HTML sources for the generated test PDFs into the directory given as argv[1].
 
 The text is deterministic, so tests can assert on exact phrases and page positions.

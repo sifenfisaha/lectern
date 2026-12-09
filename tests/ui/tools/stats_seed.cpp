@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
 // Writes about ten weeks of believable reading into a Lectern library, ending now, so that
 // interface scenarios can look at a full stats screen. The documents are test fixtures.
 //

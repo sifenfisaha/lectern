@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
 # Reading stats: the "Reading stats" tab and the model that queries the library for it.
 list(APPEND LECTERN_APP_SOURCES features/stats/stats_model.h features/stats/stats_model.cpp)
 list(APPEND LECTERN_APP_QML

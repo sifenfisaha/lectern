@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
 pkg_check_modules(TESSERACT REQUIRED IMPORTED_TARGET tesseract)
 pkg_get_variable(TESSERACT_PREFIX tesseract prefix)
 

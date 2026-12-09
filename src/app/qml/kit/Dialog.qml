@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
 // A modal sheet in the middle of the window: a title, a body, and a row of buttons.
 //
 //   Dialog {

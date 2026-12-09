@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
 // The panel beside the graph that tells about the selected document and what it connects to.
 import QtQuick
 import QtQuick.Templates as T

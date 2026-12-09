@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
 // Connects the Lua plugin host to the running app. Plugins act on the document in front, their
 // commands join the command palette, and the Plugins page lists them, one row per plugin.
 #pragma once

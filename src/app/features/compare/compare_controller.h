@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
 // Side-by-side comparison of two documents: reads both texts, diffs them on a worker thread,
 // marks what was removed on the left and what was added on the right, steps through the
 // changes, and keeps the two views on the same passage while the reader scrolls either one.

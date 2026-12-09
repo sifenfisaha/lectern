@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
 // The open tabs.
 import QtQuick
 import QtQuick.Templates as T

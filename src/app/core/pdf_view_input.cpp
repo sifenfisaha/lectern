@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
 // Pointer, wheel and key handling of the page view, and what they do to the selection and the
 // annotations.
 #include "core/pdf_view.h"

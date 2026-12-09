@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
 // The flashcard feature's link to the library store. Every screen reads cards through it and
 // every change goes through it, so one signal tells them all to refresh.
 #pragma once

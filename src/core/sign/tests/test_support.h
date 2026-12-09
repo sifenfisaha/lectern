@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
 // Helpers shared by the sign tests: fixtures and the command-line tools that check the module
 // from outside.
 #pragma once

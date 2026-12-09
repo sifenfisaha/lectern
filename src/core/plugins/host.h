@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
 // Plugins: Lua scripts that add commands and react to what happens in the reader.
 //
 // A plugin is a folder with a plugin.lua that returns a table:

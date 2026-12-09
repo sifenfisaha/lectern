@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
 // Reading stats: the empty screen, reading time recorded live, then a library seeded with ten
 // weeks of reading, in every range and theme.
 import QtQuick

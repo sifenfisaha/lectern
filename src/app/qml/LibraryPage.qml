@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
 // The home page: every document the reader has opened, with where they left off.
 import QtQuick
 import QtQuick.Templates as T

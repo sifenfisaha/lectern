@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
 // One open document: its toolbar, its sidebar, and the pages.
 import QtQuick
 import QtQuick.Dialogs

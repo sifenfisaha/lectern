@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
 // Reading stats: how much, how fast and how regularly the reader reads, and where the time went.
 // The page is one list: the dashboard is its header and the history table its rows, so a long
 // history scrolls with the page and only the rows in view exist.

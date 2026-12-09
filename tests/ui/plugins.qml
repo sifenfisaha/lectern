@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
 // Plugins: the bundled ones load and run from the palette, a shortcut and the page; switching one
 // off removes its commands; plugins read highlights, hear events, show a panel and save a file;
 // a broken plugin and a runaway one say what happened.

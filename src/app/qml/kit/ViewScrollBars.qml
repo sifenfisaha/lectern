@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
 // The scroll bars of a PdfView. Fill the view's parent with it:
 //
 //   PageView { id: view; anchors.fill: parent }

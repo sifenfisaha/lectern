@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
 // Feeds the library graph. Reads the text, links and notes of every PDF of the library on the
 // render workers, caches what it read in the store, and builds the graph off the GUI thread.
 #pragma once

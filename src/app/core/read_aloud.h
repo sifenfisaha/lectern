@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
 // Reading aloud: speaks the document from the selection or the top of the view onwards, and
 // marks the sentence and the word being spoken on the page.
 #pragma once

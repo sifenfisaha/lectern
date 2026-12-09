@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
 // Runs the steps of a scenario file one after another. See tests/ui/README.md.
 //
 // A step is a function. What it returns says when the next step runs: nothing waits 200 ms,

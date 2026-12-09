@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
 // The list beside a comparison: every change with a few words before and after it. A click
 // brings the change into view on both sides.
 import QtQuick

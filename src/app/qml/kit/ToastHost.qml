@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
 // Shows short messages from App.toast() at the bottom of the window.
 import QtQuick
 import Lectern

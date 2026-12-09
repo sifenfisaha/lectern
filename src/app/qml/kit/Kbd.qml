@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
 // A key or key combination, drawn as a key cap: Kbd { text: "Ctrl+K" }.
 import QtQuick
 import Lectern

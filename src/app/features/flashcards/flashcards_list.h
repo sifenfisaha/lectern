@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
 // The cards the browser lists: every card or one deck's, narrowed by a search, newest first.
 // It follows changes row by row, so an edit or a delete keeps the list where the reader was.
 #pragma once

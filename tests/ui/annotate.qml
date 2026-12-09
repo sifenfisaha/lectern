@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
 // Highlights, ink and notes are written into the PDF itself.
 import QtQuick
 import Lectern

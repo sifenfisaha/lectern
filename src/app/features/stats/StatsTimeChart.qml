@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
 // Reading time per day or per week as bars, with today marked and the details of a hovered bar.
 import QtQuick
 import QtQuick.Shapes

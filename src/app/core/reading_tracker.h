@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
 // Measures reading: how long each page of a document is in front of an attentive reader.
 #pragma once
 

@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
 # The Lectern application: one executable, one QML module.
 #
 # The shell lives in core/ and qml/. Each folder under features/ adds one feature through a
@@ -72,6 +73,12 @@ qt_add_resources(lectern "lectern_fonts"
         "${CMAKE_SOURCE_DIR}/third_party/fonts/phosphor/regular.css"
 )
 
+qt_add_resources(lectern "lectern_icon"
+    PREFIX "/"
+    BASE "${CMAKE_SOURCE_DIR}/data"
+    FILES "${CMAKE_SOURCE_DIR}/data/lectern.svg"
+)
+
 target_include_directories(lectern PRIVATE
     "${CMAKE_CURRENT_SOURCE_DIR}"
     "${CMAKE_SOURCE_DIR}/src/core"
@@ -86,3 +93,12 @@ target_link_libraries(lectern PRIVATE
     lectern_base lectern_pdf lectern_text lectern_recolor lectern_ocr lectern_store lectern_search lectern_speech
     ${LECTERN_APP_LIBS}
 )
+
+# Installed layout: bin/lectern, share/lectern/plugins (the bundled plugins the app looks for
+# next to its binary), and the desktop entry and icon that put Lectern in the app menu.
+include(GNUInstallDirs)
+install(TARGETS lectern RUNTIME DESTINATION "${CMAKE_INSTALL_BINDIR}")
+install(DIRECTORY "${CMAKE_SOURCE_DIR}/plugins/" DESTINATION "${CMAKE_INSTALL_DATADIR}/lectern/plugins")
+install(FILES "${CMAKE_SOURCE_DIR}/data/lectern.desktop" DESTINATION "${CMAKE_INSTALL_DATADIR}/applications")
+install(FILES "${CMAKE_SOURCE_DIR}/data/lectern.svg" DESTINATION "${CMAKE_INSTALL_DATADIR}/icons/hicolor/scalable/apps")
+install(FILES "${CMAKE_SOURCE_DIR}/LICENSE" DESTINATION "${CMAKE_INSTALL_DATADIR}/licenses/lectern")

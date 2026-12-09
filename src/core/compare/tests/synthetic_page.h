@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
 // Builds PageText values by hand for tests, keeping the invariants stated in base/types.h.
 #pragma once
 

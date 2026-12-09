@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
 // One number of the stats screen: a label, the value with its units set small, and a caption.
 import QtQuick
 import Lectern

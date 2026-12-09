@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
 // First half of the restore check: leave two documents open in a particular state.
 import QtQuick
 import Lectern

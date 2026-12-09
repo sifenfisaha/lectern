@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
 // Runs PDF work off the UI thread. Each worker thread keeps its own pdf::View per document,
 // because a view may only be used from one thread at a time.
 #pragma once

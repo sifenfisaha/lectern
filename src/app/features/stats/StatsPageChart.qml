@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
 // Time on each page of one document, as one bar per page. A long document gets one bar per few
 // pages so that no bar is thinner than three pixels. Clicking a bar opens its first page.
 import QtQuick

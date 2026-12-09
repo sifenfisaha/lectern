@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
 lectern_add_module(graph
     SOURCES library_graph.h library_graph.cpp force_layout.cpp
     DEPS lectern_base

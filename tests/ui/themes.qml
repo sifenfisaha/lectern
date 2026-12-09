@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
 // Dark, sepia and high-contrast themes recolour the page; photographs keep their colours.
 import QtQuick
 import Lectern

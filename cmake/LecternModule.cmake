@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
 # lectern_add_module(<name> SOURCES <files...> [DEPS <targets...>] [TESTS <test sources...>])
 #
 # Declares the static library lectern_<name> from src/core/<name>. Headers are included

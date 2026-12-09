@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
 // What the compare page shows, built from the text of two documents: one entry per change for
 // the list and the marks, and the lines both documents share, which keep the two views on the
 // same passage. Pure, so it runs on a worker thread.

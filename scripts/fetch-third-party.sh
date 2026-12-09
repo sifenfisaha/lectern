@@ -1,4 +1,5 @@
 #!/usr/bin/env bash
+# SPDX-License-Identifier: GPL-3.0-or-later
 # Fetch the vendored third-party files into third_party/. Safe to rerun: existing files are kept.
 # Sources are pinned. The fonts are committed, so a normal build needs no network.
 # Usage: scripts/fetch-third-party.sh [--with-pico]

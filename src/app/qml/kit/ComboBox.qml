@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
 // A drop-down list. `model` is a list of strings, or of objects when `textRole` names the label.
 import QtQuick
 import QtQuick.Templates as T

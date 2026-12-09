@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
 // The numbers behind the reading stats screen. Every store query runs in refresh(), which runs
 // when the page comes to the front, when a filter changes, and shortly after reading is
 // recorded. Bindings only read the snapshots it leaves behind.

@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
 #include "docpanels_attachments.h"
 
 #include "core/app.h"

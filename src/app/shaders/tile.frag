@@ -1,4 +1,5 @@
 #version 440
+// SPDX-License-Identifier: GPL-3.0-or-later
 // Page recolouring. Keep this arithmetic identical to lectern::recolor::apply in
 // src/core/recolor/recolor.h, which documents the formula.
 layout(location = 0) in vec2 vTexCoord;

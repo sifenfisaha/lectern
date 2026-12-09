@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
 // Spaced-repetition scheduling for flashcards (FSRS-4.5 with its default weights).
 // Pure functions: the store persists the result.
 #pragma once

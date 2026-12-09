@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
 // A 300-heading book (tests/fixtures/mindmap/outline300.pdf): the map opens folded to its
 // chapters, then every branch unfolds, and the whole map pans and zooms for a second each.
 // Notes the time of every frame meanwhile; a frame over 16.7 ms is a dropped frame at 60 Hz.

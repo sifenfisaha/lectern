@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
 // Selecting text with the pointer in a two-column page follows the columns.
 import QtQuick
 import Lectern

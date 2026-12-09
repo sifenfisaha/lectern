@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
 // Draws the library graph on the scene graph and lets the reader move around it: pan, zoom,
 // drag a node, hover to see its neighbours, click to select, double-click to open.
 #pragma once

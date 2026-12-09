@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
 // Reading aloud marks the sentence and the word being spoken, and follows along.
 // Run with LECTERN_SPEECH_BACKEND=mock: the mock voice makes no sound but keeps time.
 import QtQuick

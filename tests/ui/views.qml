@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
 // Single, continuous and 2x2 grid views, and zoom.
 import QtQuick
 import Lectern

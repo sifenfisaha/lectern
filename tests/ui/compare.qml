@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
 // Side-by-side comparison: two versions of one memo, then a file with itself, a locked file, a
 // broken file and a scanned file.
 import QtQuick

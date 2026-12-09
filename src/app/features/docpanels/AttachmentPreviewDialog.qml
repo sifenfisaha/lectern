@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
 // Shows an attached text or picture without leaving the document.
 import QtQuick
 import QtQuick.Templates as T

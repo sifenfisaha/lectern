@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
 // The files attached to a document, as a list the sidebar shows, and what the reader can do with
 // each: view it, save it, or hand it to another app.
 #pragma once

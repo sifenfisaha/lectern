@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
 // One node of the mind map: the document in the middle, a heading, a highlight or a note. Its
 // place comes from the model; the connectors and the lines under headings are MindMapEdges.
 import QtQuick

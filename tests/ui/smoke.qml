@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
 // Opens a document and looks at the main window.
 import QtQuick
 import Lectern

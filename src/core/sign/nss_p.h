@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
 // The NSS side of the module, in Qt types, for the code that drives Poppler.
 #pragma once
 

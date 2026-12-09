@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
 // A 3008-page file opens at once, scrolls smoothly and jumps anywhere.
 import QtQuick
 import Lectern
@@ -22,35 +23,49 @@ QtObject {
         () => {
             Driver.check(Date.now() - started < 2500, "the first page is drawn " + (Date.now() - started) + " ms after asking")
             Driver.clickItem(view)
-            Driver.startFrameLog()
         },
-        // Sixty wheel notches in a second and a half, as a hand on a wheel does.
+        // Sixty wheel notches in two and a half seconds, as a hand on a wheel does. Frames are
+        // timed from the first notch to the last, while the view is in motion the whole time:
+        // a gap between two frames of a window at rest is not a late frame.
         () => { wheelLeft = 60; return 20 },
         () => () => {
             const p = Driver.center(view)
             Driver.wheel(p.x, p.y, -1)
-            return --wheelLeft <= 0
+            if (wheelLeft === 60)
+                Driver.startFrameLog()
+            if (--wheelLeft > 0)
+                return false
+            stats = Driver.frameStats()
+            return true
         },
         () => () => !view.moving,
         () => {
-            const stats = Driver.frameStats()
             Driver.note("wheel scrolling: " + stats.frames + " frames, average " + stats.average.toFixed(1) + " ms, 95th percentile "
                         + stats.p95.toFixed(1) + " ms, longest " + stats.max.toFixed(1) + " ms")
             Driver.check(stats.frames > 60, "frames kept coming while scrolling")
-            Driver.check(stats.p95 < 34, "95% of frames arrived within two refresh intervals (" + stats.p95.toFixed(1) + " ms)")
+            Driver.check(stats.p95 < 20, "95% of frames arrived within 20 ms (" + stats.p95.toFixed(1) + " ms)")
+            Driver.check(stats.max < 50, "no frame took longer than 50 ms (" + stats.max.toFixed(1) + " ms)")
             Driver.check(view.currentPage > 3, "the wheel moved through the document, now on page " + (view.currentPage + 1))
             Driver.shot("bigdoc-scrolled")
-            Driver.startFrameLog()
         },
-        // Hold Page Down.
+        () => 600,
+        // Hold Page Down: forty presses, timed the same way.
         () => { keysLeft = 40; return 20 },
-        () => () => { Driver.key("PgDown"); return --keysLeft <= 0 },
+        () => () => {
+            Driver.key("PgDown")
+            if (keysLeft === 40)
+                Driver.startFrameLog()
+            if (--keysLeft > 0)
+                return false
+            stats = Driver.frameStats()
+            return true
+        },
         () => () => !view.moving,
         () => {
-            const stats = Driver.frameStats()
             Driver.note("Page Down held: " + stats.frames + " frames, average " + stats.average.toFixed(1) + " ms, 95th percentile "
                         + stats.p95.toFixed(1) + " ms, longest " + stats.max.toFixed(1) + " ms")
-            Driver.check(stats.p95 < 34, "paging stays smooth (" + stats.p95.toFixed(1) + " ms at the 95th percentile)")
+            Driver.check(stats.p95 < 20, "paging stays smooth (" + stats.p95.toFixed(1) + " ms at the 95th percentile)")
+            Driver.check(stats.max < 50, "no frame took longer than 50 ms while paging (" + stats.max.toFixed(1) + " ms)")
         },
         // Jump far by page number.
         () => { Driver.key("Ctrl+G") },
@@ -85,6 +100,7 @@ QtObject {
         () => () => view.currentPage === 3007,
         () => { Driver.check(true, "End goes to the last page") }
     ]
+    property var stats: ({})
     property int wheelLeft: 0
     property int keysLeft: 0
     property real dragFrom: 0

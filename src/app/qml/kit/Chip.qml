@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
 // A small pill: a filter that toggles, or a tag.
 import QtQuick
 import QtQuick.Templates as T

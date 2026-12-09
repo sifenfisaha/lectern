@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
 // Signs the document into a new file: who signs, how the signature shows, and where the signed
 // copy goes. The original file is never changed.
 import QtQuick

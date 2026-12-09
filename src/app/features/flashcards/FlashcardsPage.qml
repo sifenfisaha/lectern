@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
 // The Flashcards tab: the decks and what is due in each, a study session, and every card to
 // search, edit, delete or export.
 import QtQuick

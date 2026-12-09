@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
 // A row of a Menu: an icon, a label and the shortcut that does the same thing.
 import QtQuick
 import QtQuick.Templates as T

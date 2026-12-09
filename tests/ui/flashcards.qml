@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
 // Flashcards end to end: a card from selected text, a fill-in-the-blank card, a study session,
 // the card browser (search, edit, delete, open), and an export for Anki.
 import QtQuick

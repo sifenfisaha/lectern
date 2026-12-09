@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
 // Reads the words off page images, for PDFs that are scans without a text layer. Tesseract.
 #pragma once
 

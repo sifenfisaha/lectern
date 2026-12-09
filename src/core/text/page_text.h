@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
 // Turns the loose words of a page into ordered text, and answers geometric questions about it.
 // Pure functions: no engine, no I/O.
 #pragma once

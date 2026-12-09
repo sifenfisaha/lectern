@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
 // One study session: the due cards of a deck, one at a time, each shown, turned and graded.
 // A card graded Again comes back at the end of the same session.
 #pragma once

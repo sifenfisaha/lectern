@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
 #include "sign/nss_p.h"
 #include "sign/signatures.h"
 

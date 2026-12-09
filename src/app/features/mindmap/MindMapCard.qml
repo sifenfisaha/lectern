@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
 // What the pointer rests on, in full: a heading's whole title, or the whole passage of a
 // highlight with the reader's comment, and the page it is on.
 import QtQuick

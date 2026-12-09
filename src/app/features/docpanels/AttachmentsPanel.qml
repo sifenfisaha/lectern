@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
 // Attached files: the files a PDF carries inside it. A PDF opens in a tab, text and pictures
 // open in a preview, and anything else goes to another app once the reader agrees.
 import QtQuick

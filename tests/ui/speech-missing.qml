@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
 // Without a speech engine the reader says what to install instead of failing silently.
 import QtQuick
 import Lectern

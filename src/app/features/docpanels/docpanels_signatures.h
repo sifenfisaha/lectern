@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
 // Digital signatures for the sidebar: the list of a document's signatures, checked off the
 // interface thread, and the controller behind the signing dialog. All signature work goes
 // through the sign module, which prepares the certificate database before Poppler touches it.

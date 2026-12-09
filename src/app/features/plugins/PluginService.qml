@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
 // Runs the plugins for the whole window: starts the host, binds the commands' shortcuts, and
 // shows what plugins hand back (a side panel, a file to save).
 import QtCore

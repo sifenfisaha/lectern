@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
 // The connectors of a mind map, and the line under each heading below the top level, drawn as
 // one piece of geometry: a map of a few hundred headings costs one draw call.
 #pragma once

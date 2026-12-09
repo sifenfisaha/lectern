@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
 # Flashcards: the card editor that opens on selected text, and the page to study and browse cards.
 list(APPEND LECTERN_APP_SOURCES
     features/flashcards/flashcards.h features/flashcards/flashcards.cpp

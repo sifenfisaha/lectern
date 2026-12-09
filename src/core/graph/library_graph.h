@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
 // The graph that links the PDFs of a library to each other, and a force-directed layout for it.
 // Pure: the app supplies what it knows about each document.
 #pragma once

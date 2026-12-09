@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
 pkg_check_modules(SIGN_DEPS REQUIRED IMPORTED_TARGET poppler-qt6 nss)
 
 lectern_add_module(sign

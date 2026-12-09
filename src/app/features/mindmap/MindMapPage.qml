@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
 // The mind map of a document: its title in the middle, its headings branching to both sides,
 // and the reader's highlights and notes hanging under the headings they belong to. A click on a
 // node opens that place in the document.

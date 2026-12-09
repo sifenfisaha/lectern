@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
 // One Phosphor icon, by name: Icon { name: "book-open" }.
 import QtQuick
 import Lectern

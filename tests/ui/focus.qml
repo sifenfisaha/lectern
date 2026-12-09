@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
 // Focus mode hides every bar and menu and leaves the page.
 import QtQuick
 import Lectern

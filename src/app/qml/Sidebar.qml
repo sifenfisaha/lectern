@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
 // The panel beside a document: its outline, its annotations, search results, attached files
 // and signatures.
 import QtQuick

@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
 // A thin scroll bar that shows while its view moves or the pointer is over it.
 import QtQuick
 import QtQuick.Templates as T

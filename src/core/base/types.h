@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
 // Shared data shapes. Every module speaks in these types; none of them names Poppler, SQLite or QML.
 //
 // Geometry convention: page coordinates are PDF points (1/72 inch) measured from the

@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
 // One open PDF, as the UI thread sees it. The session owns the editable pdf::Document on a
 // private single-thread queue, keeps the annotation list with undo, and autosaves edits back
 // into the file.

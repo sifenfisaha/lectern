@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
 // The bar above a document: navigation, annotation tools, zoom, layout, and the less common
 // actions behind a menu.
 import QtQuick

@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
 // The details of a hovered bar: a title and one line of numbers.
 import QtQuick
 import Lectern

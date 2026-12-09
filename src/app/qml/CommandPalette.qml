@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
 // Ctrl+K: every command, open tab and library document, found by typing a few letters.
 import QtQuick
 import QtQuick.Templates as T

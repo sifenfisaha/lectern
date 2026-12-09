@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
 // Find in document: a field, the options, and the count of matches.
 import QtQuick
 import QtQuick.Effects

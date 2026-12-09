@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
 // Expected numbers come from the FSRS-4.5 formulas with the default weights, worked out by hand:
 // S0(G) = w[G-1], D0(G) = w4 - (G-3)*w5, R(t,S) = (1 + 19/81*t/S)^-0.5, interval = round(S).
 #include "store/scheduler.h"

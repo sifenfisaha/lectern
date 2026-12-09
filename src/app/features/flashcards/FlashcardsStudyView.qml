@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
 // A study session: one card at a time. Space or a click turns it; 1 to 4 grade it.
 import QtQuick
 import QtQuick.Templates as T

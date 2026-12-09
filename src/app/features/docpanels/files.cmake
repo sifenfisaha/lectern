@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
 # Attached files and digital signatures, two panels of the document sidebar.
 list(APPEND LECTERN_APP_SOURCES
     features/docpanels/docpanels_files.h features/docpanels/docpanels_files.cpp

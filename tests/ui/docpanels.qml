@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
 // Attached files and digital signatures in the document sidebar.
 //
 // Attachments: list, save (with pdfdetach as the reference), refuse to overwrite, preview text

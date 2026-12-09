@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
 list(APPEND LECTERN_APP_SOURCES
     features/plugins/plugins_manager.h features/plugins/plugins_manager.cpp)
 list(APPEND LECTERN_APP_QML

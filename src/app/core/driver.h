@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
 // Scripted runs of the real app: a scenario file clicks, types and takes screenshots through
 // the same event path as a person's input, then reports what held. Started with --drive.
 #pragma once

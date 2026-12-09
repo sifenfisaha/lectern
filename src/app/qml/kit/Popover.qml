@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
 // A floating panel with a soft shadow. The base of menus and dialogs.
 import QtQuick
 import QtQuick.Effects

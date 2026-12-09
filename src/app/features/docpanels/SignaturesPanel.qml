@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
 // Digital signatures: who signed this document and whether it is unchanged since, and a way to
 // sign it.
 import QtQuick

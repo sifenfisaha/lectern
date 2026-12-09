@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
 // A tooltip. IconButton and Button show one for their `tip`.
 import QtQuick
 import QtQuick.Templates as T

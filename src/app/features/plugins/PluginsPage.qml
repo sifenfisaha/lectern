@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
 // The Plugins tab: every plugin with its switch, the chosen one's commands, files and output,
 // and a short guide to writing one.
 import QtQuick

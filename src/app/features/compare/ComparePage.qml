@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
 // Two documents side by side. What the left one has and the right one lacks is marked on the
 // left, what the right one gained on the right, and both scroll together by their shared text.
 import QtQuick

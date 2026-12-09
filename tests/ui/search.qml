@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
 // Find in document: plain words, options, and pattern matching.
 import QtQuick
 import Lectern

@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
 // The only code that talks to the PDF engine (Poppler). Everything it returns is a base type.
 //
 // A PDF is opened twice over: one `Document` holds the edits and saves them, and any number

@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
 // List models behind the document sidebar: the outline and the annotations.
 #pragma once
 

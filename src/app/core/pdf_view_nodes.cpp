@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
 // Turns the page view's state into scene graph nodes. Runs on the render thread while the UI
 // thread waits, so it may read the view freely.
 //

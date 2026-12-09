@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
 // The library graph: its empty and lonely states, the six linked fixtures as a map, the
 // details panel, search, filters, camera, opening a document, a second visit from the cache,
 // reading a large file, a missing file, and frame times at 300 nodes.

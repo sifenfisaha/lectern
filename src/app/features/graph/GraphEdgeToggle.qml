@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
 // Shows or hides one kind of connection. It is also the legend: it draws the line the graph
 // uses for that kind.
 import QtQuick

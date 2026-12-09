@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
 """Writes the mind map's test PDFs. Run: python3 -I make-fixtures.py
 
 plain.pdf      one page of body text in one size, with no outline and no headings: the empty map.

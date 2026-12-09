@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
 // A button with a label, an icon, or both. `kind` is "primary", "secondary", "ghost" or "danger".
 import QtQuick
 import QtQuick.Templates as T

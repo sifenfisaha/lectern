@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
 // Opens on an annotation: its quoted text, a note to edit, its colour, and delete.
 import QtQuick
 import QtQuick.Templates as T

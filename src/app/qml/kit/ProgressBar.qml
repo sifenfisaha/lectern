@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
 // A thin bar filled to `value` (0 to 1).
 import QtQuick
 import Lectern

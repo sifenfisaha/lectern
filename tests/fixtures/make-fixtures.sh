@@ -1,4 +1,5 @@
 #!/usr/bin/env bash
+# SPDX-License-Identifier: GPL-3.0-or-later
 # Regenerates the test PDFs in this directory from src/. Needs chromium, qpdf, poppler-utils
 # and ImageMagick. The outputs are committed, so running the tests does not need this script.
 # big.pdf is not committed; this script builds it on demand.

@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
 // The library as a map: every PDF is a node, joined to the documents it links to, mentions or
 // resembles.
 import QtQuick

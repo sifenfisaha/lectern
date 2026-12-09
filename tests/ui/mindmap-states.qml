@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
 // The mind map's other states: a document with nothing to map, and a 3008-page book with no
 // outline of its own, whose headings are read from its text first and then make a huge map.
 // Records how long the huge map takes to unfold and how smoothly it moves.

@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
 // Text to speech with read-along: which sentence and which word is being spoken right now.
 #pragma once
 

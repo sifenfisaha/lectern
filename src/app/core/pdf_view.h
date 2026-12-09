@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
 // The page view: draws the pages of a document, scrolls and zooms them, and turns pointer
 // input into selections, annotations and navigation.
 //

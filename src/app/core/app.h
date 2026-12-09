@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
 // The application object the QML side talks to: open tabs, the library store, settings, and
 // the small services every screen needs.
 #pragma once
