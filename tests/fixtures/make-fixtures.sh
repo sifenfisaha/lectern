@@ -26,7 +26,8 @@ cp "$work/twocol.pdf" "$work/book.pdf" "$work/v1.pdf" "$work/v2.pdf" "$here/"
 
 # scanned.pdf: the scan source as page images only, with no text layer.
 pdftoppm -r 150 -png "$work/scan-source.pdf" "$work/scan"
-magick "$work"/scan-*.png -density 150 "$here/scanned.pdf"
+# The PNGs carry their density in pixels per centimetre, so the unit must be set with the value.
+magick "$work"/scan-*.png -units PixelsPerInch -density 150 "$here/scanned.pdf"
 
 # attachments.pdf: twocol.pdf with two embedded files.
 printf 'Meeting notes\nBring the lamp budget.\n' > "$work/notes.txt"
