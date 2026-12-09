@@ -6,3 +6,4 @@ compile_commands.json
 .qtcreator/
 # Pico speech engine sources are fetched but not built or committed until the licensing question is settled.
 /third_party/pico/
+/.worktrees/
