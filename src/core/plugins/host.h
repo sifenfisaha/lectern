@@ -77,6 +77,8 @@ struct Command {
     QString shortcut;
 };
 
+/// Calls that arrive while a script runs (from a HostApi method that makes the app emit an event,
+/// for example) wait until the script returns, then run in order.
 class Host : public QObject {
     Q_OBJECT
 
