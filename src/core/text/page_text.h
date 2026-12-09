@@ -39,6 +39,9 @@ TextRange selectionBetween(const PageText &text, const QPointF &anchor, const QP
 /// line at the full line height. Suited to drawing a selection and to storing highlight rects.
 QVector<QRectF> rectsFor(const PageText &text, int begin, int end);
 
+// The functions below read only the text, lines and blocks, so they accept a slim page
+// (PageText::hasGeometry() false). Those above need character boxes.
+
 /// Readable text with a map back to the page.
 struct MappedText {
     QString text;

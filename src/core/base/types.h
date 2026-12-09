@@ -61,6 +61,10 @@ struct PageText {
     QVector<TextBlock> blocks;
     bool fromOcr = false;
 
+    /// False for a slim copy, which keeps the text, lines and blocks but drops `boxes` to save
+    /// memory. Functions that need character geometry say so; the rest accept a slim page.
+    bool hasGeometry() const { return boxes.size() == text.size(); }
+
     bool isEmpty() const { return text.isEmpty(); }
 };
 using PageTextPtr = std::shared_ptr<const PageText>;
