@@ -63,7 +63,7 @@ Popover {
         list.push(command(qsTr("Theme: match the system"), "desktop", "", () => App.theme = "system"))
         for (const extra of App.extraCommands) {
             const id = extra.id
-            list.push(command(extra.title, extra.icon ?? "puzzle-piece", extra.shortcut ?? "", () => App.runExtraCommand(id), qsTr("Plugin")))
+            list.push(command(extra.title, extra.icon ?? "puzzle-piece", extra.shortcut ?? "", () => App.runExtraCommand(id), extra.group ?? qsTr("Plugin")))
         }
         for (let i = 0; i < App.tabs.count; ++i) {
             const tab = App.tabs.get(i)

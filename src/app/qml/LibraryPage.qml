@@ -132,6 +132,7 @@ Rectangle {
                                 clip: true
                                 Image {
                                     id: picture
+                                    objectName: "library-thumbnail"
                                     anchors.fill: parent
                                     source: card.missing ? "" : App.thumbnail(card.modelData.path, 0)
                                     sourceSize.width: 400

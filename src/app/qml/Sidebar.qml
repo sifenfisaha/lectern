@@ -238,6 +238,7 @@ Rectangle {
                         border.width: cell.current ? 2 : 1
                         border.color: cell.current ? Theme.accent : Theme.border
                         Image {
+                            objectName: "page-thumbnail"
                             anchors.fill: parent
                             anchors.margins: parent.border.width
                             source: App.thumbnail(sidebar.session.path, cell.index)

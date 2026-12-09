@@ -506,7 +506,7 @@ void App::start()
     if (m_started)
         return;
     int current = -1;
-    if (m_store) {
+    if (m_store && setting(QStringLiteral("restoreTabs"), true).toBool()) {
         const QJsonObject state = QJsonDocument::fromJson(m_store->value(QStringLiteral("session/tabs"))).object();
         for (const QJsonValue &value : state.value(QStringLiteral("tabs")).toArray()) {
             const QJsonObject entry = value.toObject();
@@ -629,6 +629,17 @@ QVariantList App::extraCommands() const
     return all;
 }
 
+void App::setBadge(const QString &kind, int count)
+{
+    if (m_badges.value(kind).toInt() == count)
+        return;
+    if (count > 0)
+        m_badges.insert(kind, count);
+    else
+        m_badges.remove(kind);
+    emit badgesChanged();
+}
+
 void App::setExtraCommands(const QString &source, const QVariantList &commands)
 {
     if (commands.isEmpty())
@@ -684,7 +695,9 @@ QString App::clipboardText() const
 
 bool App::writeTextFile(const QString &pathOrUrl, const QString &text)
 {
-    QSaveFile file(localPath(pathOrUrl));
+    const QString path = localPath(pathOrUrl);
+    QDir().mkpath(QFileInfo(path).absolutePath());
+    QSaveFile file(path);
     if (!file.open(QIODevice::WriteOnly))
         return false;
     file.write(text.toUtf8());

@@ -74,6 +74,8 @@ class App : public QObject {
     Q_PROPERTY(lectern::DocumentSession *activeSession READ activeSession NOTIFY activeViewChanged)
     Q_PROPERTY(QVariantList library READ library NOTIFY libraryChanged)
     Q_PROPERTY(QVariantList extraCommands READ extraCommands NOTIFY extraCommandsChanged)
+    /// Small counts shown on the rail's page buttons, by page kind: {"flashcards": 12}.
+    Q_PROPERTY(QVariantMap badges READ badges NOTIFY badgesChanged)
     Q_PROPERTY(QString version READ version CONSTANT)
 
 public:
@@ -147,6 +149,9 @@ public:
     /// optionally an icon and a shortcut. A source replaces its own earlier list.
     QVariantList extraCommands() const;
     Q_INVOKABLE void setExtraCommands(const QString &source, const QVariantList &commands);
+    QVariantMap badges() const { return m_badges; }
+    /// Shows `count` on the rail button of a page kind. Zero removes it.
+    Q_INVOKABLE void setBadge(const QString &kind, int count);
     /// Called by the command palette. The feature that added the command listens for
     /// extraCommandInvoked.
     Q_INVOKABLE void runExtraCommand(const QString &id);
@@ -192,6 +197,7 @@ signals:
     void documentOpened(lectern::DocumentSession *session);
     void documentClosed(lectern::DocumentSession *session);
     void extraCommandsChanged();
+    void badgesChanged();
     void documentCommandRequested(const QString &name);
     /// Reading time was added to the store. Screens that show stats refresh.
     void readingRecorded();
@@ -226,6 +232,7 @@ private:
     QStringList m_startupFiles;
     QHash<QString, QString> m_glyphs;
     QMap<QString, QVariantList> m_extraCommands;
+    QVariantMap m_badges;
     QTimer m_saveTabsTimer;
 };
 

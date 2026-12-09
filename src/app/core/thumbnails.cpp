@@ -48,7 +48,9 @@ QString cacheFile(const QString &path, int page, int width)
 
 QString ThumbnailProvider::url(const QString &path, int page)
 {
-    return QStringLiteral("image://thumbnails/%1?page=%2").arg(QString::fromLatin1(QUrl::toPercentEncoding(path))).arg(page);
+    // One call for both: a second arg() would also replace the "%2" of every "%2F" in the path.
+    return QStringLiteral("image://thumbnails/%1?page=%2")
+        .arg(QString::fromLatin1(QUrl::toPercentEncoding(path)), QString::number(page));
 }
 
 QQuickImageResponse *ThumbnailProvider::requestImageResponse(const QString &id, const QSize &requestedSize)

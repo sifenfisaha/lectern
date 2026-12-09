@@ -243,12 +243,14 @@ Window {
     Repeater {
         model: 9
         Item {
+            id: tabKey
             required property int index
+            // A Shortcut is not an Item and has no parent to ask, so the slot is named.
             Shortcut {
-                sequence: "Alt+" + (parent.index + 1)
+                sequence: "Alt+" + (tabKey.index + 1)
                 onActivated: {
-                    if (parent.index < App.tabs.count)
-                        App.currentTab = parent.index
+                    if (tabKey.index < App.tabs.count)
+                        App.currentTab = tabKey.index
                 }
             }
         }

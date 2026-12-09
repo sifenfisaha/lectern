@@ -28,6 +28,29 @@ Rectangle {
             color: Theme.accent
             Behavior on height { NumberAnimation { duration: Theme.normal; easing.type: Easing.OutCubic } }
         }
+        // A count a page wants the reader to see, such as flashcards due today.
+        Rectangle {
+            id: badge
+            readonly property int count: App.badges[parent.kind] ?? 0
+            objectName: "rail-badge-" + parent.kind
+            visible: count > 0
+            anchors.right: parent.right
+            anchors.top: parent.top
+            height: 15
+            width: Math.max(15, badgeText.implicitWidth + 8)
+            radius: height / 2
+            color: Theme.accent
+            border.width: 1.5
+            border.color: Theme.window
+            Text {
+                id: badgeText
+                anchors.centerIn: parent
+                text: badge.count > 99 ? "99+" : badge.count
+                color: Theme.accentText
+                font.pixelSize: 9
+                font.weight: Font.DemiBold
+            }
+        }
     }
 
     Column {
