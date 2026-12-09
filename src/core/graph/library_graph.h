@@ -66,6 +66,9 @@ LibraryGraph buildLibraryGraph(const QVector<DocSummary> &documents, const Graph
 /// keeps the graph around the origin. Deterministic for a given seed.
 class ForceLayout {
 public:
+    /// No two node centres come closer than this once a step has run, unless both are pinned.
+    static constexpr double kMinDistance = 24.0;
+
     ForceLayout(int nodeCount, const QVector<Edge> &edges, quint32 seed = 1);
 
     /// Advances the simulation one tick. Returns false once the layout has come to rest.
@@ -90,6 +93,7 @@ private:
     QVector<Spring> m_springs;
     QVector<int> m_degree;
     double m_alpha = 1.0;
+    quint32 m_random = 1;
 };
 
 } // namespace lectern::graph
