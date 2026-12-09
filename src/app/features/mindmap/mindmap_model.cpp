@@ -8,6 +8,7 @@
 #include <QtConcurrent/QtConcurrentRun>
 
 #include <algorithm>
+#include <limits>
 #include <cmath>
 
 namespace lectern {
@@ -43,6 +44,8 @@ constexpr double kLevelGap = 64;
 constexpr double kSiblingGap = 10;
 // A map opens with as many whole levels unfolded as keep it to about this many nodes.
 constexpr int kOpeningNodes = 80;
+/// Up to this many nodes, "unfold all" opens everything at once.
+constexpr int kUnfoldAtOnce = 600;
 
 const QString kRootKey = QStringLiteral("h:");
 
@@ -649,9 +652,33 @@ void MindMapModel::foldAll()
     arrange(kRootKey);
 }
 
+bool MindMapModel::unfoldsByLevel() const
+{
+    return m_headingCount + m_highlightCount + m_noteCount > kUnfoldAtOnce;
+}
+
 void MindMapModel::unfoldAll()
 {
-    m_folded.clear();
+    if (!unfoldsByLevel()) {
+        m_folded.clear();
+        arrange(kRootKey);
+        return;
+    }
+    // Thousands of nodes take seconds to build in one go, and nobody reads them at once. A
+    // large map opens its shallowest folded level, and what that reveals stays folded.
+    int shallowest = std::numeric_limits<int>::max();
+    walk(m_root, QString(), 0, [&](const Node &, const QString &path, int depth) {
+        if (m_folded.contains(path))
+            shallowest = std::min(shallowest, depth);
+    });
+    QSet<QString> opened;
+    walk(m_root, QString(), 0, [&](const Node &node, const QString &path, int depth) {
+        if (depth == shallowest && m_folded.remove(path))
+            opened.insert(path);
+        else if (depth == shallowest + 1 && !node.children.isEmpty()
+                 && opened.contains(path.left(path.lastIndexOf(QLatin1Char('/')))))
+            m_folded.insert(path);
+    });
     arrange(kRootKey);
 }
 

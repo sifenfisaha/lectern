@@ -145,12 +145,14 @@ struct Host::Impl {
         QFile file(folder + QStringLiteral("/plugin.lua"));
         if (!file.open(QIODevice::ReadOnly)) {
             plugin.info.error = QStringLiteral("Cannot read plugin.lua: %1").arg(file.errorString());
+            plugin.info.stop = Stop::Error;
             emit q->logged(id, plugin.info.error);
             return plugin;
         }
         auto script = Script::load(id, file.readAll(), services(id));
         if (!script) {
             plugin.info.error = script.error().message;
+            plugin.info.stop = script.error().stop;
             emit q->logged(id, script.error().detail);
             return plugin;
         }
@@ -192,6 +194,7 @@ struct Host::Impl {
             return;
         plugin.script.reset();
         plugin.info.error = result.error().message;
+        plugin.info.stop = result.error().stop;
         emit q->logged(plugin.info.id, result.error().detail);
         changed();
     }

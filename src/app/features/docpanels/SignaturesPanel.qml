@@ -71,30 +71,6 @@ Item {
         signDialog.open()
     }
 
-    // After signing, the new tab opens on its signatures. The shell offers no way to pick a
-    // tab's sidebar panel, so the page that holds the new view is found by its properties.
-    property string revealName: ""
-    function reveal(view) {
-        for (let item = view; item; item = item.parent) {
-            if (item.sidebarPanel !== undefined && item.sidebarOpen !== undefined) {
-                item.sidebarOpen = true
-                item.sidebarPanel = "signatures"
-                return
-            }
-        }
-    }
-    Connections {
-        target: App
-        enabled: panel.revealName !== ""
-        function onActiveViewChanged() {
-            const view = App.activeView
-            if (view && view.session && view.session.fileName === panel.revealName) {
-                panel.revealName = ""
-                panel.reveal(view)
-            }
-        }
-    }
-
     SignatureList {
         id: signatures
         session: panel.session
@@ -104,8 +80,8 @@ Item {
         id: signing
         onSignedTo: path => {
             signDialog.close()
-            panel.revealName = App.fileName(path)
-            App.openFile(path)
+            // The signed copy opens in its own tab, on its signatures.
+            App.openFileAt(path, "signatures")
             App.toast(qsTr("Signed. The signed copy is %1.").arg(App.fileName(path)), "success")
         }
         onCertificateExported: path => App.toast(qsTr("Certificate saved as %1").arg(App.fileName(path)), "success")

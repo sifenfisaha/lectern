@@ -14,6 +14,7 @@
 #include <QTimeZone>
 
 #include <algorithm>
+#include <array>
 #include <cmath>
 #include <filesystem>
 
@@ -162,18 +163,62 @@ QStringList appearanceLines(const Identity &signer, const SignRequest &request)
     return lines;
 }
 
+// Advance widths of Helvetica, the font Poppler draws a stamp in, for the characters from space
+// to tilde, in thousandths of an em.
+constexpr std::array<quint16, 95> kHelveticaWidths = {
+    278, 278, 355, 556, 556, 889, 667, 191, 333, 333, 389, 584, 278, 333, 278, 278, // space to /
+    556, 556, 556, 556, 556, 556, 556, 556, 556, 556, 278, 278, 584, 584, 584, 556, // 0 to ?
+    1015, 667, 667, 722, 722, 667, 611, 778, 722, 278, 500, 667, 556, 833, 722, 778, // @ to O
+    667, 778, 722, 667, 611, 722, 667, 944, 667, 667, 611, 278, 278, 278, 469, 556, // P to _
+    333, 556, 556, 500, 556, 556, 278, 556, 556, 222, 222, 500, 222, 833, 556, 556, // ` to o
+    556, 556, 333, 500, 278, 556, 500, 722, 500, 500, 500, 334, 260, 334, 584,      // p to ~
+};
+
+/// The width of `text` in ems. A character outside the table counts as a wide one.
+double emWidth(QStringView text)
+{
+    double width = 0;
+    for (const QChar c : text) {
+        const int index = c.unicode() - 0x20;
+        width += index >= 0 && index < int(kHelveticaWidths.size()) ? kHelveticaWidths[index] / 1000.0 : 0.8;
+    }
+    return width;
+}
+
+/// How many rows `line` takes when wrapped at whole words into `ems` of width.
+int wrappedRows(const QString &line, double ems)
+{
+    int rows = 1;
+    double used = 0;
+    const double space = emWidth(u" ");
+    for (const QString &word : line.split(QLatin1Char(' '), Qt::SkipEmptyParts)) {
+        const double width = emWidth(word);
+        if (used > 0 && used + space + width > ems) {
+            ++rows;
+            used = 0;
+        }
+        // A word wider than the box is cut over as many rows as it needs.
+        if (width > ems) {
+            rows += int(std::ceil(width / ems)) - 1;
+            used = std::fmod(width, ems);
+        } else {
+            used += (used > 0 ? space : 0) + width;
+        }
+    }
+    return rows;
+}
+
 // Poppler draws appearance text at a fixed size and clips what overflows, so the size is chosen
-// here: the largest, up to `largest`, at which the wrapped lines fit `box`. A glyph is taken as
-// half an em wide and a line as 1.15 em tall, a little more than Helvetica needs.
+// here: the largest, up to `largest`, at which the lines fit `box` when wrapped at words. A row
+// is taken as 1.2 em tall, a little more than Helvetica needs.
 double fittingFontSize(const QStringList &lines, QSizeF box, double largest)
 {
     constexpr double smallest = 4.0;
     for (double size = largest; size > smallest; size -= 0.5) {
-        const double perRow = std::max(1.0, std::floor(box.width() / (0.5 * size)));
-        double rows = 0;
+        int rows = 0;
         for (const QString &line : lines)
-            rows += std::ceil(double(std::max<qsizetype>(1, line.size())) / perRow);
-        if (rows * 1.15 * size <= box.height())
+            rows += wrappedRows(line, box.width() / size);
+        if (rows * 1.2 * size <= box.height())
             return size;
     }
     return smallest;
@@ -237,7 +282,8 @@ std::expected<void, QString> writeSigned(const SignRequest &request, const detai
     if (!rect.isEmpty()) {
         data.setBoundingRectangle(QRectF(rect.x() / size.width(), rect.y() / size.height(),
                                          rect.width() / size.width(), rect.height() / size.height()));
-        const QSizeF half(rect.width() / 2 - 4, rect.height() - 4);
+        // Each half of the stamp, less the room its text should keep from the border.
+        const QSizeF half(rect.width() / 2 - 10, rect.height() - 8);
         data.setLeftFontSize(fittingFontSize({signer.identity.commonName}, half, 20));
         data.setFontSize(fittingFontSize(details, half, 10));
     }

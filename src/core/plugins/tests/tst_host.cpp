@@ -507,6 +507,8 @@ return {
         QVERIFY2(elapsed < 1000, qPrintable(u"took %1 ms"_s.arg(elapsed)));
         const QString error = pluginInfo(host, u"spinner"_s).error;
         QVERIFY2(error.contains(u"ran too long"_s), qPrintable(error));
+        QCOMPARE(pluginInfo(host, u"spinner"_s).stop, Stop::RanTooLong);
+        QCOMPARE(pluginInfo(host, u"good"_s).stop, Stop::None);
         QCOMPARE(messagesFor(logged, u"spinner"_s).size(), 1);
         QCOMPARE(commandIds(host), QStringList({u"good.ping"_s}));
         host.run(u"good.ping"_s);
@@ -554,6 +556,7 @@ return {
 
         const QString error = pluginInfo(host, u"hog"_s).error;
         QVERIFY2(error.contains(u"memory"_s), qPrintable(error));
+        QCOMPARE(pluginInfo(host, u"hog"_s).stop, Stop::OutOfMemory);
         QCOMPARE(messagesFor(logged, u"hog"_s).size(), 1);
         QCOMPARE(commandIds(host), QStringList({u"good.ping"_s}));
         host.run(u"good.ping"_s);

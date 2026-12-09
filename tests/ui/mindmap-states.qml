@@ -11,6 +11,8 @@ QtObject {
     property var session: null
     property var mapPage: null
     property double started: 0
+    property int presses: 0
+    property int slowestPress: 0
     property var frames: []
     property bool sawProgress: false
     property real headings: 0
@@ -93,18 +95,29 @@ QtObject {
         () => 600,
         () => { frameReport("fitting the huge map") },
 
-        // ---- Every branch of the huge map at once ----
+        // ---- The huge map opens one level per press, so no press stalls the window ----
         () => {
-            const t0 = Date.now()
-            mapPage.map.unfoldAll()
-            Driver.note("unfolding every branch: " + (Date.now() - t0) + " ms in the model, " + mapPage.map.nodeCount + " nodes")
+            Driver.check(mapPage.map.unfoldsByLevel, "a map of thousands of nodes unfolds level by level")
             started = Date.now()
             measureFrames()
         },
-        () => () => settled(),
+        () => () => {
+            if (!settled())
+                return false
+            if (!mapPage.map.canUnfold)
+                return true
+            const t0 = Date.now()
+            mapPage.map.unfoldAll()
+            ++presses
+            slowestPress = Math.max(slowestPress, Date.now() - t0)
+            return false
+        },
         () => {
+            Driver.note("unfolding the huge map took " + presses + " presses, the slowest held the window for " + slowestPress
+                        + " ms; " + mapPage.map.nodeCount + " nodes in the end")
+            Driver.check(presses >= 2 && slowestPress < 1200, "no single press held the window for more than 1.2 s (" + slowestPress + " ms)")
             Driver.note("until the unfold settled: " + (Date.now() - started) + " ms")
-            frameReport("unfolding every branch")
+            frameReport("unfolding the huge map")
             Driver.check(nodes().length === mapPage.map.nodeCount, "every unfolded node is drawn: " + nodes().length)
             measureFrames()
             const z = mapPage.zoom

@@ -59,6 +59,14 @@ public:
     virtual void saveText(const QString &suggestedName, const QString &text) = 0;
 };
 
+/// Why a plugin is not running. The app gives each kind its own message and advice.
+enum class Stop {
+    None,        ///< Healthy, or switched off by the reader.
+    Error,       ///< Its script could not be loaded or raised an error.
+    RanTooLong,  ///< It ran past the time or instruction limit.
+    OutOfMemory, ///< It asked for more memory than a plugin may use.
+};
+
 struct PluginInfo {
     QString id; ///< The folder name.
     QString name;
@@ -68,6 +76,7 @@ struct PluginInfo {
     QString directory;
     bool enabled = true;
     QString error; ///< Why the plugin failed to load or was stopped. Empty when healthy.
+    Stop stop = Stop::None; ///< The kind of failure `error` describes.
 };
 
 struct Command {

@@ -357,7 +357,7 @@ Item {
                 objectName: "mindmap-unfold-all"
                 iconName: "arrows-out-line-vertical"
                 enabled: mapModel.canUnfold
-                tip: qsTr("Unfold every branch")
+                tip: mapModel.unfoldsByLevel ? qsTr("Unfold one more level") : qsTr("Unfold every branch")
                 onClicked: mapModel.unfoldAll()
             }
             Separator {}

@@ -18,6 +18,22 @@ Item {
         function onEditRequested(id) {
             sheet.editCard(id)
         }
+        function onChanged() {
+            composer.showDue()
+        }
+    }
+
+    // The number of cards due sits on the rail's flashcards button. Cards fall due as time
+    // passes, so it is counted again every minute.
+    function showDue() {
+        App.setBadge("flashcards", Flashcards.overview().due ?? 0)
+    }
+    Timer {
+        interval: 60000
+        running: true
+        repeat: true
+        triggeredOnStart: true
+        onTriggered: composer.showDue()
     }
 
     // A bordered box with a text area that scrolls once it reaches its height.

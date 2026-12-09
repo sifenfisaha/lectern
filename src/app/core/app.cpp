@@ -484,6 +484,23 @@ void App::showInDocument(DocumentSession *session, int page, double top)
     openFile(session->path(), page);
 }
 
+void App::openFileAt(const QString &pathOrUrl, const QString &panel)
+{
+    openFile(pathOrUrl);
+    DocumentSession *session = sessionFor(canonical(localPath(pathOrUrl)));
+    if (!session)
+        return;
+    // A page that is already up takes the request from the signal. A page still being made
+    // takes it when it appears.
+    m_panelRequests.insert(session, panel);
+    emit panelRequested(session, panel);
+}
+
+QString App::takePanelRequest(DocumentSession *session)
+{
+    return m_panelRequests.take(session);
+}
+
 void App::saveTabs()
 {
     if (!m_store || !m_started)
@@ -585,7 +602,7 @@ QVariantList App::library() const
             {QStringLiteral("author"), record.author},
             {QStringLiteral("pageCount"), record.pageCount},
             {QStringLiteral("page"), page},
-            {QStringLiteral("progress"), record.pageCount > 1 ? double(page) / (record.pageCount - 1) : 0.0},
+            {QStringLiteral("progress"), record.pageCount > 0 ? double(page + 1) / record.pageCount : 0.0},
             {QStringLiteral("lastOpened"), record.lastOpened},
             {QStringLiteral("seconds"), m_store->totals(record.id).seconds},
             {QStringLiteral("exists"), QFileInfo::exists(record.path)},

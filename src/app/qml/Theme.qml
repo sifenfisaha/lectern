@@ -115,9 +115,13 @@ QtObject {
     readonly property var highlightColors: ["#ffd43b", "#8ce99a", "#74c0fc", "#faa2c1", "#b197fc", "#ffa94d"]
     readonly property var inkColors: ["#e03131", "#1c7ed6", "#2f9e44", "#f08c00", "#212529"]
     /// A fixed set for charts and graph clusters, readable on every theme.
-    readonly property var dataColors: dark
-        ? ["#8098ff", "#63e6be", "#ffd43b", "#ff8787", "#b197fc", "#74c0fc", "#ffa94d", "#a9e34b"]
-        : ["#4263eb", "#0ca678", "#e8890c", "#e03131", "#7048e8", "#1c7ed6", "#d9480f", "#5c940d"]
+    readonly property var dataColors: name === "sepia"
+        ? ["#9a4f24", "#4f7a3a", "#b07c12", "#a4372c", "#6a4f8a", "#2f6f7a", "#c26a1c", "#6b6230"]
+        : highContrast
+            ? ["#ffd60a", "#00e5ff", "#ff7bff", "#7cff6b", "#ff9f1c", "#9db4ff", "#ff6b6b", "#ffffff"]
+            : dark
+                ? ["#8098ff", "#63e6be", "#ffd43b", "#ff8787", "#b197fc", "#74c0fc", "#ffa94d", "#a9e34b"]
+                : ["#4263eb", "#0ca678", "#e8890c", "#e03131", "#7048e8", "#1c7ed6", "#d9480f", "#5c940d"]
 
     // Type.
     readonly property int fontXs: 11

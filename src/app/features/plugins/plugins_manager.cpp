@@ -62,15 +62,14 @@ const QList<QKeySequence> &reservedKeys()
     return keys;
 }
 
-// The host reports a stopped plugin through its error text only.
 QString statusOf(const plugins::PluginInfo &info, bool failedToLoad)
 {
-    if (info.error.isEmpty())
-        return info.enabled ? u"ok"_s : u"off"_s;
-    if (info.error.contains(QLatin1StringView("ran too long")))
-        return u"tooLong"_s;
-    if (info.error.contains(QLatin1StringView("MiB of memory")))
-        return u"tooMuchMemory"_s;
+    switch (info.stop) {
+    case plugins::Stop::None: return info.enabled ? u"ok"_s : u"off"_s;
+    case plugins::Stop::RanTooLong: return u"tooLong"_s;
+    case plugins::Stop::OutOfMemory: return u"tooMuchMemory"_s;
+    case plugins::Stop::Error: break;
+    }
     return failedToLoad ? u"loadFailed"_s : u"failed"_s;
 }
 

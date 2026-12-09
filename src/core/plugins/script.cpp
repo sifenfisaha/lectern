@@ -639,7 +639,7 @@ std::expected<void, Failure> Script::call(int nargs, int nresults)
     if (m_overrun) { // The script caught the error, in coroutine.resume for example.
         lua_pop(m_lua, nresults);
         const QString message = QString::fromLatin1(kRanTooLong);
-        return std::unexpected(Failure{message, message});
+        return std::unexpected(Failure{message, message, Stop::RanTooLong});
     }
     return {};
 }
@@ -655,8 +655,9 @@ Failure Script::takeError(int status)
     else
         detail = QStringLiteral("unknown error");
     lua_pop(m_lua, 1);
+    const Stop stop = status == LUA_ERRMEM ? Stop::OutOfMemory : m_overrun ? Stop::RanTooLong : Stop::Error;
     const qsizetype traceback = detail.indexOf(QLatin1StringView("\nstack traceback:"));
-    return {traceback < 0 ? detail : detail.left(traceback), detail};
+    return {traceback < 0 ? detail : detail.left(traceback), detail, stop};
 }
 
 } // namespace lectern::plugins

@@ -22,6 +22,10 @@ mkdir -p "$here/library"
 for html in "$work"/html/library/*.html; do
 	print_pdf "$html" "$here/library/$(basename "${html%.html}").pdf"
 done
+mkdir -p "$here/library-extra"
+for html in "$work"/html/library-extra/*.html; do
+	print_pdf "$html" "$here/library-extra/$(basename "${html%.html}").pdf"
+done
 cp "$work/twocol.pdf" "$work/book.pdf" "$work/v1.pdf" "$work/v2.pdf" "$here/"
 
 # scanned.pdf: the scan source as page images only, with no text layer.

@@ -32,6 +32,8 @@ class MindMapModel : public QAbstractListModel {
     Q_PROPERTY(QRectF bounds READ bounds NOTIFY arranged)
     Q_PROPERTY(bool canFold READ canFold NOTIFY arranged)
     Q_PROPERTY(bool canUnfold READ canUnfold NOTIFY arranged)
+    /// True for a map so large that unfolding opens one level at a time.
+    Q_PROPERTY(bool unfoldsByLevel READ unfoldsByLevel NOTIFY treeChanged)
     /// 0 to 1 through the move from each row's `fromRect` to its `toRect`, eased.
     Q_PROPERTY(double progress READ progress NOTIFY progressChanged)
     Q_PROPERTY(int duration READ duration WRITE setDuration NOTIFY durationChanged)
@@ -88,6 +90,7 @@ public:
     QRectF bounds() const { return m_bounds; }
     bool canFold() const;
     bool canUnfold() const { return !m_folded.isEmpty(); }
+    bool unfoldsByLevel() const;
     double progress() const { return m_progress; }
     int duration() const { return m_motion.duration(); }
     void setDuration(int ms);

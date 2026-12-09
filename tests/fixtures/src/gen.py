@@ -129,3 +129,25 @@ for title, (author, vocab, cites) in LIB.items():
             fname = c.replace(" ", "-") + ".pdf"
             b.append(f'<p>This builds on the paper titled {c}, available as <a href="{fname}">{fname}</a>. {para(1)}</p>')
     (lib / (title.replace(" ", "-") + ".html")).write_text(page(title, "".join(b), author=author))
+
+# library-extra/: two more papers for the graph's other edge kinds. Both share the vocabulary of
+# "Memory Models", so they are similar to it. The first also names it without linking to it,
+# which is a mention.
+EXTRA = {
+    "Forgetting Curves": ("Gil Hart", "As the paper titled Memory Models shows, recall fades along a curve."),
+    "Decay Models": ("Hana Ito", "Strength decays unless a review restores it."),
+}
+extra = out / "library-extra"
+extra.mkdir(exist_ok=True)
+vocab_words = LIB["Memory Models"][1].split()
+for title, (author, opening) in EXTRA.items():
+    r = random.Random(title)
+    def para(n):
+        s = []
+        for _ in range(n):
+            k = r.randint(8, 14)
+            s.append(" ".join(r.choice(vocab_words) for _ in range(k)).capitalize() + ".")
+        return " ".join(s)
+    b = [f'<h1 style="break-before:auto">{title}</h1><p><i>{author}</i></p>',
+         f'<h2>Abstract</h2><p>{opening} {para(4)}</p><h2>Discussion</h2><p>{para(6)}</p>']
+    (extra / (title.replace(" ", "-") + ".html")).write_text(page(title, "".join(b), author=author))

@@ -126,6 +126,11 @@ public:
     Q_INVOKABLE void moveTab(int from, int to);
     /// Switches to the tab that shows a document and jumps to a place in it.
     Q_INVOKABLE void showInDocument(lectern::DocumentSession *session, int page, double top = 0.0);
+    /// Opens a file like openFile() and shows one panel of its sidebar: "outline", "pages",
+    /// "annotations", "search", "attachments" or "signatures".
+    Q_INVOKABLE void openFileAt(const QString &pathOrUrl, const QString &panel);
+    /// The panel openFileAt() asked for, handed out once. A document page asks when it appears.
+    Q_INVOKABLE QString takePanelRequest(lectern::DocumentSession *session);
 
     /// Where the reader left a document: page, offset, zoom, zoomMode, viewMode.
     Q_INVOKABLE QVariantMap viewState(lectern::DocumentSession *session) const;
@@ -194,6 +199,7 @@ signals:
     void toastRequested(const QString &message, const QString &kind);
     /// Asks the tab showing `session` to jump to a place.
     void showRequested(lectern::DocumentSession *session, int page, double top);
+    void panelRequested(lectern::DocumentSession *session, const QString &panel);
     void documentOpened(lectern::DocumentSession *session);
     void documentClosed(lectern::DocumentSession *session);
     void extraCommandsChanged();
@@ -233,6 +239,7 @@ private:
     QHash<QString, QString> m_glyphs;
     QMap<QString, QVariantList> m_extraCommands;
     QVariantMap m_badges;
+    QHash<DocumentSession *, QString> m_panelRequests;
     QTimer m_saveTabsTimer;
 };
 

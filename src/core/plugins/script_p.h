@@ -21,6 +21,7 @@ namespace lectern::plugins {
 struct Failure {
     QString message;
     QString detail;
+    Stop stop = Stop::Error;
 };
 
 /// What a script reaches outside its own state besides HostApi.

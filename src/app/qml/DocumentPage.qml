@@ -41,7 +41,17 @@ Item {
             App.activeView = null
         }
     }
-    Component.onCompleted: restore()
+    Component.onCompleted: {
+        restore()
+        showRequestedPanel()
+    }
+    function showRequestedPanel() {
+        const panel = App.takePanelRequest(session)
+        if (panel !== "") {
+            sidebarOpen = true
+            sidebarPanel = panel
+        }
+    }
     Component.onDestruction: {
         remember()
         if (App.activeView === view)
@@ -151,6 +161,10 @@ Item {
         function onShowRequested(shown, pageNumber, top) {
             if (shown === page.session)
                 view.goTo(pageNumber, top)
+        }
+        function onPanelRequested(shown, panel) {
+            if (shown === page.session)
+                page.showRequestedPanel()
         }
         function onDocumentCommandRequested(name) {
             if (!page.active)

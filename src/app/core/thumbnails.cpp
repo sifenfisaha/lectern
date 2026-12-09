@@ -10,6 +10,7 @@
 #include <QUrlQuery>
 
 #include <atomic>
+#include <memory>
 
 namespace lectern {
 
@@ -18,6 +19,7 @@ namespace {
 class Response : public QQuickImageResponse {
 public:
     QQuickTextureFactory *textureFactory() const override { return QQuickTextureFactory::textureFactoryForImage(m_image); }
+    QString errorString() const override { return m_image.isNull() ? QStringLiteral("no thumbnail for this file") : QString(); }
     void finish(const QImage &image)
     {
         m_image = image;
@@ -26,6 +28,24 @@ public:
 
 private:
     QImage m_image;
+};
+
+// Ends a request when its job goes away without having run: the file is gone or locked, or the
+// workers have shut down. An image left waiting would show as loading for ever.
+struct Completion {
+    explicit Completion(Response *response) : response(response) {}
+    ~Completion()
+    {
+        if (!done)
+            response->finish({});
+    }
+    void finish(const QImage &image)
+    {
+        done = true;
+        response->finish(image);
+    }
+    Response *response;
+    bool done = false;
 };
 
 // Thumbnail jobs open files under their own keys, apart from the keys of open documents.
@@ -69,8 +89,9 @@ QQuickImageResponse *ThumbnailProvider::requestImageResponse(const QString &id, 
     }
 
     const DocRef document{nextKey++, 0, path, {}};
+    const auto completion = std::make_shared<Completion>(response);
     RenderService::instance()->post(document, RenderService::Priority::Background,
-                                    [response, page, width, cached, key = document.key](pdf::View &view, const std::function<bool()> &) {
+                                    [completion, page, width, cached, key = document.key](pdf::View &view, const std::function<bool()> &) {
         QImage image;
         const QSizeF size = view.pageSize(page);
         if (size.width() > 0) {
@@ -80,7 +101,7 @@ QQuickImageResponse *ThumbnailProvider::requestImageResponse(const QString &id, 
                 image.save(cached, "JPG", 88);
             }
         }
-        response->finish(image);
+        completion->finish(image);
         RenderService::instance()->forget(key);
     });
     return response;
