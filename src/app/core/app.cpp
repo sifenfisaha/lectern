@@ -577,7 +577,7 @@ QVariantList App::library() const
         return list;
     for (const store::DocRecord &record : m_store->documents()) {
         const QJsonObject view = QJsonDocument::fromJson(m_store->documentValue(record.id, QStringLiteral("view"))).object();
-        const int page = view.value(QStringLiteral("page")).toInt();
+        const int page = view.value(QStringLiteral("current")).toInt(view.value(QStringLiteral("page")).toInt());
         list.append(QVariantMap{
             {QStringLiteral("id"), record.id},
             {QStringLiteral("path"), record.path},

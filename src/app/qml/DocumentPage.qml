@@ -73,7 +73,9 @@ Item {
         if (!restored)
             return
         App.saveViewState(session, {
-            page: view.anchorPage, offset: view.anchorOffset,
+            // The anchor restores the scroll position. The current page is what the reader
+            // was looking at, for the library.
+            page: view.anchorPage, offset: view.anchorOffset, current: view.currentPage,
             zoom: view.zoom, zoomMode: view.zoomMode, viewMode: view.viewMode
         })
     }
