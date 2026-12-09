@@ -26,6 +26,9 @@ class OutlineModel : public QAbstractListModel {
     Q_PROPERTY(bool guessed READ guessed NOTIFY sourceChanged)
     /// True while the text is still being read to find headings.
     Q_PROPERTY(bool pending READ pending NOTIFY sourceChanged)
+    /// True while someone is looking at the outline. A document without an outline of its own
+    /// then has all its text read so the headings can be found.
+    Q_PROPERTY(bool wanted READ wanted WRITE setWanted NOTIFY wantedChanged)
 
 public:
     enum Roles { TitleRole = Qt::UserRole + 1, PageRole, TopRole, DepthRole, HasChildrenRole, ExpandedRole, UriRole };
@@ -33,6 +36,8 @@ public:
     using QAbstractListModel::QAbstractListModel;
     DocumentSession *session() const { return m_session; }
     void setSession(DocumentSession *session);
+    bool wanted() const { return m_wanted; }
+    void setWanted(bool wanted);
     int count() const { return int(m_visible.size()); }
     bool guessed() const { return m_guessed; }
     bool pending() const { return m_pending; }
@@ -49,6 +54,7 @@ signals:
     void sessionChanged();
     void countChanged();
     void sourceChanged();
+    void wantedChanged();
 
 private:
     struct Entry {
@@ -61,7 +67,9 @@ private:
         bool expanded = false;
     };
     void rebuild();
+    void textProgressed();
     void flatten(const QVector<OutlineNode> &nodes, int depth);
+    bool m_wanted = false;
     QVector<int> visibleUnder(int entry) const;
 
     QPointer<DocumentSession> m_session;

@@ -171,9 +171,14 @@ void TextIndex::arrived(PageIndex page, PageTextPtr text, const QVector<Link> &l
         m_words[page] = words;
         m_totalWords += words;
         ++m_indexed;
+        const bool firstScan = text->fromOcr && !m_scanned;
         m_scanned = m_scanned || text->fromOcr;
         emit pageIndexed(page);
         emit progressChanged();
+        // A scanned document is read through to the end on its own, so that search, selection
+        // and reading aloud work on every page. The results are kept on disk.
+        if (firstScan)
+            indexAll();
     }
     if (keepFull)
         emit pageReady(page);

@@ -46,6 +46,8 @@ Item {
         height: 26
         checkable: true
         hoverEnabled: true
+        // The caret stays in the field, so the reader can flip an option and keep typing.
+        focusPolicy: Qt.NoFocus
         background: Rectangle {
             radius: Theme.radiusSm
             color: toggle.checked ? Theme.accentSoft : toggle.hovered ? Theme.hover : "transparent"

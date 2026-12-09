@@ -60,13 +60,25 @@ ReadAloud::ReadAloud(QObject *parent) : QObject(parent)
         emit wordChanged();
         if (!m_view)
             return;
+        m_sentenceRange = range;
         m_view->clearMarks(kWordLayer);
         m_view->setMarks(kSentenceLayer, {range}, m_sentenceColor);
         m_view->reveal(range);
     });
     connect(m_reader.get(), &speech::ReadAlong::wordChanged, this, [this](const TextRange &range) {
-        if (m_view)
+        if (m_view) {
+            // Two marks on the same words would mix into a third colour. The sentence mark
+            // steps aside for the word being spoken.
+            QVector<TextRange> rest;
+            if (m_sentenceRange.page == range.page && !m_sentenceRange.isEmpty()) {
+                if (range.begin > m_sentenceRange.begin)
+                    rest.append({range.page, m_sentenceRange.begin, std::min(range.begin, m_sentenceRange.end)});
+                if (range.end < m_sentenceRange.end)
+                    rest.append({range.page, std::max(range.end, m_sentenceRange.begin), m_sentenceRange.end});
+                m_view->setMarks(kSentenceLayer, rest, m_sentenceColor);
+            }
             m_view->setMarks(kWordLayer, {range}, m_wordColor);
+        }
         const PageTextPtr text = m_session && m_session->text() ? m_session->text()->slim(range.page) : nullptr;
         m_word = text ? text->text.mid(range.begin, range.length()) : QString();
         emit wordChanged();
@@ -220,6 +232,15 @@ bool ReadAloud::appendNextPage()
     return false;
 }
 
+void ReadAloud::awaitedPageReady(int page)
+{
+    if (page != m_awaiting)
+        return;
+    const int from = m_awaitingCharacter;
+    m_awaiting = -1;
+    start(page, from);
+}
+
 void ReadAloud::start(PageIndex page, int character)
 {
     TextIndex *index = m_session ? m_session->text() : nullptr;
@@ -229,13 +250,7 @@ void ReadAloud::start(PageIndex page, int character)
         // Wait for the page's text, then start.
         m_awaiting = page;
         m_awaitingCharacter = character;
-        connect(index, &TextIndex::pageReady, this, [this](int ready) {
-            if (ready != m_awaiting)
-                return;
-            const int from = m_awaitingCharacter;
-            m_awaiting = -1;
-            start(ready, from);
-        }, Qt::UniqueConnection);
+        connect(index, &TextIndex::pageReady, this, &ReadAloud::awaitedPageReady, Qt::UniqueConnection);
         index->request(page);
         return;
     }

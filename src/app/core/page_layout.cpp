@@ -137,7 +137,9 @@ double PageLayout::fitScale(ZoomMode zoomMode, ViewMode mode, const QSizeF &view
                                  : m_sizes.value(page, m_largest);
 
     const double byWidth = (viewport.width() - 2 * kMargin - (cols - 1) * kGap) / (cols * reference.width());
-    const double byHeight = (viewport.height() - 2 * kMargin - (rowsShown - 1) * kGap) / (rowsShown * reference.height());
+    // The grid leaves a whole gap under its second row, so the third row starts off screen.
+    const double spare = mode == ViewMode::Grid ? kMargin + rowsShown * kGap : 2 * kMargin;
+    const double byHeight = (viewport.height() - spare) / (rowsShown * reference.height());
     if (zoomMode == ZoomMode::FitWidth)
         return std::max(0.05, byWidth);
     return std::max(0.05, std::min(byWidth, byHeight));

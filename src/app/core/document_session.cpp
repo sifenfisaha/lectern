@@ -13,6 +13,8 @@
 
 namespace lectern {
 
+QString DocumentSession::s_annotationAuthor;
+
 namespace {
 
 std::atomic<quint64> nextDocumentKey{1};
@@ -224,8 +226,10 @@ QString DocumentSession::addAnnotation(Annotation annotation)
     annotation.id = QUuid::createUuid().toString(QUuid::WithoutBraces);
     annotation.created = QDateTime::currentDateTime();
     annotation.modified = annotation.created;
+    // The name comes from Settings and is empty unless the reader chose one: a login name
+    // written into a file travels with it.
     if (annotation.author.isEmpty())
-        annotation.author = qEnvironmentVariable("USER");
+        annotation.author = s_annotationAuthor;
     record(Edit{Edit::Add, {}, annotation});
     return annotation.id;
 }

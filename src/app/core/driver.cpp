@@ -317,6 +317,36 @@ int Driver::countColor(double x, double y, double width, double height, const QC
     return count;
 }
 
+void Driver::startFrameLog()
+{
+    if (!m_window)
+        return;
+    if (!m_frameLogConnected) {
+        m_frameLogConnected = true;
+        connect(m_window, &QQuickWindow::frameSwapped, this, [this] {
+            if (m_frameClock.isValid())
+                m_frameGaps.append(m_frameClock.nsecsElapsed() / 1e6);
+            m_frameClock.start();
+        });
+    }
+    m_frameGaps.clear();
+    m_frameClock.invalidate();
+}
+
+QVariantMap Driver::frameStats() const
+{
+    QVector<double> sorted = m_frameGaps;
+    std::sort(sorted.begin(), sorted.end());
+    double sum = 0;
+    for (double gap : sorted)
+        sum += gap;
+    const auto at = [&](double share) { return sorted.isEmpty() ? 0.0 : sorted.at(qsizetype((sorted.size() - 1) * share)); };
+    return {{QStringLiteral("frames"), int(sorted.size())},
+            {QStringLiteral("average"), sorted.isEmpty() ? 0.0 : sum / sorted.size()},
+            {QStringLiteral("p95"), at(0.95)},
+            {QStringLiteral("max"), at(1.0)}};
+}
+
 void Driver::check(bool ok, const QString &what)
 {
     ++m_checks;

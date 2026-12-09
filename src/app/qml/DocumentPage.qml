@@ -6,11 +6,15 @@ import Lectern
 
 Item {
     id: page
+    objectName: "document-page"
 
     required property DocumentSession session
     /// Set by the main window: true while this tab is in front.
     property bool active: false
     readonly property alias view: view
+    readonly property alias finder: finder
+    readonly property alias reader: reader
+    readonly property alias tracker: tracker
     readonly property bool ready: session !== null && session.status === DocumentSession.Ready
 
     property bool sidebarOpen: App.setting("sidebarOpen", false)
@@ -61,8 +65,8 @@ Item {
             view.restoreView(state.page, state.offset ?? 0)
         // A first look at a document on a wide window: fit the width, but not so large that a
         // line of text is tiring to follow.
-        if (state.zoomMode === undefined && view.zoom > 1.4)
-            view.zoom = 1.25
+        if (state.zoomMode === undefined)
+            view.fitWidthWithin(1.25, 1.4)
     }
 
     function remember() {
@@ -182,6 +186,7 @@ Item {
     OutlineModel {
         id: outline
         session: page.session
+        wanted: page.sidebarOpen && page.sidebarPanel === "outline"
     }
     AnnotationModel {
         id: annotations
@@ -239,7 +244,11 @@ Item {
                     selectionBar.shown = false
             }
             onAnnotationActivated: (id, rect) => annotationPopover.show(id, rect, false)
-            onNoteCreated: (id, rect) => annotationPopover.show(id, rect, true)
+            onNoteCreated: (id, rect) => {
+                // A note is placed once. Staying in the tool would drop another on the next click.
+                tool = PdfView.Select
+                annotationPopover.show(id, rect, true)
+            }
             onUrlActivated: url => App.openUrl(url)
             onFileLinkActivated: (file, pageNumber) => App.openFile(file, pageNumber)
             onLinkHovered: target => linkChip.target = target

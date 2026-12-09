@@ -103,6 +103,12 @@ void SearchController::restart()
 {
     m_debounce.stop();
     m_worker.stop();
+    // Drop the current match before the rows go, so a list bound to it never asks for a row
+    // that is no longer there.
+    if (m_current != -1) {
+        m_current = -1;
+        emit currentChanged();
+    }
     beginResetModel();
     m_matches.clear();
     endResetModel();
@@ -110,10 +116,6 @@ void SearchController::restart()
     m_pattern.reset();
     m_nextPage = 0;
     m_pickFirst = true;
-    if (m_current != -1) {
-        m_current = -1;
-        emit currentChanged();
-    }
     emit countChanged();
 
     QString error;

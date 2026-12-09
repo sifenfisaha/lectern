@@ -3,6 +3,7 @@
 #pragma once
 
 #include <QColor>
+#include <QElapsedTimer>
 #include <QImage>
 #include <QObject>
 #include <QPointF>
@@ -72,6 +73,11 @@ public:
     /// How many pixels of a window area are close to a colour.
     Q_INVOKABLE int countColor(double x, double y, double width, double height, const QColor &color, int tolerance = 40);
 
+    /// Starts timing frames. frameStats() then reports the frames drawn since: their count and
+    /// the average, 95th percentile and longest time between two frames, in milliseconds.
+    Q_INVOKABLE void startFrameLog();
+    Q_INVOKABLE QVariantMap frameStats() const;
+
     /// Records one result line: PASS or FAIL with what was checked.
     Q_INVOKABLE void check(bool ok, const QString &what);
     Q_INVOKABLE void note(const QString &text);
@@ -99,8 +105,9 @@ private:
     int m_checks = 0;
     int m_failures = 0;
     int m_buttons = 0;
-    QImage m_lastGrab;
-    quint64 m_lastGrabFrame = 0;
+    QVector<double> m_frameGaps; ///< Milliseconds between consecutive frames since startFrameLog().
+    QElapsedTimer m_frameClock;
+    bool m_frameLogConnected = false;
 };
 
 } // namespace lectern

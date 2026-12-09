@@ -181,6 +181,11 @@ App::App(QObject *parent) : QObject(parent), m_tabs(this)
             m_store = std::move(*memory);
     }
 
+    DocumentSession::setAnnotationAuthor(setting(QStringLiteral("annotationAuthor")).toString());
+    connect(this, &App::settingChanged, this, [this](const QString &key) {
+        if (key == QLatin1String("annotationAuthor"))
+            DocumentSession::setAnnotationAuthor(setting(key).toString());
+    });
     m_theme = setting(QStringLiteral("theme"), QStringLiteral("system")).toString();
     m_recolorPages = setting(QStringLiteral("recolorPages"), true).toBool();
     loadGlyphs();

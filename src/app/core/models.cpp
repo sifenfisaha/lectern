@@ -60,6 +60,22 @@ void OutlineModel::setSession(DocumentSession *session)
     rebuild();
 }
 
+void OutlineModel::setWanted(bool wanted)
+{
+    if (m_wanted == wanted)
+        return;
+    m_wanted = wanted;
+    emit wantedChanged();
+    if (wanted && m_pending && m_session && m_session->text())
+        m_session->text()->indexAll();
+}
+
+void OutlineModel::textProgressed()
+{
+    if (m_pending && m_session && m_session->text() && m_session->text()->isComplete())
+        rebuild();
+}
+
 void OutlineModel::flatten(const QVector<OutlineNode> &nodes, int depth)
 {
     for (const OutlineNode &node : nodes) {
@@ -82,10 +98,9 @@ void OutlineModel::rebuild()
         if (m_session->outline().isEmpty() && text && !text->isComplete()) {
             // Headings can only be told from body text once every page has been read.
             m_pending = true;
-            connect(text, &TextIndex::progressChanged, this, [this, text] {
-                if (text->isComplete() && m_pending)
-                    rebuild();
-            }, Qt::UniqueConnection);
+            connect(text, &TextIndex::progressChanged, this, &OutlineModel::textProgressed, Qt::UniqueConnection);
+            if (m_wanted)
+                text->indexAll();
         } else {
             flatten(outlineOf(m_session, &m_guessed), 0);
         }

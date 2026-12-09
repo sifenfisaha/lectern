@@ -155,6 +155,10 @@ public:
     /// Puts a page at the top of the viewport, `offset` (0 to 1) of its height scrolled away.
     /// Does not touch the history.
     Q_INVOKABLE void restoreView(int page, double offset);
+    /// For a document seen for the first time: fits the width, unless that would zoom past
+    /// `limit`, in which case the zoom becomes `comfortable`. Decided once, when the first
+    /// layout exists.
+    Q_INVOKABLE void fitWidthWithin(double comfortable, double limit);
 
     Q_INVOKABLE void scrollBy(double dx, double dy, bool animated = true);
     /// Moves by whole screens, or by whole pages in single-page mode.
@@ -179,6 +183,11 @@ public:
     Q_INVOKABLE void setAnnotationColor(const QString &id, const QColor &color);
     /// The bounds of an annotation in view coordinates.
     Q_INVOKABLE QRectF annotationRect(const QString &id) const;
+    /// Where the n-th occurrence of some words sits on a page, in view coordinates. Null when
+    /// the page's text is not loaded or does not hold them. For plugins and scripted runs.
+    Q_INVOKABLE QRectF rectOfText(int page, const QString &words, int occurrence = 0) const;
+    /// The page rectangle in view coordinates.
+    Q_INVOKABLE QRectF pageRectInView(int page) const;
     /// The words under a text markup annotation.
     QString quoteOf(const Annotation &annotation) const;
 
@@ -352,6 +361,8 @@ private:
     QVector<Anchor> m_back;
     QVector<Anchor> m_forward;
     Anchor m_pendingAnchor; ///< Applied when the document or the first geometry arrives.
+    double m_openingLimit = 0; ///< Above zero until fitWidthWithin() has been decided.
+    double m_openingZoom = 0;
     bool m_hasPendingAnchor = false;
 
     PageColors m_colors;

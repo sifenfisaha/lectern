@@ -132,6 +132,21 @@ Rectangle {
             }
 
             Group {
+                title: qsTr("Annotations")
+                Row_ {
+                    title: qsTr("Name on your annotations")
+                    detail: qsTr("Written into the PDF with each highlight and note, where other readers can see it. Leave it empty to stay unnamed.")
+                    TextField {
+                        objectName: "settings-author"
+                        width: 200
+                        placeholderText: qsTr("No name")
+                        text: App.setting("annotationAuthor", "")
+                        onEditingFinished: App.setSetting("annotationAuthor", text.trim())
+                    }
+                }
+            }
+
+            Group {
                 title: qsTr("Your data")
                 Row_ {
                     title: qsTr("Library, reading history and flashcards")

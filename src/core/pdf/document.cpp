@@ -133,7 +133,8 @@ void applyTo(Poppler::Annotation *target, const Annotation &a, const QSizeF &pag
     target->setStyle(style);
     target->setBoundary(toNormalized(a.bounds(), page));
     target->setContents(a.text);
-    target->setAuthor(a.author);
+    if (!a.author.isEmpty() || !target->author().isEmpty())
+        target->setAuthor(a.author);
     target->setUniqueName(a.id);
     if (a.created.isValid())
         target->setCreationDate(a.created);

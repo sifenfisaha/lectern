@@ -100,6 +100,8 @@ private:
     QVector<speech::Sentence> m_queue; ///< Mirrors the reader's queue, to name the sentence in focus.
     State m_state = Stopped;
     PageIndex m_nextPage = 0;   ///< The page to queue when the reader runs low.
+    void awaitedPageReady(int page);
+    TextRange m_sentenceRange; ///< The sentence being read, to keep its mark off the spoken word.
     PageIndex m_awaiting = -1;  ///< The page whose text is being loaded before starting.
     int m_awaitingCharacter = 0;
     int m_page = -1;

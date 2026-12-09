@@ -152,6 +152,21 @@ void PdfView::setViewMode(ViewMode mode)
     scheduleTiles();
 }
 
+void PdfView::fitWidthWithin(double comfortable, double limit)
+{
+    m_openingZoom = comfortable;
+    m_openingLimit = limit;
+    if (m_zoomMode != ZoomMode::FitWidth) {
+        setZoomMode(ZoomMode::FitWidth);
+        return;
+    }
+    const Anchor anchor = topAnchor();
+    refit();
+    relayout();
+    applyAnchor(anchor);
+    markAllDirty(DirtyAll);
+}
+
 void PdfView::setZoomMode(ZoomMode mode)
 {
     if (m_zoomMode == mode)
@@ -308,7 +323,17 @@ void PdfView::refit()
     }
     const PageIndex page = m_viewMode == ViewMode::Single ? m_singlePage : m_currentPage;
     const double fit = m_layout.fitScale(m_zoomMode, m_viewMode, QSizeF(width(), height()), page);
-    const double zoom = std::clamp(fit / kPointsToPixels, kMinZoom, kMaxZoom);
+    double zoom = std::clamp(fit / kPointsToPixels, kMinZoom, kMaxZoom);
+    if (m_openingLimit > 0) {
+        // The first real fit of a document nobody has zoomed yet.
+        const bool tooLarge = m_zoomMode == ZoomMode::FitWidth && zoom > m_openingLimit;
+        m_openingLimit = 0;
+        if (tooLarge) {
+            zoom = m_openingZoom;
+            m_zoomMode = ZoomMode::Custom;
+            emit zoomModeChanged();
+        }
+    }
     m_scale = snappedScale(zoom);
     if (zoom != m_zoomTarget) {
         m_zoom = m_zoomTarget = zoom;
@@ -453,7 +478,9 @@ void PdfView::updateCurrentPage()
         for (PageIndex page = first; page <= last; ++page) {
             const QRectF shown = m_layout.pageRect(page).intersected(view);
             const double area = shown.width() * shown.height();
-            if (area > best) {
+            // Pages that show equally, as the two of a grid row do, go to the first of them.
+            // Their areas differ in the last bits, so "larger" means by a pixel or more.
+            if (area > best + 1.0) {
                 best = area;
                 current = page;
             }
@@ -632,6 +659,7 @@ void PdfView::zoomBy(double factor, const QPointF &anchor)
 void PdfView::zoomTo(double zoom, const QPointF &anchor, bool animated)
 {
     zoom = std::clamp(zoom, kMinZoom, kMaxZoom);
+    m_openingLimit = 0; // The reader chose a zoom. The first-look choice no longer applies.
     if (m_zoomMode != ZoomMode::Custom) {
         m_zoomMode = ZoomMode::Custom;
         emit zoomModeChanged();

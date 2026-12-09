@@ -73,6 +73,9 @@ public:
     /// True when every markup annotation has its quote.
     bool quotesResolved() const;
 
+    /// The author written into new annotations. Empty by default.
+    static void setAnnotationAuthor(const QString &name) { s_annotationAuthor = name; }
+
     /// Adds an annotation and returns its id. Fills in the id, author and dates.
     QString addAnnotation(Annotation annotation);
     void updateAnnotation(const Annotation &annotation);
@@ -98,6 +101,7 @@ signals:
     void saveFailed(const QString &message);
 
 private:
+    static QString s_annotationAuthor;
     struct Edit {
         enum Kind { Add, Remove, Update } kind;
         Annotation before;

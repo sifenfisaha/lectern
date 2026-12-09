@@ -190,6 +190,33 @@ QVector<QRectF> PdfView::rectsOf(const TextRange &range) const
     return text ? text::rectsFor(*text, range.begin, range.end) : QVector<QRectF>();
 }
 
+QRectF PdfView::rectOfText(int page, const QString &words, int occurrence) const
+{
+    const PageTextPtr text = textOf(page);
+    if (!text || words.isEmpty())
+        return {};
+    qsizetype at = -1;
+    for (int i = 0; i <= occurrence; ++i) {
+        at = text->text.indexOf(words, at + 1);
+        if (at < 0)
+            return {};
+    }
+    QRectF bounds;
+    const QPointF origin = m_layout.pageRect(page).topLeft() - m_scroll;
+    for (const QRectF &rect : text::rectsFor(*text, int(at), int(at + words.size()))) {
+        const QRectF onScreen(origin + rect.topLeft() * m_scale, rect.size() * m_scale);
+        bounds = bounds.isNull() ? onScreen : bounds.united(onScreen);
+    }
+    return bounds;
+}
+
+QRectF PdfView::pageRectInView(int page) const
+{
+    if (page < 0 || page >= pageCount())
+        return {};
+    return m_layout.pageRect(page).translated(-m_scroll);
+}
+
 QRectF PdfView::selectionRect() const
 {
     QRectF bounds;
