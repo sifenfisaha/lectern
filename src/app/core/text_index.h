@@ -22,6 +22,8 @@ class TextIndex : public QObject {
     Q_PROPERTY(int pageCount READ pageCount CONSTANT)
     Q_PROPERTY(bool complete READ isComplete NOTIFY progressChanged)
     Q_PROPERTY(bool scanned READ isScanned NOTIFY progressChanged)
+    /// Words read so far, over all pages.
+    Q_PROPERTY(int totalWords READ totalWords NOTIFY progressChanged)
 
 public:
     /// `cacheKey` names the document in the on-disk cache of scanned text.
