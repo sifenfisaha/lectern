@@ -7,6 +7,7 @@
 #include "core/pdf_view.h"
 #include "core/render_service.h"
 #include "core/text_index.h"
+#include "plugins/panel.h"
 #include "text/page_text.h"
 
 #include <QCoreApplication>
@@ -94,7 +95,7 @@ QString shortcutProblem(const QString &declared, const QKeySequence &keys, const
 QString panelHtml(const QString &markdown)
 {
     QTextDocument document;
-    document.setMarkdown(markdown);
+    plugins::readPanelMarkdown(document, markdown);
     QTextCursor cursor(&document);
     for (QTextBlock block = document.begin(); block.isValid(); block = block.next()) {
         QTextBlockFormat format = block.blockFormat();
@@ -602,7 +603,8 @@ void PluginManager::setClipboard(const QString &text)
 
 void PluginManager::showPanel(const QString &title, const QString &text)
 {
-    emit panelRequested(title, text, panelHtml(text));
+    const plugins::PanelExcerpt shown = plugins::panelExcerpt(text);
+    emit panelRequested(title, text, panelHtml(shown.text), shown.cut);
 }
 
 void PluginManager::saveText(const QString &suggestedName, const QString &text)

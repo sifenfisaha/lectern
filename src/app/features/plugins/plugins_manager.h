@@ -93,8 +93,9 @@ signals:
     void saveFolderChanged();
     void commandsChanged();
     void revisionChanged();
-    /// A plugin called lectern.show_panel. `html` is the Markdown `text`, ready to show.
-    void panelRequested(const QString &title, const QString &text, const QString &html);
+    /// A plugin called lectern.show_panel. `html` is the start of the Markdown `text`, ready to
+    /// show. `cut` says that the text goes on after it.
+    void panelRequested(const QString &title, const QString &text, const QString &html, bool cut);
     /// A plugin called lectern.save_text and no saveFolder is set: ask the reader where.
     void saveRequested(const QString &suggestedName, const QString &text);
 
