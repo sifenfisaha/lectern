@@ -329,6 +329,13 @@ end
 local nextCase = 1
 local batchSize = 500
 
+-- Lectern cuts a notice at 4096 bytes, so a longer line goes out in pieces.
+local function report(line)
+  for from = 1, math.max(rawlen(line), 1), 4000 do
+    lectern.notify(string.sub(line, from, from + 3999))
+  end
+end
+
 return {
   name = "Pattern cases",
   commands = {
@@ -337,7 +344,7 @@ return {
       run = function()
         local last = math.min(nextCase + batchSize - 1, rawlen(cases))
         for index = nextCase, last do
-          lectern.notify(runCase(index))
+          report(runCase(index))
         end
         nextCase = last + 1
         if nextCase > rawlen(cases) then

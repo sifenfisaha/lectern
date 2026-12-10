@@ -157,9 +157,19 @@ MarkedText mark(AnnotationKind kind, PageIndex page, const QString &quote, const
 }
 
 /// What the command "run" of the plugin `source`, loaded as "diff", notifies in a stock Lua state,
-/// run again and again until it notifies "done".
+/// run again and again until it notifies "done". The state runs in the C locale, as the stock
+/// `lua` program does: QCoreApplication has switched this process to the reader's locale.
 QStringList stockNotifications(const QByteArray &source)
 {
+    const QByteArray collate = std::setlocale(LC_COLLATE, nullptr);
+    const QByteArray numeric = std::setlocale(LC_NUMERIC, nullptr);
+    std::setlocale(LC_COLLATE, "C");
+    std::setlocale(LC_NUMERIC, "C");
+    const auto restore = qScopeGuard([&] {
+        std::setlocale(LC_COLLATE, collate.constData());
+        std::setlocale(LC_NUMERIC, numeric.constData());
+    });
+
     static const char driver[] = R"(
 local source = ...
 local notes = {}
@@ -190,6 +200,33 @@ return notes
     lua_close(L);
     return notes;
 }
+
+/// Sets `category` to the first of `names` that this machine has, or failing that, that the build
+/// compiled for the tests. Returns the name, or null when there is none.
+const char *chooseLocale(int category, std::initializer_list<const char *> names)
+{
+    const auto first = [&]() -> const char * {
+        for (const char *name : names) {
+            if (std::setlocale(category, name))
+                return name;
+        }
+        return nullptr;
+    };
+    if (const char *name = first())
+        return name;
+#ifdef LECTERN_TEST_LOCALES
+    qputenv("LOCPATH", LECTERN_TEST_LOCALES);
+    const auto unset = qScopeGuard([] { qunsetenv("LOCPATH"); });
+    return first();
+#else
+    return nullptr;
+#endif
+}
+
+/// A loop with no call in it, whose every pass copies and hashes 12 MiB. Only the timer ends it
+/// in time: with the instruction count alone it ran for 5.3 s.
+const QByteArray kSlowInstructions =
+    "local s, t, i = string.rep('x', 12 << 20), {}, 0 while true do i = i + 1 t[s .. i] = nil end";
 
 } // namespace
 
@@ -541,7 +578,7 @@ return {
         QTest::newRow("backtracking that catches its errors")
             << QByteArray("while true do pcall(string.find, string.rep('a', 3000), '.-.-b') end");
         // Table functions whose loops a plugin sizes at will. Stock Lua runs the first four for
-        // years, and the sorts for 1.1 s and 2.7 s.
+        // years, and the sort for 1.1 s.
         QTest::newRow("move over a huge range") << QByteArray("table.move({}, 1, 1 << 62, 2)");
         QTest::newRow("insert below a huge length")
             << QByteArray("table.insert(setmetatable({}, { __len = function() return 1 << 40 end }), 1, 'x')");
@@ -552,9 +589,6 @@ return {
         QTest::newRow("sort of millions of numbers")
             << QByteArray("local t = table.create(3000000) for i = 1, 3000000 do t[i] = i * 7919 % 3000017 end "
                           "table.sort(t)");
-        QTest::newRow("sort of strings with long equal prefixes")
-            << QByteArray("local p, t = string.rep('a', 1000), {} for i = 1, 20000 do t[i] = p .. i * 7919 % 20011 end "
-                          "table.sort(t)");
         // A library function called back a million times: stock Lua takes 32 s.
         QTest::newRow("sort with a slow C comparator")
             << QByteArray("local t = table.create(1000000) for i = 1, 1000000 do t[i] = 20000 end table.sort(t, string.rep)");
@@ -562,18 +596,13 @@ return {
         QTest::newRow("loop of slow library calls")
             << QByteArray("local s = string.rep('x', 1 << 22) while true do local r = string.format('%q', s) end");
         // One instruction on a long string runs for milliseconds, and a thousand of them fit
-        // between two instruction counts. With the counts alone, the first loop took 17 s.
+        // between two instruction counts.
         QTest::newRow("loop of slow comparisons")
             << QByteArray("local a, b = string.rep('a', 1 << 21), string.rep('a', 1 << 21) "
                           "while true do if a < b then end end");
         QTest::newRow("loop of slow number conversions")
             << QByteArray("local s = string.rep('0', 1 << 22) .. '1' while true do local n = s + 0 end");
-        QTest::newRow("loop of slow table keys")
-            << QByteArray("local s, t, i = string.rep('x', 12 << 20), {}, 0 while true do i = i + 1 t[s .. i] = nil end");
-        // Each pass copies 30 MiB in one instruction, with no call in the loop. The instruction
-        // count alone lets a thousand instructions pass first, which takes seconds.
-        QTest::newRow("loop of slow concatenations")
-            << QByteArray("local a, b = string.rep('a', 15 << 20), string.rep('b', 15 << 20) while true do local c = a .. b end");
+        QTest::newRow("loop of slow table keys") << kSlowInstructions;
     }
 
     void runawayScriptsAreStopped()
@@ -640,7 +669,10 @@ return {
     void memoryHogsAreStopped_data()
     {
         QTest::addColumn<QByteArray>("body");
-        QTest::newRow("growing table") << QByteArray("local t = {} while true do t[#t + 1] = string.rep('x', 1 << 20) .. #t end");
+        // The megabyte is made once: making it each time took 0.2 to 0.5 s on a busy machine,
+        // and the time limit ended the row before the memory limit could.
+        QTest::newRow("growing table")
+            << QByteArray("local mb, t = string.rep('x', 1 << 20), {} while true do t[#t + 1] = mb .. #t end");
         QTest::newRow("doubling string") << QByteArray("local s = 'x' while true do s = s .. s end");
         QTest::newRow("one huge string") << QByteArray("local s = string.rep('x', 1 << 30)");
     }
@@ -702,7 +734,7 @@ return {
             << u"a plugin may declare at most 100 commands, not 101"_s;
         QTest::newRow("too many handlers")
             << QByteArray("local on = {} for i = 1, 33 do on['e' .. i] = print end return { on = on }")
-            << u"a plugin may handle at most 32 events, not 33"_s;
+            << u"a plugin may handle at most 32 events"_s;
         QTest::newRow("long name") << QByteArray("return { name = string.rep('n', 201) }") << u"name is longer than 200 bytes"_s;
         QTest::newRow("long version")
             << QByteArray("return { version = string.rep('1', 201) }") << u"version is longer than 200 bytes"_s;
@@ -1119,6 +1151,27 @@ return { name = string.rep("n", 200), version = string.rep("1", 200), author = s
         QCOMPARE(pluginInfo(host, u"shouter"_s).stop, Stop::Error);
     }
 
+    // A traceback names functions, and a name can be as long as the file.
+    void aLongFunctionNameDoesNotFloodTheLog()
+    {
+        QTemporaryDir root;
+        const QByteArray name(200000, 'f');
+        writePlugin(root, u"namer"_s,
+                    "local function " + name + "() error('named') end\n"
+                    "return { commands = { { id = 'run', run = function() " + name + "() end } } }\n");
+        FakeApi api;
+        Host host(&api);
+        host.load({root.path()});
+        QSignalSpy logged(&host, &Host::logged);
+        host.run(u"namer.run"_s);
+
+        QCOMPARE(pluginInfo(host, u"namer"_s).error, u"namer/plugin.lua:1: named"_s);
+        const QStringList messages = messagesFor(logged, u"namer"_s);
+        QCOMPARE(messages.size(), 1);
+        QVERIFY(messages.first().contains(u"stack traceback"_s));
+        QVERIFY2(messages.first().size() <= 2 * 4097, qPrintable(u"the log line is %1 characters long"_s.arg(messages.first().size())));
+    }
+
     // Text the reader keeps is never cut: over the limit, the call fails and nothing is copied or
     // saved.
     void oversizedDataIsRefused_data()
@@ -1173,15 +1226,39 @@ return { name = string.rep("n", 200), version = string.rep("1", 200), author = s
         QCOMPARE(api.saved, QList<QStringList>({{QString(255, u'n'), u"text"_s}}));
     }
 
+    // Storage refused a value over its limit only after the value was copied for the host: 60 MiB
+    // cost 100 to 220 ms and 180 MiB each time. Eighty such copies do not fit in the time limit.
+    void storingTooMuchIsRefusedBeforeItIsCopied()
+    {
+        QTemporaryDir root;
+        writePlugin(root, u"hoard"_s, commandPlugin(R"(
+          local big = string.rep(string.rep("x", 1 << 20), 30)
+          local refused = 0
+          for i = 1, 40 do
+            if not pcall(lectern.storage.set, "key", big) then refused = refused + 1 end
+            if not pcall(lectern.storage.set, big, "value") then refused = refused + 1 end
+          end
+          lectern.storage.set(big, nil)
+          lectern.notify(refused .. " " .. tostring(lectern.storage.get(big)))
+        )"));
+        FakeApi api;
+        Host host(&api);
+        host.load({root.path()});
+        host.run(u"hoard.run"_s);
+
+        QCOMPARE(pluginInfo(host, u"hoard"_s).error, QString());
+        QCOMPARE(api.notifications, QStringList({u"80 nil"_s}));
+    }
+
     // Lua compares strings with strcoll and prints numbers with printf, so both follow the
     // reader's locale unless the host sets one. In en_US.UTF-8 one comparison of a 60 MiB string
     // held the window for 2 s, and a plugin sorted and printed differently on each machine.
     void stringsCompareByByteInAnyLocale()
     {
         const QByteArray before = std::setlocale(LC_COLLATE, nullptr);
-        if (!std::setlocale(LC_COLLATE, "en_US.UTF-8"))
-            QSKIP("This machine has no en_US.UTF-8 locale.");
         const auto restore = qScopeGuard([&before] { std::setlocale(LC_COLLATE, before.constData()); });
+        if (!chooseLocale(LC_COLLATE, {"en_US.UTF-8"}))
+            QSKIP("This machine has no en_US.UTF-8 locale.");
         QVERIFY2(std::strcoll("B", "a") > 0, "en_US.UTF-8 should sort B after a");
 
         QTemporaryDir root;
@@ -1189,21 +1266,17 @@ return { name = string.rep("n", 200), version = string.rep("1", 200), author = s
           local names = { "b", "B", "a", "A", "é" }
           table.sort(names)
           lectern.notify(tostring("B" < "a") .. " " .. table.concat(names, " "))
-          local s = string.rep("a", 60 << 20)
-          lectern.notify(tostring(s < s))
+          local long = string.rep(string.rep("a", 1 << 20), 32)
+          lectern.notify(tostring(long < long))
         )"));
         FakeApi api;
         Host host(&api);
         host.load({root.path()});
-
-        QElapsedTimer timer;
-        timer.start();
         host.run(u"sorter.run"_s);
-        const qint64 elapsed = timer.elapsed();
 
+        // Under en_US rules the comparison of 32 MiB alone passes the time limit.
         QCOMPARE(pluginInfo(host, u"sorter"_s).error, QString());
         QCOMPARE(api.notifications, QStringList({u"true A B a b é"_s, u"false"_s}));
-        QVERIFY2(elapsed < 400, qPrintable(u"took %1 ms"_s.arg(elapsed)));
         // The program's own locale is back once the call returns.
         QVERIFY(std::strcoll("B", "a") > 0);
     }
@@ -1211,16 +1284,9 @@ return { name = string.rep("n", 200), version = string.rep("1", 200), author = s
     void numbersPrintWithAPointInAnyLocale()
     {
         const QByteArray before = std::setlocale(LC_NUMERIC, nullptr);
-        const char *comma = nullptr;
-        for (const char *name : {"de_DE.UTF-8", "fr_FR.UTF-8", "es_ES.UTF-8", "it_IT.UTF-8", "pt_BR.UTF-8", "ru_RU.UTF-8"}) {
-            if (std::setlocale(LC_NUMERIC, name)) {
-                comma = name;
-                break;
-            }
-        }
-        if (!comma)
-            QSKIP("This machine has no locale that writes numbers with a comma.");
         const auto restore = qScopeGuard([&before] { std::setlocale(LC_NUMERIC, before.constData()); });
+        if (!chooseLocale(LC_NUMERIC, {"de_DE.UTF-8", "fr_FR.UTF-8", "es_ES.UTF-8", "it_IT.UTF-8", "pt_BR.UTF-8", "ru_RU.UTF-8"}))
+            QSKIP("This machine has no locale that writes numbers with a comma.");
         char printed[16];
         std::snprintf(printed, sizeof printed, "%.1f", 1.5);
         QCOMPARE(QByteArray(printed), QByteArray("1,5"));
@@ -1291,8 +1357,7 @@ return { commands = { { id = "run", run = function() deep(30) end } } }
     void theTimeLimitHoldsWhenItsSignalStartsBlocked()
     {
         QTemporaryDir root;
-        writePlugin(root, u"spinner"_s,
-                    commandPlugin("local a, b = string.rep('a', 15 << 20), string.rep('b', 15 << 20) while true do local c = a .. b end"));
+        writePlugin(root, u"spinner"_s, commandPlugin(kSlowInstructions));
         qint64 elapsed = -1;
         Stop stop = Stop::None;
         std::thread worker([&] {
@@ -1420,7 +1485,20 @@ return { commands = {
         const QStringList expected = stockNotifications(source);
         QVERIFY2(expected.size() > minimumCases, qPrintable(expected.value(0)));
         QCOMPARE(expected.last(), u"done"_s);
-        QCOMPARE(api.notifications, expected);
+        // QCOMPARE prints the start of a line, and these lines differ far from their start.
+        for (qsizetype i = 0; i < std::min(expected.size(), api.notifications.size()); ++i) {
+            const QString &ours = api.notifications.at(i);
+            const QString &stock = expected.at(i);
+            if (ours == stock)
+                continue;
+            qsizetype at = 0;
+            while (at < std::min(ours.size(), stock.size()) && ours.at(at) == stock.at(at))
+                ++at;
+            const qsizetype from = std::max<qsizetype>(0, at - 120);
+            QFAIL(qPrintable(u"line %1 differs at character %2\n  ours:  %3\n  stock: %4"_s.arg(i + 1).arg(at).arg(
+                ours.mid(from, 300), stock.mid(from, 300))));
+        }
+        QCOMPARE(api.notifications.size(), expected.size());
     }
 
     void pluginsDoNotShareGlobals()

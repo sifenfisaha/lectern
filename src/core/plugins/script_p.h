@@ -31,6 +31,22 @@ struct Failure {
 constexpr qsizetype kStorageLimit = qsizetype{1} << 20;
 constexpr qsizetype kStorageKeyLimit = 10'000;
 
+/// What a plugin may hand to the app, in UTF-8 bytes unless it is a count. The app draws most of
+/// it, and drawing has no time limit: a 4 MiB log line took the app past 3 GB.
+///
+/// What plugin.lua declares is checked when it loads, and a field over its limit fails the load.
+/// Text for the reader's eyes is cut at kShownLimit, because a long notice is no reason to stop
+/// a plugin. Text the reader keeps fails the call over kDataLimit, because cutting it would copy
+/// or save something the plugin did not make.
+constexpr qsizetype kSourceLimit = qsizetype{1} << 20;    ///< plugin.lua itself.
+constexpr int kCommandLimit = 100;
+constexpr int kHandlerLimit = 32;
+constexpr std::size_t kNameLimit = 200;                   ///< Every declared string but the description.
+constexpr std::size_t kDescriptionLimit = 2000;
+constexpr std::size_t kShownLimit = 4096;                 ///< A notice, a log line, an error message, a panel's title.
+constexpr std::size_t kDataLimit = std::size_t{16} << 20; ///< A panel's text, the clipboard, a saved file.
+constexpr std::size_t kFileNameLimit = 255;
+
 /// What a script reaches outside its own state besides HostApi.
 struct Services {
     HostApi *api = nullptr;

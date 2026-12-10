@@ -345,6 +345,13 @@ end
 
 local nextCase = 1
 
+-- Lectern cuts a notice at 4096 bytes, so a longer line goes out in pieces.
+local function report(line)
+  for from = 1, math.max(rawlen(line), 1), 4000 do
+    lectern.notify(string.sub(line, from, from + 3999))
+  end
+end
+
 return {
   name = "Table cases",
   commands = {
@@ -355,7 +362,7 @@ return {
       run = function()
         local start = os.clock()
         while nextCase <= rawlen(cases) and os.clock() - start < 0.1 do
-          lectern.notify(runCase(nextCase))
+          report(runCase(nextCase))
           nextCase = nextCase + 1
         end
         if nextCase > rawlen(cases) then

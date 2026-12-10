@@ -5,13 +5,18 @@
 
 #include <lua.hpp>
 
+#include <QDebug>
+
 #include <array>
+#include <atomic>
 #include <cmath>
 #include <cstdlib>
 
 #ifdef Q_OS_LINUX
 #include <cerrno>
+#include <clocale>
 #include <csignal>
+#include <cstring>
 #include <ctime>
 #include <sys/syscall.h>
 #include <unistd.h>
@@ -46,13 +51,35 @@ static_assert(kKindNames.size() == std::size_t(AnnotationKind::Note) + 1);
 
 constexpr char kRanTooLong[] = "stopped because it ran too long";
 
-/// A string argument. Trivially destructible, so it may be held while Lua raises.
+/// A string from Lua. Trivially destructible, so it may be held while Lua raises.
 struct Text {
     const char *data = nullptr;
     std::size_t size = 0;
+    bool cut = false; ///< The script's text went on. toQString() ends with an ellipsis instead.
 
-    QString toQString() const { return QString::fromUtf8(data, qsizetype(size)); }
+    QString toQString() const
+    {
+        const QString text = QString::fromUtf8(data, qsizetype(size));
+        return cut ? text + u'…' : text;
+    }
 };
+
+/// The start of a text that fits kShownLimit bytes and ends between two UTF-8 characters.
+Text shown(const char *data, std::size_t size)
+{
+    if (size <= kShownLimit)
+        return {data, size};
+    std::size_t end = kShownLimit;
+    while (end > 0 && (static_cast<unsigned char>(data[end]) & 0xC0) == 0x80)
+        --end;
+    return {data, end, true};
+}
+
+void warnOnce(std::atomic_flag &said, const char *what, const char *why)
+{
+    if (!said.test_and_set())
+        qWarning("Plugins: %s (%s)", what, why);
+}
 
 } // namespace
 
@@ -87,13 +114,14 @@ struct Script::Lua {
     //
     // A script has one Lua thread, so the handler knows which one runs. That is why plugins get
     // no coroutines: each would be a thread with hooks of its own.
-    static inline thread_local Script *t_timed = nullptr;
+    static inline constinit thread_local std::atomic<Script *> t_timed {nullptr};
+    static_assert(std::atomic<Script *>::is_always_lock_free);
 
     static void deadlinePassed(int)
     {
         const int error = errno;
         // A signal left over from an earlier call finds no script, or one still within its time.
-        if (Script *script = t_timed; script && Clock::now() >= script->m_deadline)
+        if (Script *script = t_timed.load(std::memory_order_relaxed); script && Clock::now() >= script->m_deadline)
             lua_sethook(script->m_lua, hook, LUA_MASKCOUNT, 1);
         errno = error;
     }
@@ -115,16 +143,28 @@ struct Script::Lua {
         return claimed;
     }
 
-    /// A timer that signals the thread it was made on. Without one, the hooks alone keep time.
+    /// A timer that signals the thread it was made on. Without one, the hooks alone keep time,
+    /// and the program says so once.
     struct Timer {
         timer_t id {};
         bool made = false;
 
         Timer()
         {
+            static constinit std::atomic_flag said {};
+            static const char fallback[] = "no timer ends a call at the time limit, so a slow Lua instruction can run past it";
             const int signal = deadlineSignal();
-            if (signal < 0)
+            if (signal < 0) {
+                warnOnce(said, fallback, "another part of the program uses the timer's signal");
                 return;
+            }
+            // A thread inherits its signal mask, from the program that started this one too. Blocked,
+            // the signal would wait for ever and no call would end at the limit.
+            sigset_t ours;
+            sigemptyset(&ours);
+            sigaddset(&ours, signal);
+            pthread_sigmask(SIG_UNBLOCK, &ours, nullptr);
+
             sigevent event {};
             event.sigev_notify = SIGEV_THREAD_ID;
             event.sigev_signo = signal;
@@ -134,6 +174,8 @@ struct Script::Lua {
             event._sigev_un._tid = pid_t(syscall(SYS_gettid));
 #endif
             made = timer_create(CLOCK_MONOTONIC, &event, &id) == 0;
+            if (!made)
+                warnOnce(said, fallback, std::strerror(errno));
         }
         ~Timer()
         {
@@ -162,19 +204,64 @@ struct Script::Lua {
 
     static void startTimer(Script *script)
     {
-        t_timed = script;
+        t_timed.store(script, std::memory_order_relaxed);
         timer().set(kTimeLimit);
     }
 
     static void stopTimer()
     {
-        t_timed = nullptr;
+        t_timed.store(nullptr, std::memory_order_relaxed);
         timer().set(std::chrono::nanoseconds(0));
     }
+
+    /// The program's locale with C rules for comparing strings and for writing and reading
+    /// numbers, on this thread, for as long as the object lives.
+    ///
+    /// Lua compares strings with strcoll and converts numbers with printf and strtod. In the
+    /// reader's locale a plugin would sort and print differently on each machine, and strcoll is
+    /// slow: one comparison of a 60 MiB string held the window for 2 s in en_US.UTF-8. Day and
+    /// month names in os.date stay in the reader's language.
+    struct ByteOrder {
+        locale_t ours = locale_t(0);
+        locale_t before = locale_t(0);
+
+        ByteOrder()
+        {
+            static constinit std::atomic_flag said {};
+            if (const locale_t copy = duplocale(LC_GLOBAL_LOCALE)) {
+                ours = newlocale(LC_COLLATE_MASK | LC_NUMERIC_MASK, "C", copy);
+                if (!ours)
+                    freelocale(copy);
+            }
+            if (ours)
+                before = uselocale(ours);
+            else
+                warnOnce(said, "plugins run in the reader's locale, where comparing long strings is slow", std::strerror(errno));
+        }
+        ~ByteOrder()
+        {
+            if (!ours)
+                return;
+            uselocale(before);
+            freelocale(ours);
+        }
+        Q_DISABLE_COPY_MOVE(ByteOrder)
+    };
 #else
     static void startTimer(Script *) {}
     static void stopTimer() {}
+    struct ByteOrder {};
 #endif
+
+    /// What holds on this thread while a call into the script runs, and not a moment longer: the
+    /// timer is armed for this script, and strings and numbers follow C rules.
+    struct Limits {
+        ByteOrder locale;
+
+        explicit Limits(Script *script) { startTimer(script); }
+        ~Limits() { stopTimer(); }
+        Q_DISABLE_COPY_MOVE(Limits)
+    };
 
     /// Runs every kHookInterval instructions and at every function call. One instruction can call
     /// a library function that runs for milliseconds, so a loop could make hundreds of such calls
@@ -231,10 +318,20 @@ struct Script::Lua {
 
     static int traceback(lua_State *L)
     {
-        const char *message = lua_type(L, 1) == LUA_TSTRING
-            ? lua_tostring(L, 1)
-            : lua_pushfstring(L, "(error object is a %s value)", luaL_typename(L, 1));
-        luaL_traceback(L, L, message, 1);
+        if (lua_type(L, 1) != LUA_TSTRING) {
+            lua_pushfstring(L, "(error object is a %s value)", luaL_typename(L, 1));
+            lua_replace(L, 1);
+        }
+        // Cut before the traceback is added, so the traceback is kept.
+        std::size_t size = 0;
+        const char *data = lua_tolstring(L, 1, &size);
+        if (const Text message = shown(data, size); message.cut) {
+            lua_pushlstring(L, message.data, message.size);
+            lua_pushliteral(L, "…");
+            lua_concat(L, 2);
+            lua_replace(L, 1);
+        }
+        luaL_traceback(L, L, lua_tostring(L, 1), 1);
         return 1;
     }
 
@@ -282,7 +379,30 @@ struct Script::Lua {
         return PageIndex(page - 1);
     }
 
-    static Text checkText(lua_State *L, int arg)
+    /// Text the reader keeps: an argument over `limit` bytes fails the call.
+    static Text checkData(lua_State *L, int arg, std::size_t limit = kDataLimit, const char *what = "text")
+    {
+        Text text;
+        text.data = luaL_checklstring(L, arg, &text.size);
+        if (text.size > limit) {
+            luaL_argerror(L, arg,
+                          limit >= (std::size_t{1} << 20)
+                              ? lua_pushfstring(L, "%s is longer than %d MiB", what, int(limit >> 20))
+                              : lua_pushfstring(L, "%s is longer than %d bytes", what, int(limit)));
+        }
+        return text;
+    }
+
+    /// Text for the reader's eyes: a longer argument is cut.
+    static Text checkShown(lua_State *L, int arg)
+    {
+        std::size_t size = 0;
+        const char *data = luaL_checklstring(L, arg, &size);
+        return shown(data, size);
+    }
+
+    /// A storage key or value. Storage has limits of its own: see fitsStorage().
+    static Text checkStored(lua_State *L, int arg)
     {
         Text text;
         text.data = luaL_checklstring(L, arg, &text.size);
@@ -465,30 +585,30 @@ struct Script::Lua {
 
     static int notify(lua_State *L)
     {
-        const Text message = checkText(L, 1);
+        const Text message = checkShown(L, 1);
         api(L).notify(message.toQString());
         return 0;
     }
 
     static int setClipboard(lua_State *L)
     {
-        const Text text = checkText(L, 1);
+        const Text text = checkData(L, 1);
         api(L).setClipboard(text.toQString());
         return 0;
     }
 
     static int showPanel(lua_State *L)
     {
-        const Text title = checkText(L, 1);
-        const Text text = checkText(L, 2);
+        const Text title = checkShown(L, 1);
+        const Text text = checkData(L, 2);
         api(L).showPanel(title.toQString(), text.toQString());
         return 0;
     }
 
     static int saveText(lua_State *L)
     {
-        const Text name = checkText(L, 1);
-        const Text text = checkText(L, 2);
+        const Text name = checkData(L, 1, kFileNameLimit, "name");
+        const Text text = checkData(L, 2);
         api(L).saveText(name.toQString(), text.toQString());
         return 0;
     }
@@ -506,9 +626,9 @@ struct Script::Lua {
             luaL_addvalue(&buffer);
         }
         luaL_pushresult(&buffer);
-        Text message;
-        message.data = lua_tolstring(L, -1, &message.size);
-        self(L).m_services.log(message.toQString());
+        std::size_t size = 0;
+        const char *data = lua_tolstring(L, -1, &size);
+        self(L).m_services.log(shown(data, size).toQString());
         return 0;
     }
 
@@ -520,10 +640,18 @@ struct Script::Lua {
         return value.has_value();
     }
 
+    /// Whether storage could ever hold a key and a value of these sizes. Asked before either is
+    /// copied for the host: copying 60 MiB to have it refused took 100 to 220 ms and 180 MiB.
+    static bool fitsStorage(Text key, Text value = {})
+    {
+        const auto limit = std::size_t(kStorageLimit);
+        return key.size <= limit && value.size <= limit - key.size;
+    }
+
     static int storageGet(lua_State *L)
     {
-        const Text key = checkText(L, 1);
-        if (!stashStored(L, key)) {
+        const Text key = checkStored(L, 1);
+        if (!fitsStorage(key) || !stashStored(L, key)) {
             lua_pushnil(L);
             return 1;
         }
@@ -532,13 +660,14 @@ struct Script::Lua {
 
     static int storageSet(lua_State *L)
     {
-        const Text key = checkText(L, 1);
+        const Text key = checkStored(L, 1);
         if (lua_isnoneornil(L, 2)) {
-            self(L).m_services.setValue(key.toQString(), std::nullopt);
+            if (fitsStorage(key))
+                self(L).m_services.setValue(key.toQString(), std::nullopt);
             return 0;
         }
-        const Text value = checkText(L, 2);
-        if (!self(L).m_services.setValue(key.toQString(), value.toQString()))
+        const Text value = checkStored(L, 2);
+        if (!fitsStorage(key, value) || !self(L).m_services.setValue(key.toQString(), value.toQString()))
             return luaL_error(L, "storage is full: a plugin may store %d MiB of keys and values, in at most %d keys",
                               int(kStorageLimit >> 20), int(kStorageKeyLimit));
         return 0;
@@ -626,6 +755,35 @@ struct Script::Lua {
         luaL_newlib(L, storageFunctions);
         lua_setfield(L, -2, "storage");
         lua_setglobal(L, "lectern");
+
+        // Lua names a function in a traceback or an argument error by searching the tables in
+        // its list of loaded libraries, once per frame. Those are the tables a script writes to:
+        // 3,000,000 entries in _G made one traceback take 133 ms, after the error, where no limit
+        // reaches. So the list gets copies made now. Library functions keep their names, and
+        // what a script adds later is never searched.
+        lua_getfield(L, LUA_REGISTRYINDEX, LUA_LOADED_TABLE);
+        const int loaded = lua_gettop(L);
+        lua_newtable(L);
+        const int copies = lua_gettop(L);
+        lua_pushnil(L);
+        while (lua_next(L, loaded)) {
+            const int library = lua_gettop(L);
+            if (lua_istable(L, library)) {
+                lua_newtable(L);
+                lua_pushnil(L);
+                while (lua_next(L, library)) {
+                    lua_pushvalue(L, -2);
+                    lua_insert(L, -2);
+                    lua_rawset(L, library + 1);
+                }
+                lua_pushvalue(L, library - 1);
+                lua_insert(L, -2);
+                lua_rawset(L, copies);
+            }
+            lua_settop(L, library - 1);
+        }
+        lua_setfield(L, LUA_REGISTRYINDEX, LUA_LOADED_TABLE);
+        lua_settop(L, loaded - 1);
         return 0;
     }
 
@@ -636,15 +794,18 @@ struct Script::Lua {
         return lua_rawget(L, t);
     }
 
-    /// t[key] as text, or nullptr when it is nil. Leaves the value on the stack, which keeps the
-    /// pointer valid. `where` prefixes the error message.
-    static const char *optionalText(lua_State *L, int t, const char *key, const char *where)
+    /// t[key] as text of at most `limit` bytes, or nullptr when it is nil. Leaves the value on the
+    /// stack, which keeps the pointer valid. `where` prefixes the error message.
+    static const char *optionalText(lua_State *L, int t, const char *key, const char *where,
+                                    std::size_t limit = kNameLimit)
     {
         const int type = rawField(L, t, key);
         if (type == LUA_TNIL)
             return nullptr;
         if (type != LUA_TSTRING)
             luaL_error(L, "%s%s must be a string, not %s", where, key, lua_typename(L, type));
+        if (lua_rawlen(L, -1) > limit)
+            luaL_error(L, "%s%s is longer than %d bytes", where, key, int(limit));
         return lua_tostring(L, -1);
     }
 
@@ -667,6 +828,10 @@ struct Script::Lua {
             luaL_error(L, "commands must be a list of tables, not %s", lua_typename(L, type));
         const int commands = lua_gettop(L);
         const lua_Unsigned count = lua_rawlen(L, commands);
+        if (count > lua_Unsigned(kCommandLimit)) {
+            luaL_error(L, "a plugin may declare at most %d commands, not %I", kCommandLimit,
+                       static_cast<LUAI_UACINT>(count));
+        }
         for (lua_Unsigned i = 1; i <= count; ++i) {
             const int top = lua_gettop(L);
             if (lua_rawgeti(L, commands, lua_Integer(i)) != LUA_TTABLE)
@@ -701,10 +866,16 @@ struct Script::Lua {
         if (type != LUA_TTABLE)
             luaL_error(L, "on must be a table of event handlers, not %s", lua_typename(L, type));
         const int on = lua_gettop(L);
+        int count = 0;
         lua_pushnil(L);
         while (lua_next(L, on)) {
+            // Counted as they come: a script can make this table as large as its memory.
+            if (++count > kHandlerLimit)
+                luaL_error(L, "a plugin may handle at most %d events", kHandlerLimit);
             if (lua_type(L, -2) != LUA_TSTRING)
                 luaL_error(L, "on: event names must be strings, not %s", luaL_typename(L, -2));
+            if (lua_rawlen(L, -2) > kNameLimit)
+                luaL_error(L, "on: an event name is longer than %d bytes", int(kNameLimit));
             if (lua_type(L, -1) != LUA_TFUNCTION)
                 luaL_error(L, "on.%s must be a function, not %s", lua_tostring(L, -2), luaL_typename(L, -1));
             const int ref = luaL_ref(L, LUA_REGISTRYINDEX);
@@ -719,7 +890,7 @@ struct Script::Lua {
             return luaL_error(L, "plugin.lua must return a table, not %s", luaL_typename(L, 1));
         const char *name = optionalText(L, 1, "name", "");
         const char *version = optionalText(L, 1, "version", "");
-        const char *description = optionalText(L, 1, "description", "");
+        const char *description = optionalText(L, 1, "description", "", kDescriptionLimit);
         const char *author = optionalText(L, 1, "author", "");
         script.m_manifest.name = QString::fromUtf8(name);
         script.m_manifest.version = QString::fromUtf8(version);
@@ -805,10 +976,11 @@ std::expected<void, Failure> Script::call(int nargs, int nresults)
     m_overrun = false;
     m_deadline = Clock::now() + kTimeLimit;
     lua_sethook(m_lua, Lua::hook, LUA_MASKCOUNT | LUA_MASKCALL, kHookInterval);
-    Lua::startTimer(this);
-
-    const int status = lua_pcall(m_lua, nargs, nresults, function);
-    Lua::stopTimer();
+    int status = LUA_OK;
+    {
+        const Lua::Limits limits(this);
+        status = lua_pcall(m_lua, nargs, nresults, function);
+    }
     // Off between calls: the deadline is stale by then, and the host runs C functions of its own.
     lua_sethook(m_lua, nullptr, 0, 0);
     lua_remove(m_lua, function);
@@ -825,17 +997,25 @@ std::expected<void, Failure> Script::call(int nargs, int nresults)
 /// Pops the error object of a failed call.
 Failure Script::takeError(int status)
 {
-    QString detail;
-    if (status == LUA_ERRMEM)
-        detail = QStringLiteral("stopped because it used more than %1 MiB of memory").arg(kMemoryLimit >> 20);
-    else if (lua_type(m_lua, -1) == LUA_TSTRING)
-        detail = QString::fromUtf8(lua_tostring(m_lua, -1));
-    else
-        detail = QStringLiteral("unknown error");
+    QString message;
+    QString trace;
+    if (status == LUA_ERRMEM) {
+        message = QStringLiteral("stopped because it used more than %1 MiB of memory").arg(kMemoryLimit >> 20);
+    } else if (lua_type(m_lua, -1) == LUA_TSTRING) {
+        // Both parts are cut. An error from loading the file passes no handler, and can quote a
+        // token as long as the file. A traceback names functions, and a name can be as long.
+        std::size_t size = 0;
+        const char *data = lua_tolstring(m_lua, -1, &size);
+        const qsizetype mark = QByteArrayView(data, qsizetype(size)).indexOf("\nstack traceback:");
+        const std::size_t end = mark < 0 ? size : std::size_t(mark);
+        message = shown(data, end).toQString();
+        trace = shown(data + end, size - end).toQString();
+    } else {
+        message = QStringLiteral("unknown error");
+    }
     lua_pop(m_lua, 1);
     const Stop stop = status == LUA_ERRMEM ? Stop::OutOfMemory : m_overrun ? Stop::RanTooLong : Stop::Error;
-    const qsizetype traceback = detail.indexOf(QLatin1StringView("\nstack traceback:"));
-    return {traceback < 0 ? detail : detail.left(traceback), detail, stop};
+    return {message, message + trace, stop};
 }
 
 } // namespace lectern::plugins

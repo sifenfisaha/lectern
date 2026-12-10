@@ -166,8 +166,13 @@ struct Host::Impl {
     {
         Plugin plugin{.info = {.id = id, .name = id, .directory = folder}};
         QFile file(folder + QStringLiteral("/plugin.lua"));
-        if (!file.open(QIODevice::ReadOnly)) {
-            plugin.info.error = QStringLiteral("Cannot read plugin.lua: %1").arg(file.errorString());
+        QString unreadable;
+        if (!file.open(QIODevice::ReadOnly))
+            unreadable = QStringLiteral("Cannot read plugin.lua: %1").arg(file.errorString());
+        else if (file.size() > kSourceLimit) // Before reading: the file can be any size.
+            unreadable = QStringLiteral("plugin.lua is larger than %1 MiB").arg(kSourceLimit >> 20);
+        if (!unreadable.isEmpty()) {
+            plugin.info.error = unreadable;
             plugin.info.stop = Stop::Error;
             emit q->logged(id, plugin.info.error);
             return plugin;
