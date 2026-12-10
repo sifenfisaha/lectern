@@ -12,7 +12,14 @@
 
 #include <lua.hpp>
 
+#include <chrono>
+#include <clocale>
+#include <csignal>
+#include <cstdio>
+#include <cstring>
 #include <functional>
+#include <limits>
+#include <thread>
 
 using namespace lectern;
 using namespace lectern::plugins;
@@ -563,6 +570,10 @@ return {
             << QByteArray("local s = string.rep('0', 1 << 22) .. '1' while true do local n = s + 0 end");
         QTest::newRow("loop of slow table keys")
             << QByteArray("local s, t, i = string.rep('x', 12 << 20), {}, 0 while true do i = i + 1 t[s .. i] = nil end");
+        // Each pass copies 30 MiB in one instruction, with no call in the loop. The instruction
+        // count alone lets a thousand instructions pass first, which takes seconds.
+        QTest::newRow("loop of slow concatenations")
+            << QByteArray("local a, b = string.rep('a', 15 << 20), string.rep('b', 15 << 20) while true do local c = a .. b end");
     }
 
     void runawayScriptsAreStopped()
@@ -685,6 +696,35 @@ return {
             << QByteArray("return { on = { page_changed = true } }") << u"on.page_changed must be a function, not boolean"_s;
         QTest::newRow("error while loading")
             << QByteArray("error('broken on purpose')") << u"broken/plugin.lua:1: broken on purpose"_s;
+        // What a plugin declares has a size. The plugin page draws every field and every command.
+        QTest::newRow("too many commands")
+            << QByteArray("local c = {} for i = 1, 101 do c[i] = { id = 'c' .. i, run = print } end return { commands = c }")
+            << u"a plugin may declare at most 100 commands, not 101"_s;
+        QTest::newRow("too many handlers")
+            << QByteArray("local on = {} for i = 1, 33 do on['e' .. i] = print end return { on = on }")
+            << u"a plugin may handle at most 32 events, not 33"_s;
+        QTest::newRow("long name") << QByteArray("return { name = string.rep('n', 201) }") << u"name is longer than 200 bytes"_s;
+        QTest::newRow("long version")
+            << QByteArray("return { version = string.rep('1', 201) }") << u"version is longer than 200 bytes"_s;
+        QTest::newRow("long author")
+            << QByteArray("return { author = string.rep('a', 201) }") << u"author is longer than 200 bytes"_s;
+        QTest::newRow("long description")
+            << QByteArray("return { description = string.rep('d', 2001) }") << u"description is longer than 2000 bytes"_s;
+        QTest::newRow("long command id")
+            << QByteArray("return { commands = { { id = string.rep('i', 201), run = print } } }")
+            << u"commands[1].id is longer than 200 bytes"_s;
+        QTest::newRow("long command title")
+            << QByteArray("return { commands = { { id = 'go', title = string.rep('t', 201), run = print } } }")
+            << u"command 'go': title is longer than 200 bytes"_s;
+        QTest::newRow("long shortcut")
+            << QByteArray("return { commands = { { id = 'go', shortcut = string.rep('s', 201), run = print } } }")
+            << u"command 'go': shortcut is longer than 200 bytes"_s;
+        QTest::newRow("long event name")
+            << QByteArray("return { on = { [string.rep('e', 201)] = print } }") << u"on: an event name is longer than 200 bytes"_s;
+        QTest::newRow("plugin.lua over 1 MiB")
+            << QByteArray("return {}\n") + QByteArray(1 << 20, '-') << u"plugin.lua is larger than 1 MiB"_s;
+        QTest::newRow("a long token in a syntax error")
+            << QByteArray("return 1 ") + QByteArray(500000, 'x') << u"broken/plugin.lua:1:"_s;
     }
 
     void badPluginsGetReadableErrors()
@@ -700,8 +740,9 @@ return {
         host.load({root.path()});
 
         const QString message = pluginInfo(host, u"broken"_s).error;
-        QVERIFY2(message.contains(error), qPrintable(message));
-        QVERIFY2(!message.contains(u'\n'), qPrintable(message));
+        QVERIFY2(message.contains(error), qPrintable(message.left(300)));
+        QVERIFY2(!message.contains(u'\n'), qPrintable(message.left(300)));
+        QVERIFY2(message.size() <= 4097, qPrintable(u"the error is %1 characters long"_s.arg(message.size())));
         const QStringList messages = messagesFor(logged, u"broken"_s);
         QCOMPARE(messages.size(), 1);
         QVERIFY(messages.first().contains(error));
@@ -979,6 +1020,324 @@ lectern.notify(tostring(ok2) .. " " .. err2)
         QVERIFY2(api.notifications.at(2).endsWith(u"bad argument #1 to 'date' (invalid conversion specifier '%Ez')"_s),
                  qPrintable(api.notifications.at(2)));
     }
+
+    // A plugin that declares more than the app can draw must fail fast. Before the limit, 20,000
+    // commands held the window for 29 s at every start and took 2.7 GB.
+    void aHugeManifestIsRefusedAtOnce()
+    {
+        QTemporaryDir root;
+        writePlugin(root, u"many"_s,
+                    "local c = {} for i = 1, 30000 do c[i] = { id = 'c' .. i, title = 'Command ' .. i, run = print } end\n"
+                    "return { name = 'Many', commands = c }\n");
+        writeGoodPlugin(root);
+        FakeApi api;
+        Host host(&api);
+
+        QElapsedTimer timer;
+        timer.start();
+        host.load({root.path()});
+        const qint64 elapsed = timer.elapsed();
+
+        QVERIFY2(elapsed < 1000, qPrintable(u"took %1 ms"_s.arg(elapsed)));
+        QVERIFY2(pluginInfo(host, u"many"_s).error.contains(u"at most 100 commands, not 30000"_s),
+                 qPrintable(pluginInfo(host, u"many"_s).error));
+        QCOMPARE(commandIds(host), QStringList({u"good.ping"_s}));
+    }
+
+    void aPluginAtTheManifestLimitsLoads()
+    {
+        QTemporaryDir root;
+        writePlugin(root, u"full"_s, R"(
+local commands, on = {}, {}
+for i = 1, 100 do commands[i] = { id = string.rep("i", 197) .. string.format("%03d", i), title = string.rep("t", 200), run = print } end
+for i = 1, 32 do on["event" .. i] = print end
+return { name = string.rep("n", 200), version = string.rep("1", 200), author = string.rep("a", 200),
+         description = string.rep("d", 2000), commands = commands, on = on }
+)");
+        FakeApi api;
+        Host host(&api);
+        host.load({root.path()});
+
+        const PluginInfo info = pluginInfo(host, u"full"_s);
+        QCOMPARE(info.error, QString());
+        QCOMPARE(info.name.size(), 200);
+        QCOMPARE(info.description.size(), 2000);
+        QCOMPARE(host.commands().size(), 100);
+    }
+
+    // Text for the reader's eyes is cut, and the plugin keeps running: a long notice is no reason
+    // to stop a plugin. Uncut, a 4 MiB log line or error message grew the app past 3 GB.
+    void longTextForDisplayIsCut()
+    {
+        QTemporaryDir root;
+        writePlugin(root, u"talker"_s, commandPlugin(R"(
+          local long = string.rep("x", 1 << 20)
+          lectern.notify(long)
+          lectern.log(long)
+          print(long, long)
+          lectern.show_panel(long, "body")
+          lectern.notify(string.rep("é", 3000))
+          lectern.notify(string.rep("y", 4096))
+        )"));
+        FakeApi api;
+        Host host(&api);
+        host.load({root.path()});
+        QSignalSpy logged(&host, &Host::logged);
+        host.run(u"talker.run"_s);
+
+        QCOMPARE(pluginInfo(host, u"talker"_s).error, QString());
+        const QString cut = QString(4096, u'x') + u'…';
+        QCOMPARE(api.notifications.size(), 3);
+        QCOMPARE(api.notifications.at(0), cut);
+        QCOMPARE(messagesFor(logged, u"talker"_s), QStringList({cut, cut}));
+        QCOMPARE(api.panels, QList<QStringList>({{cut, u"body"_s}}));
+        // Cut between two characters, never inside one: 2048 times "é" is 4096 bytes.
+        QCOMPARE(api.notifications.at(1), QString(2048, u'é') + u'…');
+        // At the limit, nothing is cut and nothing is added.
+        QCOMPARE(api.notifications.at(2), QString(4096, u'y'));
+    }
+
+    void longErrorMessagesAreCut()
+    {
+        QTemporaryDir root;
+        writePlugin(root, u"shouter"_s, commandPlugin("error(string.rep('x', 4 << 20))"));
+        FakeApi api;
+        Host host(&api);
+        host.load({root.path()});
+        QSignalSpy logged(&host, &Host::logged);
+        host.run(u"shouter.run"_s);
+
+        const QString error = pluginInfo(host, u"shouter"_s).error;
+        QVERIFY2(error.startsWith(u"shouter/plugin.lua:2: xxxx"_s), qPrintable(error.left(100)));
+        QVERIFY2(error.size() <= 4097, qPrintable(u"the error is %1 characters long"_s.arg(error.size())));
+        QVERIFY(error.endsWith(u'…'));
+        // The log line keeps the traceback after the cut message.
+        const QStringList messages = messagesFor(logged, u"shouter"_s);
+        QCOMPARE(messages.size(), 1);
+        QVERIFY2(messages.first().size() <= 4097 + 2000, qPrintable(u"the log line is %1 characters long"_s.arg(messages.first().size())));
+        QVERIFY(messages.first().contains(u"stack traceback"_s));
+        QCOMPARE(pluginInfo(host, u"shouter"_s).stop, Stop::Error);
+    }
+
+    // Text the reader keeps is never cut: over the limit, the call fails and nothing is copied or
+    // saved.
+    void oversizedDataIsRefused_data()
+    {
+        QTest::addColumn<QByteArray>("body");
+        QTest::addColumn<QString>("error");
+        const QByteArray big = "local big = string.rep('x', (16 << 20) + 1) ";
+        QTest::newRow("clipboard") << big + "lectern.set_clipboard(big)"
+                                   << u"bad argument #1 to 'set_clipboard' (text is longer than 16 MiB)"_s;
+        QTest::newRow("saved text") << big + "lectern.save_text('notes.md', big)"
+                                    << u"bad argument #2 to 'save_text' (text is longer than 16 MiB)"_s;
+        QTest::newRow("panel text") << big + "lectern.show_panel('Title', big)"
+                                    << u"bad argument #2 to 'show_panel' (text is longer than 16 MiB)"_s;
+        QTest::newRow("file name") << QByteArray("lectern.save_text(string.rep('n', 256), 'text')")
+                                   << u"bad argument #1 to 'save_text' (name is longer than 255 bytes)"_s;
+    }
+
+    void oversizedDataIsRefused()
+    {
+        QFETCH(QByteArray, body);
+        QFETCH(QString, error);
+        QTemporaryDir root;
+        writePlugin(root, u"bulk"_s, commandPlugin(body));
+        FakeApi api;
+        Host host(&api);
+        host.load({root.path()});
+        host.run(u"bulk.run"_s);
+
+        QVERIFY2(pluginInfo(host, u"bulk"_s).error.endsWith(error), qPrintable(pluginInfo(host, u"bulk"_s).error));
+        QCOMPARE(pluginInfo(host, u"bulk"_s).stop, Stop::Error);
+        QVERIFY(api.clipboard.isEmpty());
+        QVERIFY(api.saved.isEmpty());
+        QVERIFY(api.panels.isEmpty());
+    }
+
+    void dataAtTheLimitPasses()
+    {
+        QTemporaryDir root;
+        writePlugin(root, u"bulk"_s, commandPlugin(R"(
+          local big = string.rep("x", 16 << 20)
+          lectern.set_clipboard(big)
+          lectern.save_text(string.rep("n", 255), "text")
+        )"));
+        FakeApi api;
+        Host host(&api);
+        host.load({root.path()});
+        host.run(u"bulk.run"_s);
+
+        QCOMPARE(pluginInfo(host, u"bulk"_s).error, QString());
+        QCOMPARE(api.clipboard.size(), 1);
+        QCOMPARE(api.clipboard.first().size(), 16 << 20);
+        QCOMPARE(api.saved, QList<QStringList>({{QString(255, u'n'), u"text"_s}}));
+    }
+
+    // Lua compares strings with strcoll and prints numbers with printf, so both follow the
+    // reader's locale unless the host sets one. In en_US.UTF-8 one comparison of a 60 MiB string
+    // held the window for 2 s, and a plugin sorted and printed differently on each machine.
+    void stringsCompareByByteInAnyLocale()
+    {
+        const QByteArray before = std::setlocale(LC_COLLATE, nullptr);
+        if (!std::setlocale(LC_COLLATE, "en_US.UTF-8"))
+            QSKIP("This machine has no en_US.UTF-8 locale.");
+        const auto restore = qScopeGuard([&before] { std::setlocale(LC_COLLATE, before.constData()); });
+        QVERIFY2(std::strcoll("B", "a") > 0, "en_US.UTF-8 should sort B after a");
+
+        QTemporaryDir root;
+        writePlugin(root, u"sorter"_s, commandPlugin(R"(
+          local names = { "b", "B", "a", "A", "é" }
+          table.sort(names)
+          lectern.notify(tostring("B" < "a") .. " " .. table.concat(names, " "))
+          local s = string.rep("a", 60 << 20)
+          lectern.notify(tostring(s < s))
+        )"));
+        FakeApi api;
+        Host host(&api);
+        host.load({root.path()});
+
+        QElapsedTimer timer;
+        timer.start();
+        host.run(u"sorter.run"_s);
+        const qint64 elapsed = timer.elapsed();
+
+        QCOMPARE(pluginInfo(host, u"sorter"_s).error, QString());
+        QCOMPARE(api.notifications, QStringList({u"true A B a b é"_s, u"false"_s}));
+        QVERIFY2(elapsed < 400, qPrintable(u"took %1 ms"_s.arg(elapsed)));
+        // The program's own locale is back once the call returns.
+        QVERIFY(std::strcoll("B", "a") > 0);
+    }
+
+    void numbersPrintWithAPointInAnyLocale()
+    {
+        const QByteArray before = std::setlocale(LC_NUMERIC, nullptr);
+        const char *comma = nullptr;
+        for (const char *name : {"de_DE.UTF-8", "fr_FR.UTF-8", "es_ES.UTF-8", "it_IT.UTF-8", "pt_BR.UTF-8", "ru_RU.UTF-8"}) {
+            if (std::setlocale(LC_NUMERIC, name)) {
+                comma = name;
+                break;
+            }
+        }
+        if (!comma)
+            QSKIP("This machine has no locale that writes numbers with a comma.");
+        const auto restore = qScopeGuard([&before] { std::setlocale(LC_NUMERIC, before.constData()); });
+        char printed[16];
+        std::snprintf(printed, sizeof printed, "%.1f", 1.5);
+        QCOMPARE(QByteArray(printed), QByteArray("1,5"));
+
+        QTemporaryDir root;
+        writePlugin(root, u"counter"_s, commandPlugin(R"(
+          lectern.notify(tostring(1.5) .. " " .. string.format("%.2f", 2.5) .. " " .. tostring(tonumber("1,5")) .. " " .. ("7.25" + 0))
+        )"));
+        FakeApi api;
+        Host host(&api);
+        host.load({root.path()});
+        host.run(u"counter.run"_s);
+
+        QCOMPARE(pluginInfo(host, u"counter"_s).error, QString());
+        QCOMPARE(api.notifications, QStringList({u"1.5 2.50 nil 7.25"_s}));
+        std::snprintf(printed, sizeof printed, "%.1f", 1.5);
+        QCOMPARE(QByteArray(printed), QByteArray("1,5"));
+    }
+
+    // Lua names the functions in a traceback by searching the library tables, once per frame. A
+    // plugin can fill those with millions of entries: 3,000,000 held the window for 133 ms after
+    // the error, where no time limit reaches. The fastest of three runs keeps a busy machine
+    // from failing the test.
+    void aTracebackDoesNotWalkWhatThePluginStored()
+    {
+        QTemporaryDir root;
+        writePlugin(root, u"hoarder"_s, R"(
+for i = 1, 1000000 do _G[i] = true end
+local function deep(n) if n == 0 then error("deep") end return deep(n - 1) + 0 end
+return { commands = { { id = "run", run = function() deep(30) end } } }
+)");
+        FakeApi api;
+        Host host(&api);
+        qint64 fastest = std::numeric_limits<qint64>::max();
+        for (int attempt = 0; attempt < 3; ++attempt) {
+            host.load({root.path()});
+            QCOMPARE(pluginInfo(host, u"hoarder"_s).error, QString());
+            QElapsedTimer timer;
+            timer.start();
+            host.run(u"hoarder.run"_s);
+            fastest = std::min(fastest, timer.nsecsElapsed() / 1000);
+            QVERIFY2(pluginInfo(host, u"hoarder"_s).error.endsWith(u": deep"_s), qPrintable(pluginInfo(host, u"hoarder"_s).error));
+        }
+        QVERIFY2(fastest < 10'000, qPrintable(u"the failing call took %1 microseconds at best"_s.arg(fastest)));
+    }
+
+    void errorsStillNameLibraryFunctions()
+    {
+        QTemporaryDir root;
+        writePlugin(root, u"namer"_s, commandPlugin(R"(
+          local ok, message = pcall(string.rep)
+          lectern.notify(message)
+          ok, message = pcall(string.find)
+          lectern.notify(message)
+        )"));
+        FakeApi api;
+        Host host(&api);
+        host.load({root.path()});
+        host.run(u"namer.run"_s);
+        QCOMPARE(pluginInfo(host, u"namer"_s).error, QString());
+        QCOMPARE(api.notifications, QStringList({u"bad argument #1 to 'string.rep' (string expected, got no value)"_s,
+                                                 u"bad argument #1 to 'string.find' (string expected, got no value)"_s}));
+    }
+
+#ifdef Q_OS_LINUX
+    // The timer that ends a call needs its signal delivered. A program started with that signal
+    // blocked would fall back to counting instructions, without a word.
+    void theTimeLimitHoldsWhenItsSignalStartsBlocked()
+    {
+        QTemporaryDir root;
+        writePlugin(root, u"spinner"_s,
+                    commandPlugin("local a, b = string.rep('a', 15 << 20), string.rep('b', 15 << 20) while true do local c = a .. b end"));
+        qint64 elapsed = -1;
+        Stop stop = Stop::None;
+        std::thread worker([&] {
+            sigset_t blocked;
+            sigemptyset(&blocked);
+            for (int signal = SIGRTMIN; signal <= SIGRTMAX; ++signal)
+                sigaddset(&blocked, signal);
+            pthread_sigmask(SIG_BLOCK, &blocked, nullptr);
+
+            FakeApi api;
+            Host host(&api);
+            host.load({root.path()});
+            QElapsedTimer timer;
+            timer.start();
+            host.run(u"spinner.run"_s);
+            elapsed = timer.elapsed();
+            stop = pluginInfo(host, u"spinner"_s).stop;
+        });
+        worker.join();
+        QCOMPARE(stop, Stop::RanTooLong);
+        QVERIFY2(elapsed < 1000, qPrintable(u"took %1 ms"_s.arg(elapsed)));
+    }
+
+    // The half second covers what the call does in lectern functions too. A call that passes it
+    // there is stopped when the function returns.
+    void timeSpentInLecternFunctionsCounts()
+    {
+        struct SlowApi : FakeApi {
+            QString pageText(PageIndex page) const override
+            {
+                std::this_thread::sleep_for(std::chrono::milliseconds(650));
+                return FakeApi::pageText(page);
+            }
+        };
+        QTemporaryDir root;
+        writePlugin(root, u"reader"_s, commandPlugin("local text = lectern.page_text(1)\nlectern.notify(text)"));
+        SlowApi api;
+        api.pages = numberedPages(3);
+        Host host(&api);
+        host.load({root.path()});
+        host.run(u"reader.run"_s);
+        QCOMPARE(pluginInfo(host, u"reader"_s).stop, Stop::RanTooLong);
+        QVERIFY(api.notifications.isEmpty());
+    }
+#endif
 
     void withoutStateFileStateLastsOneSession()
     {
