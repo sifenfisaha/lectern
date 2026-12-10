@@ -13,6 +13,8 @@ QtObject {
     property string bundled
     property string words
     property int wordToasts: 0
+    property double slowStarted: 0
+    property double slowTook: 0
     readonly property string root: Driver.fixture("").replace(/tests\/fixtures\/$/, "")
     readonly property string userFolder: PluginManager.userFolder
     readonly property string saveFolder: Driver.outputPath("saved")
@@ -272,6 +274,45 @@ QtObject {
         () => { App.theme = "light" },
         () => 600,
         () => { Driver.shot("plugins-8-too-long") },
+
+        // ---- A plugin that is slow inside one library call ----
+        // This pattern backtracks for about 18 seconds in stock Lua, with no Lua instruction in
+        // between for the time limit to act on. The window must be back after the limit.
+        () => {
+            writePlugin("backtracker", `return {
+  name = "Backtracker", version = "1.0", author = "Scenario", description = "Runs one pattern that backtracks for seconds.",
+  commands = { { id = "match", title = "Match slowly", run = function() return string.rep("a", 3000):find(".-.-b") end } },
+}`)
+            Driver.clickName("plugins-reload")
+        },
+        () => () => PluginManager.indexOf("backtracker") >= 0,
+        () => 300,
+        () => { Driver.clickItem(row("backtracker")) },
+        () => 300,
+        () => { slowStarted = Date.now(); Driver.clickName("plugin-run-backtracker.match") },
+        () => () => {
+            slowTook = Date.now() - slowStarted
+            return plugin("backtracker").status === "tooLong"
+        },
+        () => {
+            Driver.check(slowTook < 1500, "one slow pattern holds the window for " + slowTook + " ms, not for the seconds it needs")
+            Driver.check(text("plugin-status-title") === "Stopped because it ran too long", "and the plugin is shown as stopped")
+        },
+        // The same at load, where a plugin that never returned would freeze every start of the app.
+        // This call moves 2^62 elements in stock Lua.
+        () => {
+            writePlugin("mover", `table.move({}, 1, 1 << 62, 2)
+return { name = "Mover", version = "1.0", author = "Scenario", description = "Moves a table for ever while loading." }`)
+            slowStarted = Date.now()
+            Driver.clickName("plugins-reload")
+        },
+        () => () => {
+            slowTook = Date.now() - slowStarted
+            return PluginManager.indexOf("mover") >= 0 && plugin("mover").status === "tooLong"
+        },
+        () => {
+            Driver.check(slowTook < 2500, "a plugin that never finishes loading holds the window for " + slowTook + " ms")
+        },
         () => { Driver.clickItem(row("listener")) },
         () => 300,
         () => { Driver.shot("plugins-9-listener") },
@@ -323,7 +364,7 @@ QtObject {
         },
         () => () => toasts("Page 1 of 1") > 0,
         () => {
-            Driver.check(true, "the starter plugin acts on the document read last")
+            Driver.check(toasts("Page 1 of 1") > 0, "the starter plugin acts on the document read last")
             Driver.shot("plugins-12-starter")
         },
 

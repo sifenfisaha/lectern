@@ -54,9 +54,13 @@ std::expected<void, QString> writeState(const QString &path, const SavedState &s
     disabled.sort();
     QJsonObject storage;
     for (auto plugin = state.storage.cbegin(); plugin != state.storage.cend(); ++plugin) {
+        // QJsonObject keeps its keys sorted. Inserted in order, each key goes at the end instead
+        // of moving the ones after it: 100,000 keys took 4 s in hash order.
+        QStringList keys = plugin->keys();
+        keys.sort();
         QJsonObject values;
-        for (auto value = plugin->cbegin(); value != plugin->cend(); ++value)
-            values.insert(value.key(), value.value());
+        for (const QString &key : std::as_const(keys))
+            values.insert(key, plugin->value(key));
         storage.insert(plugin.key(), values);
     }
     const QJsonObject root{{QStringLiteral("disabled"), QJsonArray::fromStringList(disabled)},
@@ -115,6 +119,18 @@ struct Host::Impl {
             emit q->logged({}, QStringLiteral("Cannot save plugin state to %1: %2").arg(stateFile, saved.error()));
     }
 
+    /// Bytes of a plugin's stored keys and values as UTF-8, leaving out the entry under `except`.
+    qsizetype storedBytes(const QString &id, const QString &except) const
+    {
+        qsizetype bytes = 0;
+        const QHash<QString, QString> values = state.storage.value(id);
+        for (auto it = values.cbegin(); it != values.cend(); ++it) {
+            if (it.key() != except)
+                bytes += it.key().toUtf8().size() + it.value().toUtf8().size();
+        }
+        return bytes;
+    }
+
     Services services(const QString &id)
     {
         return {
@@ -129,6 +145,11 @@ struct Host::Impl {
             .setValue =
                 [this, id](const QString &key, const std::optional<QString> &value) {
                     if (value) {
+                        const QHash<QString, QString> stored = state.storage.value(id);
+                        if (!stored.contains(key) && stored.size() >= kStorageKeyLimit)
+                            return false;
+                        if (storedBytes(id, key) + key.toUtf8().size() + value->toUtf8().size() > kStorageLimit)
+                            return false;
                         state.storage[id].insert(key, *value);
                     } else if (auto values = state.storage.find(id); values != state.storage.end()) {
                         values->remove(key);
@@ -136,6 +157,7 @@ struct Host::Impl {
                             state.storage.erase(values);
                     }
                     save();
+                    return true;
                 },
         };
     }

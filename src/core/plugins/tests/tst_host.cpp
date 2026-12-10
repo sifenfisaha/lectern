@@ -4,9 +4,13 @@
 #include <QDir>
 #include <QElapsedTimer>
 #include <QFile>
+#include <QJsonDocument>
+#include <QJsonObject>
 #include <QSignalSpy>
 #include <QTemporaryDir>
 #include <QtTest>
+
+#include <lua.hpp>
 
 #include <functional>
 
@@ -143,6 +147,41 @@ MarkedText mark(AnnotationKind kind, PageIndex page, const QString &quote, const
     marked.annotation.color = color;
     marked.quote = quote;
     return marked;
+}
+
+/// What the command "run" of the plugin `source`, loaded as "diff", notifies in a stock Lua state,
+/// run again and again until it notifies "done".
+QStringList stockNotifications(const QByteArray &source)
+{
+    static const char driver[] = R"(
+local source = ...
+local notes = {}
+lectern = { notify = function(text) notes[rawlen(notes) + 1] = text end }
+local plugin = assert(load(source, "@diff/plugin.lua", "t"))()
+for _ = 1, 100 do
+  plugin.commands[1].run()
+  if notes[rawlen(notes)] == "done" then break end
+end
+return notes
+)";
+    lua_State *L = luaL_newstate();
+    luaL_openlibs(L);
+    QStringList notes;
+    int status = luaL_loadstring(L, driver);
+    if (status == LUA_OK) {
+        lua_pushlstring(L, source.constData(), std::size_t(source.size()));
+        status = lua_pcall(L, 1, 1, 0);
+    }
+    if (status != LUA_OK) {
+        notes.append(u"stock Lua failed: "_s + QString::fromUtf8(lua_tostring(L, -1)));
+    } else {
+        for (lua_Integer i = 1; lua_rawgeti(L, -1, i) == LUA_TSTRING; ++i) {
+            notes.append(QString::fromUtf8(lua_tostring(L, -1)));
+            lua_pop(L, 1);
+        }
+    }
+    lua_close(L);
+    return notes;
 }
 
 } // namespace
@@ -487,6 +526,36 @@ return {
         QTest::newRow("loop in a coroutine")
             << QByteArray("coroutine.resume(coroutine.create(function() while true do end end))");
         QTest::newRow("endless tail calls") << QByteArray("local function f() return f() end\nreturn f()");
+        // One library call that would run for many seconds: stock Lua takes 18 s for the first.
+        QTest::newRow("backtracking find") << QByteArray("string.rep('a', 3000):find('.-.-b')");
+        QTest::newRow("backtracking match") << QByteArray("string.match(string.rep('a', 3000), '.-.-b')");
+        QTest::newRow("backtracking gmatch") << QByteArray("for _ in string.rep('a', 3000):gmatch('.-.-b') do end");
+        QTest::newRow("backtracking gsub") << QByteArray("string.gsub(string.rep('a', 3000), '.-.-b', '')");
+        QTest::newRow("quadratic plain find")
+            << QByteArray("string.rep('a', 1 << 22):find(string.rep('a', 1 << 21) .. 'b', 1, true)");
+        QTest::newRow("backtracking that catches its errors")
+            << QByteArray("while true do pcall(string.find, string.rep('a', 3000), '.-.-b') end");
+        // Table functions whose loops a plugin sizes at will. Stock Lua runs the first four for
+        // years, and the sorts for 1.1 s and 2.7 s.
+        QTest::newRow("move over a huge range") << QByteArray("table.move({}, 1, 1 << 62, 2)");
+        QTest::newRow("insert below a huge length")
+            << QByteArray("table.insert(setmetatable({}, { __len = function() return 1 << 40 end }), 1, 'x')");
+        QTest::newRow("remove below a huge length")
+            << QByteArray("table.remove(setmetatable({}, { __len = function() return 1 << 40 end }), 1)");
+        QTest::newRow("concat of a huge range")
+            << QByteArray("table.concat(setmetatable({}, { __index = table.concat }), '', 1, 1 << 40)");
+        QTest::newRow("sort of millions of numbers")
+            << QByteArray("local t = table.create(3000000) for i = 1, 3000000 do t[i] = i * 7919 % 3000017 end "
+                          "table.sort(t)");
+        QTest::newRow("sort of strings with long equal prefixes")
+            << QByteArray("local p, t = string.rep('a', 1000), {} for i = 1, 20000 do t[i] = p .. i * 7919 % 20011 end "
+                          "table.sort(t)");
+        // A library function called back a million times: stock Lua takes 32 s.
+        QTest::newRow("sort with a slow C comparator")
+            << QByteArray("local t = table.create(1000000) for i = 1, 1000000 do t[i] = 20000 end table.sort(t, string.rep)");
+        // Hundreds of calls fit between two instruction counts: the count alone took 1.6 s.
+        QTest::newRow("loop of slow library calls")
+            << QByteArray("local s = string.rep('x', 1 << 22) while true do local r = string.format('%q', s) end");
     }
 
     void runawayScriptsAreStopped()
@@ -514,12 +583,27 @@ return {
         QCOMPARE(commandIds(host), QStringList({u"good.ping"_s}));
         host.run(u"good.ping"_s);
         QCOMPARE(api.notifications, QStringList({u"pong"_s}));
+
+        // The stopped plugin stays stopped: its command runs nothing until a reload.
+        host.run(u"spinner.run"_s);
+        QCOMPARE(pluginInfo(host, u"spinner"_s).error, error);
+        QCOMPARE(messagesFor(logged, u"spinner"_s).size(), 1);
+        QCOMPARE(api.notifications, QStringList({u"pong"_s}));
+    }
+
+    void runawayLoadIsStopped_data()
+    {
+        QTest::addColumn<QByteArray>("source");
+        QTest::newRow("loop") << QByteArray("while true do end\nreturn {}");
+        // Without a guard this would freeze the reader at every start, before it could be turned off.
+        QTest::newRow("move over a huge range") << QByteArray("table.move({}, 1, 2^62, 2)\nreturn {}");
     }
 
     void runawayLoadIsStopped()
     {
+        QFETCH(QByteArray, source);
         QTemporaryDir root;
-        writePlugin(root, u"spinner"_s, "while true do end\nreturn {}");
+        writePlugin(root, u"spinner"_s, source);
         writeGoodPlugin(root);
         FakeApi api;
         Host host(&api);
@@ -763,6 +847,132 @@ return {
         QCOMPARE(api.notifications, QStringList({u"teal|3|nil"_s, u"teal|3|nil"_s, u"nil"_s}));
     }
 
+    void storageIsCapped()
+    {
+        QTemporaryDir root;
+        QTemporaryDir config;
+        const QString stateFile = config.filePath(u"plugins.json"_s);
+        // The cap counts keys and values in UTF-8 bytes: 1 MiB is 1048576 of them.
+        writePlugin(root, u"hoarder"_s, R"(
+local function try(key, size)
+  local ok, err = pcall(lectern.storage.set, key, size and string.rep("x", size))
+  lectern.notify(key .. " " .. tostring(size) .. ": " .. (ok and "stored" or err))
+end
+local function show()
+  for _, key in ipairs({ "a", "c" }) do
+    local value = lectern.storage.get(key)
+    lectern.notify(key .. " holds " .. (value and rawlen(value) or "nothing"))
+  end
+end
+return { commands = {
+  { id = "fill", run = function()
+      try("a", 1048575)
+      try("b", 0)
+      try("a", 2097152)
+      show()
+      try("a", 1048574)
+      try("b", 0)
+      try("a", nil)
+      try("c", 1048575)
+      try("c", 1048574)
+      lectern.storage.set("d", "x")
+    end },
+  { id = "show", run = show },
+}})");
+        writePlugin(root, u"neighbour"_s, commandPlugin("lectern.storage.set('a', string.rep('y', 1048575)) lectern.notify('neighbour stored')"));
+        FakeApi api;
+        {
+            Host host(&api, stateFile);
+            host.load({root.path()});
+            host.run(u"hoarder.fill"_s);
+            host.run(u"neighbour.run"_s);
+            const QString error = pluginInfo(host, u"hoarder"_s).error;
+            QVERIFY2(error.endsWith(u"storage is full: a plugin may store 1 MiB of keys and values, in at most 10000 keys"_s), qPrintable(error));
+            QVERIFY2(error.startsWith(u"hoarder/plugin.lua:"_s), qPrintable(error));
+        }
+        const QString full = u"storage is full: a plugin may store 1 MiB of keys and values, in at most 10000 keys"_s;
+        QCOMPARE(api.notifications, QStringList({
+            u"a 1048575: stored"_s,
+            u"b 0: "_s + full,
+            u"a 2097152: "_s + full,
+            u"a holds 1048575"_s,
+            u"c holds nothing"_s,
+            u"a 1048574: stored"_s,
+            u"b 0: stored"_s,
+            u"a nil: stored"_s,
+            u"c 1048575: "_s + full,
+            u"c 1048574: stored"_s,
+            u"neighbour stored"_s,
+        }));
+
+        // What was stored survives, and a refused value changed nothing.
+        Host host(&api, stateFile);
+        host.load({root.path()});
+        api.notifications.clear();
+        host.run(u"hoarder.show"_s);
+        QCOMPARE(api.notifications, QStringList({u"a holds nothing"_s, u"c holds 1048574"_s}));
+    }
+
+    void storageCapsTheNumberOfKeys()
+    {
+        QTemporaryDir root;
+        QTemporaryDir config;
+        const QString stateFile = config.filePath(u"plugins.json"_s);
+        QJsonObject values;
+        for (int i = 1; i < 10000; ++i)
+            values.insert(u"k%1"_s.arg(i, 5, 10, QLatin1Char('0')), u"v"_s);
+        writeFile(stateFile, QJsonDocument(QJsonObject{{u"storage"_s, QJsonObject{{u"counter"_s, values}}}}).toJson());
+        writePlugin(root, u"counter"_s, commandPlugin(R"(
+local function try(key, value)
+  local ok, err = pcall(lectern.storage.set, key, value)
+  lectern.notify(key .. ": " .. (ok and "stored" or err))
+end
+try("k10000", "v")
+try("k10001", "v")
+try("k00001", "changed")
+try("k00002", nil)
+try("k10001", "v")
+lectern.notify(tostring(lectern.storage.get("k00001")) .. " " .. tostring(lectern.storage.get("k09999")))
+)"));
+        FakeApi api;
+        Host host(&api, stateFile);
+        host.load({root.path()});
+        host.run(u"counter.run"_s);
+        QCOMPARE(pluginInfo(host, u"counter"_s).error, QString());
+        QCOMPARE(api.notifications, QStringList({
+            u"k10000: stored"_s,
+            u"k10001: storage is full: a plugin may store 1 MiB of keys and values, in at most 10000 keys"_s,
+            u"k00001: stored"_s,
+            u"k00002: stored"_s,
+            u"k10001: stored"_s,
+            u"changed v"_s,
+        }));
+    }
+
+    void dateFormatsAreBounded()
+    {
+        QTemporaryDir root;
+        writePlugin(root, u"clock"_s, commandPlugin(R"(
+lectern.notify(tostring(rawlen(os.date("!" .. string.rep("%Y", 511) .. "x", 0))))
+local ok, err = pcall(function() return os.date(string.rep("x", 1025)) end)
+lectern.notify(tostring(ok) .. " " .. err)
+local ok2, err2 = pcall(function() return os.date("%Ez") end)
+lectern.notify(tostring(ok2) .. " " .. err2)
+)"));
+        FakeApi api;
+        Host host(&api);
+        host.load({root.path()});
+        host.run(u"clock.run"_s);
+        QCOMPARE(pluginInfo(host, u"clock"_s).error, QString());
+        QCOMPARE(api.notifications.size(), 3);
+        QCOMPARE(api.notifications.at(0), u"2045"_s);
+        QVERIFY2(api.notifications.at(1).endsWith(u"bad argument #1 to 'date' (format is longer than 1024 bytes)"_s),
+                 qPrintable(api.notifications.at(1)));
+        // Lua's own checks still run, and name the same function.
+        QVERIFY2(api.notifications.at(2).endsWith(u"bad argument #1 to 'date' (invalid conversion specifier '%Ez')"_s),
+                 qPrintable(api.notifications.at(2)));
+    }
+
     void withoutStateFileStateLastsOneSession()
     {
         QTemporaryDir root;
@@ -814,6 +1024,37 @@ return { commands = {
         Host host(&api, stateFile);
         host.load({root.path()});
         QVERIFY(!pluginInfo(host, u"muted"_s).enabled);
+    }
+
+    // The guarded copies of Lua's library functions give the same results and errors as stock Lua.
+    void libraryFunctionsMatchStockLua_data()
+    {
+        QTest::addColumn<QString>("file");
+        QTest::addColumn<qsizetype>("minimumCases");
+        QTest::newRow("string patterns") << QStringLiteral(LECTERN_PATTERN_CASES) << qsizetype(15000);
+        QTest::newRow("table functions") << QStringLiteral(LECTERN_TABLE_CASES) << qsizetype(3800);
+    }
+
+    void libraryFunctionsMatchStockLua()
+    {
+        QFETCH(QString, file);
+        QFETCH(qsizetype, minimumCases);
+        QFile cases(file);
+        QVERIFY(cases.open(QIODevice::ReadOnly));
+        const QByteArray source = cases.readAll();
+        QTemporaryDir root;
+        writePlugin(root, u"diff"_s, source);
+        FakeApi api;
+        Host host(&api);
+        host.load({root.path()});
+        for (int run = 0; run < 100 && (api.notifications.isEmpty() || api.notifications.last() != u"done"_s); ++run)
+            host.run(u"diff.run"_s);
+        QCOMPARE(pluginInfo(host, u"diff"_s).error, QString());
+
+        const QStringList expected = stockNotifications(source);
+        QVERIFY2(expected.size() > minimumCases, qPrintable(expected.value(0)));
+        QCOMPARE(expected.last(), u"done"_s);
+        QCOMPARE(api.notifications, expected);
     }
 
     void pluginsDoNotShareGlobals()

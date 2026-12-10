@@ -91,11 +91,16 @@ Pages are numbered from 1.
 | `lectern.save_text(name, text)` | Lets the reader save text to a file they choose |
 | `lectern.log(text)` | Writes to the plugin's log on the plugin page. `print` does the same |
 | `lectern.storage.get(key)` | A string saved earlier, or `nil` |
-| `lectern.storage.set(key, value)` | Saves a string for this plugin. It survives restarts |
+| `lectern.storage.set(key, value)` | Saves a string for this plugin. It survives restarts. A `nil` value removes the key |
 
 In an annotation, `kind` is one of `highlight`, `underline`, `strikeout`, `squiggly`, `ink` or
 `note`. `quote` is the text under the mark. `text` is what the reader wrote in a note. `color`
 is a string such as `#ffd43b`.
+
+A plugin may store 1 MiB of keys and values, counted in UTF-8 bytes, in at most 10,000 keys. A
+`lectern.storage.set` that would pass either limit changes nothing and raises the error
+`storage is full: a plugin may store 1 MiB of keys and values, in at most 10000 keys`. Removing
+a key always works.
 
 ## Events
 
@@ -120,8 +125,10 @@ Each call into a plugin may run for half a second and use 64 MiB of memory. A pl
 over a limit or raises an error is stopped. The plugin page shows the reason and the line. Fix
 the file and press Reload.
 
-The time limit is checked between Lua instructions. One slow library call, such as a string
-pattern that backtracks for a long time, can run past it.
+The time limit is checked between Lua instructions, at each function call, and inside the
+string pattern functions and `table.sort`, `table.move`, `table.insert`, `table.remove` and
+`table.concat`. Any other library call finishes before the check. The slowest of them take a
+third of a second at most. `os.date` takes formats of up to 1024 bytes.
 
 ## The bundled plugins
 

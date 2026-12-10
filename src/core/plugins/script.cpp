@@ -1,6 +1,8 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 #include "plugins/script_p.h"
 
+#include "plugins/guarded_p.h"
+
 #include <lua.hpp>
 
 #include <array>
@@ -27,6 +29,9 @@ constexpr std::int64_t kInstructionBudget = 100'000'000;
 // than loop steps, and HostApi calls run outside Lua. Well under a second, so a stopped script
 // never freezes the reader for that long.
 constexpr auto kTimeLimit = std::chrono::milliseconds(500);
+// os.date runs strftime once per conversion and cannot be stopped. A format this long costs at
+// most about 0.1 ms; real formats are a few dozen bytes.
+constexpr int kDateFormatLimit = 1024;
 
 constexpr std::array<const char *, 6> kKindNames = {"highlight", "underline", "strikeout",
                                                      "squiggly",  "ink",       "note"};
@@ -65,17 +70,56 @@ struct Script::Lua {
         return resized;
     }
 
+    /// Runs every kHookInterval instructions and at every function call. One instruction can call
+    /// a library function that runs for milliseconds, so a loop could make hundreds of such calls
+    /// between two counts.
     static void hook(lua_State *L, lua_Debug *ar)
     {
         Script &script = self(L);
-        script.m_instructions += kHookInterval;
-        if (script.m_instructions <= kInstructionBudget && Clock::now() <= script.m_deadline)
+        if (ar->event == LUA_HOOKCOUNT) {
+            script.m_instructions += kHookInterval;
+            if (script.m_instructions <= kInstructionBudget && Clock::now() <= script.m_deadline)
+                return;
+            stop(L, 0);
+        }
+        if (Clock::now() <= script.m_deadline)
             return;
-        script.m_overrun = true;
+        // Only at calls made by Lua code, and not of the message handler. Lua itself calls the
+        // handler, and __close metamethods while an error unwinds the stack: an error raised
+        // there would replace the one being reported. The guarded library functions check the
+        // clock between the calls they make.
+        lua_Debug caller;
+        if (!lua_getstack(L, 1, &caller) || !lua_getinfo(L, "S", &caller) || caller.what[0] == 'C')
+            return;
+        lua_getinfo(L, "f", ar);
+        const bool handler = lua_tocfunction(L, -1) == traceback;
+        lua_pop(L, 1);
+        if (!handler)
+            stop(L, 1);
+    }
+
+    /// The guarded library functions call this every few thousand steps, so one slow call is
+    /// stopped like a slow loop.
+    static int checkpoint(lua_State *L)
+    {
+        if (Clock::now() > self(L).m_deadline)
+            stop(L, 1);
+        return 0;
+    }
+
+    /// Raises the time-limit error at the line of the first Lua function `level` or more frames up
+    /// the stack. Library functions in between, such as a pcall, have no line.
+    static void stop(lua_State *L, int level)
+    {
+        self(L).m_overrun = true;
         // From now on raise on every instruction, so a pcall in the script cannot keep it going.
         lua_sethook(L, hook, LUA_MASKCOUNT, 1);
-        lua_getinfo(L, "Sl", ar);
-        lua_pushfstring(L, "%s:%d: %s", ar->short_src, ar->currentline, kRanTooLong);
+        lua_Debug frame;
+        while (lua_getstack(L, level, &frame) && lua_getinfo(L, "l", &frame) && frame.currentline <= 0)
+            ++level;
+        luaL_where(L, level);
+        lua_pushstring(L, kRanTooLong);
+        lua_concat(L, 2);
         lua_error(L);
     }
 
@@ -388,8 +432,20 @@ struct Script::Lua {
             return 0;
         }
         const Text value = checkText(L, 2);
-        self(L).m_services.setValue(key.toQString(), value.toQString());
+        if (!self(L).m_services.setValue(key.toQString(), value.toQString()))
+            return luaL_error(L, "storage is full: a plugin may store %d MiB of keys and values, in at most %d keys",
+                              int(kStorageLimit >> 20), int(kStorageKeyLimit));
         return 0;
+    }
+
+    /// os.date with a bounded format. Calls Lua's own on the same stack, so its errors read alike.
+    static int date(lua_State *L)
+    {
+        std::size_t length = 0;
+        luaL_optlstring(L, 1, "%c", &length);
+        if (length > std::size_t(kDateFormatLimit))
+            return luaL_argerror(L, 1, lua_pushfstring(L, "format is longer than %d bytes", kDateFormatLimit));
+        return lua_tocfunction(L, lua_upvalueindex(1))(L);
     }
 
     /// setmetatable without __gc: finalizers run with hooks off, so a looping one could not be stopped.
@@ -428,6 +484,12 @@ struct Script::Lua {
         static const luaL_Reg storageFunctions[] = {{"get", storageGet}, {"set", storageSet}, {nullptr, nullptr}};
 
         luaL_openselectedlibs(L, LUA_GLIBK | LUA_TABLIBK | LUA_STRLIBK | LUA_MATHLIBK | LUA_UTF8LIBK | LUA_COLIBK, 0);
+        // The string metatable's __index is this same table, so s:find() is replaced too.
+        lua_getglobal(L, "string");
+        replacePatternFunctions(L, checkpoint);
+        lua_getglobal(L, "table");
+        replaceTableFunctions(L, checkpoint);
+        lua_pop(L, 2);
         for (const char *name : {"dofile", "loadfile", "load", "require"}) {
             lua_pushnil(L);
             lua_setglobal(L, name);
@@ -438,14 +500,18 @@ struct Script::Lua {
         lua_pushcclosure(L, setMetatable, 1);
         lua_setglobal(L, "setmetatable");
 
-        // os keeps only its clock. The full library is opened unregistered to borrow from it.
+        // os keeps only its clock, and date with a bounded format. The full library is opened
+        // unregistered to borrow from it.
         lua_pushcfunction(L, luaopen_os);
         lua_call(L, 0, 1);
         lua_createtable(L, 0, 3);
-        for (const char *name : {"time", "date", "clock"}) {
+        for (const char *name : {"time", "clock"}) {
             lua_getfield(L, -2, name);
             lua_setfield(L, -2, name);
         }
+        lua_getfield(L, -2, "date");
+        lua_pushcclosure(L, date, 1);
+        lua_setfield(L, -2, "date");
         lua_setglobal(L, "os");
         lua_pop(L, 1);
 
@@ -631,9 +697,11 @@ std::expected<void, Failure> Script::call(int nargs, int nresults)
     m_instructions = 0;
     m_overrun = false;
     m_deadline = Clock::now() + kTimeLimit;
-    lua_sethook(m_lua, Lua::hook, LUA_MASKCOUNT, kHookInterval);
+    lua_sethook(m_lua, Lua::hook, LUA_MASKCOUNT | LUA_MASKCALL, kHookInterval);
 
     const int status = lua_pcall(m_lua, nargs, nresults, function);
+    // Off between calls: the deadline is stale by then, and the host runs C functions of its own.
+    lua_sethook(m_lua, nullptr, 0, 0);
     lua_remove(m_lua, function);
     if (status != LUA_OK)
         return std::unexpected(takeError(status));

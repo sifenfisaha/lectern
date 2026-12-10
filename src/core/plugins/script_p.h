@@ -25,12 +25,20 @@ struct Failure {
     Stop stop = Stop::Error;
 };
 
+/// The most bytes of keys and values, as UTF-8, and the most keys, that one plugin may keep in
+/// storage. Storage is meant for settings and small state, and every change rewrites the whole
+/// state file on the interface thread: a plugin at both limits takes up to 20 ms to save.
+constexpr qsizetype kStorageLimit = qsizetype{1} << 20;
+constexpr qsizetype kStorageKeyLimit = 10'000;
+
 /// What a script reaches outside its own state besides HostApi.
 struct Services {
     HostApi *api = nullptr;
     std::function<void(const QString &message)> log;
     std::function<std::optional<QString>(const QString &key)> value;
-    std::function<void(const QString &key, const std::optional<QString> &value)> setValue;
+    /// Stores or, with nullopt, removes a value. Returns false, and changes nothing, when the
+    /// plugin's storage would pass kStorageLimit.
+    std::function<bool(const QString &key, const std::optional<QString> &value)> setValue;
 };
 
 class Script {
