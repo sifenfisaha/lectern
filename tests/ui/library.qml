@@ -79,6 +79,9 @@ QtObject {
         () => 400,
         () => { Driver.shot("library-palette"); Driver.key("Return") },
         () => () => { view = Driver.find("pdf-view"); return App.tabs.count === 9 && view && view.pageCount === 16 },
-        () => { Driver.check(true, "the command palette opens a library document from a few typed letters") }
+        () => {
+            Driver.check(App.tabs.count === 9 && view !== null && view.pageCount === 16,
+                         "the command palette opens a library document from a few typed letters")
+        }
     ]
 }

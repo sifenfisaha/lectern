@@ -20,4 +20,9 @@ struct Signer {
 /// The identity called `nickname` in the store at `storeDirectory`.
 std::expected<Signer, QString> findSigner(const QString &storeDirectory, const QString &nickname);
 
+/// Whether the signer of `cms`, a PKCS#7 signature, holds a certificate this process trusts for
+/// signing, checked now and offline. Call it only when no Poppler document that read `cms` is
+/// open: see the definition.
+CertificateStatus certificateStatus(const QByteArray &cms);
+
 } // namespace lectern::sign::detail

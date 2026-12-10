@@ -93,7 +93,7 @@ QtObject {
             return Driver.countColor(p.x, p.y, page.width, 400, "#000000", 90) > 100
         },
         () => {
-            Driver.check(true, "page 2500 is on screen and drawn " + (Date.now() - started) + " ms after pressing Enter")
+            Driver.check(view.currentPage === 2499, "page 2500 is on screen and drawn " + (Date.now() - started) + " ms after pressing Enter")
             Driver.shot("bigdoc-page-2500")
             Driver.startFrameLog()
             dragFrom = view.scrollY
@@ -113,7 +113,7 @@ QtObject {
             Driver.key("End")
         },
         () => () => view.currentPage === 3007,
-        () => { Driver.check(true, "End goes to the last page") }
+        () => { Driver.check(view.currentPage === 3007, "End goes to the last page") }
     ]
     property var stats: ({})
     property var painted: ({})

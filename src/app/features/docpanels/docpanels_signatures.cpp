@@ -235,6 +235,13 @@ void SignatureList::refresh()
 
     using Result = std::expected<QVector<Row>, QString>;
     QtConcurrent::run(signThreads(), [path = m_session->path(), password = m_session->ref().password, store = storeDirectory()]() -> Result {
+        // The store first, and only when it exists: checking a document must not create one.
+        // A certificate authority the reader trusts in the store then counts from the first check.
+        QVector<sign::Identity> mine;
+        if (QFileInfo(store).isDir()) {
+            if (const auto opened = sign::IdentityStore::open(store))
+                mine = opened->identities();
+        }
         const auto verified = sign::verify(path, password);
         if (!verified)
             return std::unexpected(verified.error());
@@ -248,13 +255,6 @@ void SignatureList::refresh()
             if (const uchar *bytes = file.map(0, file.size()))
                 certificates = signerCertificates(QByteArrayView(bytes, file.size()));
         }
-        // Opened only when it exists: checking a document must not create a store.
-        QVector<sign::Identity> mine;
-        if (QFileInfo(store).isDir()) {
-            if (const auto opened = sign::IdentityStore::open(store))
-                mine = opened->identities();
-        }
-
         for (const sign::SignatureInfo &info : *verified) {
             Row row{info, std::nullopt, false};
             // Certificates come in file order, as the signatures do, so each goes to the first

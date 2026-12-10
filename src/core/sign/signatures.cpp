@@ -53,23 +53,6 @@ SignatureStatus toStatus(Validation::SignatureStatus status)
     }
 }
 
-CertificateStatus toCertificateStatus(Validation::CertificateStatus status)
-{
-    switch (status) {
-    case Validation::CertificateTrusted:
-        return CertificateStatus::Trusted;
-    case Validation::CertificateUntrustedIssuer:
-    case Validation::CertificateUnknownIssuer:
-        return CertificateStatus::Untrusted;
-    case Validation::CertificateExpired:
-        return CertificateStatus::Expired;
-    case Validation::CertificateRevoked:
-        return CertificateStatus::Revoked;
-    default:
-        return CertificateStatus::Unknown;
-    }
-}
-
 QString hashName(Validation::HashAlgorithm algorithm)
 {
     switch (algorithm) {
@@ -111,13 +94,11 @@ QHash<QString, Placement> placements(const Poppler::Document &doc, qsizetype sig
     return found;
 }
 
-SignatureInfo check(const Poppler::FormFieldSignature &field, const Placement &placement)
+/// A signature as Poppler reads it, with its certificate left Unknown, and its PKCS#7 data.
+std::pair<SignatureInfo, QByteArray> check(const Poppler::FormFieldSignature &field, const Placement &placement)
 {
-    // Offline on purpose: opening a document must not contact a certificate authority, so
-    // revocation is known only when NSS already holds it.
-    const auto options = static_cast<Poppler::FormFieldSignature::ValidateOptions>(
-        Poppler::FormFieldSignature::ValidateVerifyCertificate | Poppler::FormFieldSignature::ValidateWithoutOCSPRevocationCheck);
-    const auto validation = field.validateAsync(options);
+    // Poppler checks the signed bytes only. The certificate is checked by detail::certificateStatus.
+    const auto validation = field.validateAsync(Poppler::FormFieldSignature::ValidateWithoutOCSPRevocationCheck);
     const Validation &info = validation.first;
     const Poppler::CertificateInfo certificate = info.certificateInfo();
 
@@ -126,7 +107,6 @@ SignatureInfo check(const Poppler::FormFieldSignature &field, const Placement &p
     result.page = placement.page;
     result.rect = placement.rect;
     result.status = toStatus(info.signatureStatus());
-    result.certificate = toCertificateStatus(field.validateResult());
     result.signerName = info.signerName();
     result.signerSubject = info.signerSubjectDN();
     result.issuer = certificate.issuerInfo(Poppler::CertificateInfo::CommonName);
@@ -138,7 +118,7 @@ SignatureInfo check(const Poppler::FormFieldSignature &field, const Placement &p
     result.location = info.location();
     result.hashAlgorithm = hashName(info.hashAlgorithm());
     result.coversWholeDocument = info.signsTotalDocument();
-    return result;
+    return {result, info.signature()};
 }
 
 // "Signature1", "Signature2"...: the first name no signature field of `doc` has.
@@ -300,21 +280,30 @@ std::expected<void, QString> writeSigned(const SignRequest &request, const detai
 
 std::expected<QVector<SignatureInfo>, QString> verify(const QString &path, const QByteArray &password)
 {
-    const auto doc = load(path, password);
-    if (!doc)
-        return std::unexpected(doc.error());
-    const auto fields = (*doc)->signatures();
-    if (fields.empty())
-        return QVector<SignatureInfo>{};
-    if (const auto started = detail::initNss(); !started)
-        return std::unexpected(started.error());
-
-    const auto where = placements(**doc, qsizetype(fields.size()));
     QVector<SignatureInfo> signatures;
-    for (const auto &field : fields) {
-        if (field->signatureType() != Poppler::FormFieldSignature::UnsignedSignature)
-            signatures.append(check(*field, where.value(field->fullyQualifiedName())));
+    QList<QByteArray> cms;
+    {
+        const auto doc = load(path, password);
+        if (!doc)
+            return std::unexpected(doc.error());
+        const auto fields = (*doc)->signatures();
+        if (fields.empty())
+            return signatures;
+        if (const auto started = detail::initNss(); !started)
+            return std::unexpected(started.error());
+
+        const auto where = placements(**doc, qsizetype(fields.size()));
+        for (const auto &field : fields) {
+            if (field->signatureType() == Poppler::FormFieldSignature::UnsignedSignature)
+                continue;
+            auto [info, data] = check(*field, where.value(field->fullyQualifiedName()));
+            signatures.append(std::move(info));
+            cms.append(std::move(data));
+        }
     }
+    // Only now that Poppler's document is closed: see detail::certificateStatus.
+    for (qsizetype i = 0; i < signatures.size(); ++i)
+        signatures[i].certificate = detail::certificateStatus(cms[i]);
     return signatures;
 }
 

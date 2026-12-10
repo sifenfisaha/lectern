@@ -165,7 +165,7 @@ QtObject {
             Driver.clickName("attachment-open-confirm")
         },
         () => () => toastSays("Opened archive.zip"),
-        () => { Driver.check(true, "the archive opens with another app once confirmed") },
+        () => { Driver.check(toastSays("Opened archive.zip"), "the archive opens with another app once confirmed") },
         // A script is text: it is shown, never run.
         () => { Driver.clickItem(rowNamed("install.sh")) },
         () => () => {

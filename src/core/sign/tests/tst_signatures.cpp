@@ -8,6 +8,8 @@
 #include <QTemporaryDir>
 #include <QTest>
 
+#include <algorithm>
+#include <cctype>
 #include <optional>
 
 using namespace lectern;
@@ -55,6 +57,8 @@ struct SignedBytes {
     QByteArray cms;     ///< The signature from /Contents, with the zero padding after it.
     qint64 hexStart = 0;
     qint64 hexLength = 0;
+    qint64 rangeStart = 0; ///< Where the first range begins.
+    qint64 rangeEnd = 0;   ///< Where the second range ends.
 };
 
 // Reads the last signature of a PDF from /ByteRange and /Contents, as any verifier must.
@@ -79,6 +83,8 @@ std::optional<SignedBytes> lastSignature(const QByteArray &pdf)
     signature.hexStart = start1 + length1 + 1;
     signature.hexLength = contents.size() - 2;
     signature.cms = QByteArray::fromHex(contents.mid(1, signature.hexLength));
+    signature.rangeStart = start1;
+    signature.rangeEnd = start2 + length2;
     return signature;
 }
 
@@ -111,6 +117,7 @@ private Q_SLOTS:
     void verifyRejectsWhatItCannotRead();
     void signedDocumentVerifies();
     void opensslVerifiesTheSignature();
+    void byteRangeLeavesOutOnlyTheSignature();
     void verifiesASignatureMadeByOpenSsl();
     void tamperingIsReportedAsModified();
     void contentAddedAfterSigningIsReported();
@@ -248,6 +255,26 @@ void SignaturesTest::opensslVerifiesTheSignature()
     QByteArray changed = signature->content;
     changed[changed.size() / 2] = char(changed[changed.size() / 2] ^ 0x01);
     QVERIFY(opensslVerify(QDir(dir.path()), signature->cms, changed).exitCode != 0);
+}
+
+void SignaturesTest::byteRangeLeavesOutOnlyTheSignature()
+{
+    QTemporaryDir dir;
+    const QString path = copyFixture(QDir(dir.path()), "twocol.pdf");
+    const auto signedOk = signDocument(*m_store, request(path, path));
+    QVERIFY2(signedOk, qPrintable(signedOk.error()));
+    const QByteArray pdf = readAll(path);
+    const auto signature = lastSignature(pdf);
+    QVERIFY(signature);
+
+    // ISO 32000-1, 12.8.1: the signed bytes are the whole file but the /Contents hex string.
+    QCOMPARE(signature->rangeStart, 0);
+    QCOMPARE(signature->rangeEnd, pdf.size());
+    const QByteArray hex = pdf.mid(signature->hexStart, signature->hexLength);
+    QVERIFY(std::ranges::all_of(hex, [](char c) { return std::isxdigit(static_cast<unsigned char>(c)) != 0; }));
+    static const QRegularExpression contentsKey(QStringLiteral(R"(/Contents\s*$)"));
+    const QByteArray before = pdf.left(signature->hexStart - 1).right(16);
+    QVERIFY2(contentsKey.match(QString::fromLatin1(before)).hasMatch(), before.constData());
 }
 
 void SignaturesTest::verifiesASignatureMadeByOpenSsl()

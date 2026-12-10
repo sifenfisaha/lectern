@@ -4,6 +4,7 @@
 
 #include <cert.h>
 #include <certdb.h>
+#include <cms.h>
 #include <cryptohi.h>
 #include <keyhi.h>
 #include <nss.h>
@@ -62,6 +63,7 @@ using Validity = Owned<CERTValidity, CERT_DestroyValidity>;
 using Name = Owned<CERTName, CERT_DestroyName>;
 using NssString = Owned<char, freeString>;
 using Pkcs12Decoder = Owned<SEC_PKCS12DecoderContext, SEC_PKCS12DecoderFinish>;
+using CmsMessage = Owned<NSSCMSMessage, NSS_CMSMessage_Destroy>;
 
 QString failure(const QString &what)
 {
@@ -313,6 +315,55 @@ std::expected<detail::Signer, QString> detail::findSigner(const QString &storeDi
             return Signer{QString::fromUtf8(cert->nickname), toIdentity(cert.get())};
     }
     return std::unexpected(QStringLiteral("The identity store has no identity named \"%1\"").arg(nickname));
+}
+
+// Poppler 26.11 gives NSS a signature's certificates as copies that borrow memory Poppler later
+// frees, and NSS keeps certificates it has checked for later checks. A certificate NSS first met
+// through Poppler was then read from freed memory: one file came out Untrusted, then Unknown, and
+// an authority trusted by a store opened later stayed untrusted. So Poppler checks only the signed
+// bytes, and the certificate is checked here from copies NSS owns. NSS hands back a copy it
+// already holds instead of making one, so no Poppler document that read `cms` may be open.
+CertificateStatus detail::certificateStatus(const QByteArray &cms)
+{
+    QByteArray der = cms;
+    SECItem item{siBuffer, reinterpret_cast<unsigned char *>(der.data()), unsigned(der.size())};
+    const CmsMessage message{NSS_CMSMessage_CreateFromDER(&item, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr)};
+    // The bytes come from the file, so they may be any PKCS#7 message: only signed data, with a
+    // signer in it, is read as such.
+    if (!message || !NSS_CMSMessage_IsSigned(message.get()))
+        return CertificateStatus::Unknown;
+    NSSCMSContentInfo *content = NSS_CMSMessage_ContentLevel(message.get(), 0);
+    const bool isSignedData = content && NSS_CMSContentInfo_GetContentTypeTag(content) == SEC_OID_PKCS7_SIGNED_DATA;
+    auto *signedData = isSignedData ? static_cast<NSSCMSSignedData *>(NSS_CMSContentInfo_GetContent(content)) : nullptr;
+    if (!signedData || NSS_CMSSignedData_SignerInfoCount(signedData) < 1)
+        return CertificateStatus::Unknown;
+    std::vector<Cert> certificates;
+    for (SECItem **raw = signedData->rawCerts; raw && *raw; ++raw)
+        certificates.emplace_back(CERT_NewTempCertificate(CERT_GetDefaultCertDB(), *raw, nullptr, PR_FALSE, PR_TRUE));
+    NSSCMSSignerInfo *signerInfo = NSS_CMSSignedData_GetSignerInfo(signedData, 0);
+    CERTCertificate *signer = signerInfo ? NSS_CMSSignerInfo_GetSigningCertificate(signerInfo, CERT_GetDefaultCertDB()) : nullptr;
+    if (!signer)
+        return CertificateStatus::Unknown;
+
+    // Offline on purpose: opening a document must not contact a certificate authority, so
+    // revocation is known only when NSS already holds it.
+    CERTValInParam parameters[2];
+    parameters[0].type = cert_pi_revocationFlags;
+    parameters[0].value.pointer.revocation = CERT_GetClassicOCSPDisabledPolicy();
+    parameters[1].type = cert_pi_end;
+    if (CERT_PKIXVerifyCert(signer, certificateUsageEmailSigner, parameters, nullptr, nullptr) == SECSuccess)
+        return CertificateStatus::Trusted;
+    switch (PORT_GetError()) {
+    case SEC_ERROR_UNKNOWN_ISSUER:
+    case SEC_ERROR_UNTRUSTED_ISSUER:
+        return CertificateStatus::Untrusted;
+    case SEC_ERROR_EXPIRED_CERTIFICATE:
+        return CertificateStatus::Expired;
+    case SEC_ERROR_REVOKED_CERTIFICATE:
+        return CertificateStatus::Revoked;
+    default:
+        return CertificateStatus::Unknown;
+    }
 }
 
 std::expected<IdentityStore, QString> IdentityStore::open(const QString &directory)
