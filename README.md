@@ -1,5 +1,7 @@
 # Lectern
 
+[![CI](https://github.com/sifenfisaha/lectern/actions/workflows/ci.yml/badge.svg)](https://github.com/sifenfisaha/lectern/actions/workflows/ci.yml)
+
 Lectern is a desktop PDF reader for long, careful reading. It opens large files quickly,
 recolours pages for the dark, keeps your highlights inside the PDF, and turns what you read into
 flashcards, mind maps and a graph of your library.
@@ -48,6 +50,20 @@ in the More menu (⋯) at its right end.
 | ![Dark theme with recoloured pages](docs/screenshots/dark.png) | ![Two versions of a memo compared](docs/screenshots/compare.png) |
 | ![Mind map of a book's headings](docs/screenshots/mindmap.png) | ![Graph of a small library](docs/screenshots/graph.png) |
 | ![Reading stats for one week](docs/screenshots/stats.png) | ![A flashcard being studied](docs/screenshots/flashcards.png) |
+
+## Install
+
+On Arch Linux, build a package from the latest release:
+
+```sh
+git clone https://github.com/sifenfisaha/lectern.git
+cd lectern/packaging/arch
+makepkg -si
+```
+
+Each [release](https://github.com/sifenfisaha/lectern/releases) also carries a build made on
+Arch Linux, with checksums. It links to Arch's libraries, so on other distributions build from
+source as below.
 
 ## Build
 
@@ -191,6 +207,15 @@ On a machine without a speech engine, the two speech lines read `SILENT` instead
 checks ran on Qt's silent test engine, so the marks and the timing were checked and no sound was.
 
 [tests/ui/README.md](tests/ui/README.md) explains how to run one scenario and how to write one.
+
+## Releasing
+
+1. Set the version in `CMakeLists.txt` and in `packaging/arch/PKGBUILD`.
+2. Add a section for it at the top of `CHANGELOG.md`.
+3. Tag the commit and push the tag: `git tag v0.1.0 && git push origin v0.1.0`.
+
+The Release workflow checks that the tag matches the version, builds, runs the module tests and
+publishes the release with that section as its notes.
 
 ## Source layout
 
