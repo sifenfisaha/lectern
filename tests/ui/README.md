@@ -89,6 +89,9 @@ QtObject {
 - `shot(name)` saves the window. `pixel`, `lightness` and `countColor` read it.
 - `check(condition, what)` records a result. `fixture(name)` is a path under `tests/fixtures`,
   and `copyOfFixture(name)` gives a writable copy for scenarios that change the file.
+- `listen()` opens a port on this machine and returns its number. `heard()` counts the
+  connections made to it, and `refused()` the network requests Lectern turned down. Together
+  they show that an address handed to the app was not fetched.
 
 Give every control a scenario touches an `objectName`. A scenario must open files with
 `App.openFile` rather than through a file dialog, which belongs to the desktop and would block.

@@ -140,12 +140,19 @@ QtObject {
             Driver.check(summary.streak >= 9, "the seeded streak runs through today, got " + summary.streak)
             Driver.check(summary.wordsPerMinute > 150 && summary.wordsPerMinute < 350, "speed is believable, got " + summary.wordsPerMinute)
             Driver.check(seconds(Driver.find("stats-tile-time").value) > 3600, "a week of seeded reading is over an hour")
-            // The history is at the end of the page: its rows must be drawn, not only counted.
+            // The history is at the end of the page. Its rows must be inside the window there, the
+            // last session among them: rows that exist off screen do not count.
             const list = Driver.find("stats-list")
             list.positionViewAtEnd()
-            const drawn = Driver.findAll("stats-row")
-            Driver.check(list.count > 3 && drawn.length > 0 && drawn.every(item => item.row.title !== "" && item.height > 0),
-                         "the history lists the week's sessions: " + list.count + " rows, " + drawn.length + " drawn at the end of the page")
+            const shown = Driver.findAll("stats-row").filter(item => {
+                const top = item.mapToItem(list, 0, 0).y
+                return top >= -1 && top + item.height <= list.height + 1
+            })
+            const lastRow = list.itemAtIndex(list.count - 1)
+            Driver.check(list.count > 3 && shown.length >= 3 && shown.includes(lastRow)
+                         && shown.every(item => item.row.title !== "" && item.height > 0),
+                         "the history lists the week's sessions: " + list.count + " rows, " + shown.length
+                         + " inside the window at the end of the page, the last session among them")
             list.positionViewAtBeginning()
             let total = 0
             const runs = 10

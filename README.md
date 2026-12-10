@@ -187,6 +187,9 @@ scripts/acceptance.sh build        # every scenario, one result line per feature
 LECTERN_SCREEN=950x1125 LECTERN_SCALE=1.25 scripts/acceptance.sh build   # the same in half a laptop screen
 ```
 
+On a machine without a speech engine, the two speech lines read `SILENT` instead of `PASS`. Their
+checks ran on Qt's silent test engine, so the marks and the timing were checked and no sound was.
+
 [tests/ui/README.md](tests/ui/README.md) explains how to run one scenario and how to write one.
 
 ## Source layout
@@ -227,7 +230,9 @@ tests/fixtures/     the PDFs the tests read, and the script that generates them
 - Signature checking has been compared with OpenSSL in both directions. Lectern verifies PDFs
   signed by OpenSSL alone, and OpenSSL verifies Lectern's signatures. It has not been compared
   with Adobe Acrobat or any other PDF application, and trust has been tested only with a test
-  certificate authority, not with real ones.
+  certificate authority, not with real ones. A certificate is checked against today's date and
+  no revocation list is fetched, so a signature made with a certificate that has since expired
+  shows as expired.
 - Comparison treats a word that is hyphenated across two lines as two words.
 - Selection assumes left-to-right text.
 - A plugin is stopped half a second into a call, before its next Lua instruction. An instruction

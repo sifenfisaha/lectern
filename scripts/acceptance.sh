@@ -101,12 +101,13 @@ check() { # check <ok> <what>
 } > "$out/static.txt"
 
 if ! "$root/scripts/headless-run.sh" "$app" --speech-check > "$out/speech-check.txt" 2>/dev/null; then
-	speech_note="* Driven through Qt's silent test engine. This machine has no speech engine, so no sound was made or checked."
+	speech_note="SILENT: every check passed on Qt's silent test engine. This machine has no speech engine, so no sound was made or checked."
 fi
 
 # The table. The rows are made here, not inside the pipeline that prints them: a pipeline runs
 # in a subshell, and the count of failures would be lost with it.
 failed=$static_failures
+silent=0
 rows=()
 for feature in "${features[@]}"; do
 	title="${feature%%|*}"
@@ -120,7 +121,8 @@ for feature in "${features[@]}"; do
 		[ "$status" = missing ] && verdict=MISSING
 	done
 	[ "$verdict" = PASS ] || failed=$((failed + 1))
-	case "${feature#*|}" in speech*) [ "$verdict" = PASS ] && [ -n "$speech_note" ] && verdict="PASS*" ;; esac
+	# Without a voice the speech rows are not called a pass: nothing was heard.
+	case "${feature#*|}" in speech*) [ "$verdict" = PASS ] && [ -n "$speech_note" ] && { verdict=SILENT; silent=$((silent + 1)); } ;; esac
 	rows+=("$(printf '%s\t%s\t%s\t%s' "$verdict" "$passed" "$title" "${feature#*|}")")
 done
 {
@@ -129,10 +131,14 @@ done
 	sed 's/^\(PASS\|FAIL\)\t/\1\t-\t/; s/$/\tstatic/' "$out/static.txt"
 } | tee "$out/summary.tsv" | column -t -s $'\t'
 
-[ -z "$speech_note" ] || { echo; echo "$speech_note"; }
+[ "$silent" -eq 0 ] || { echo; echo "$speech_note"; }
 echo
 echo "Measurements and notes from the scenarios:"
 grep -h '^NOTE' "$out"/*/log.txt 2>/dev/null | sed 's/^NOTE /  /'
 echo
-echo "$failed not passing. Logs and screenshots: $out"
+if [ "$silent" -gt 0 ]; then
+	echo "$failed not passing, $silent passed without sound. Logs and screenshots: $out"
+else
+	echo "$failed not passing. Logs and screenshots: $out"
+fi
 exit "$failed"

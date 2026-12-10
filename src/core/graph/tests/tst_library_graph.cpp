@@ -367,11 +367,11 @@ private slots:
 
     void titleFallsBackToFileName()
     {
-        DocSummary untitled = doc(QString(), "text", QStringLiteral("/x/Deep Work Notes.pdf"));
-        DocSummary citing = doc("Citing", "As Deep Work Notes says.");
+        DocSummary untitled = doc(QString(), "text", QStringLiteral("/x/Harbour Field Notes.pdf"));
+        DocSummary citing = doc("Citing", "As Harbour Field Notes says.");
         const LibraryGraph g = buildLibraryGraph({untitled, citing}, {.similarityEdges = false});
-        QCOMPARE(g.nodes[0].title, QStringLiteral("Deep Work Notes"));
-        QCOMPARE(pairsOf(g, EdgeKind::Mention), (QSet<Pair>{{"Citing", "Deep Work Notes"}}));
+        QCOMPARE(g.nodes[0].title, QStringLiteral("Harbour Field Notes"));
+        QCOMPARE(pairsOf(g, EdgeKind::Mention), (QSet<Pair>{{"Citing", "Harbour Field Notes"}}));
     }
 
     void emptyLibrary()
