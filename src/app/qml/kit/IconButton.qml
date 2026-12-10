@@ -16,7 +16,7 @@ T.AbstractButton {
     /// The key combination shown beside the tip, for example "Ctrl+F".
     property string shortcut
     property real iconSize: 17
-    property color iconColor: !enabled ? Theme.textFaint : checked ? Theme.accent : hovered ? Theme.text : Theme.textMuted
+    property color iconColor: !enabled ? Theme.textFaint : checked ? Theme.selectedText : hovered ? Theme.text : Theme.textMuted
     /// Draws the filled icon while checked.
     property bool fillWhenChecked: true
 
@@ -34,7 +34,7 @@ T.AbstractButton {
     }
     background: Rectangle {
         radius: Theme.radius
-        color: control.checked ? Theme.accentSoft : control.down ? Theme.pressed : control.hovered ? Theme.hover : "transparent"
+        color: control.checked ? Theme.selected : control.down ? Theme.pressed : control.hovered ? Theme.hover : "transparent"
         Behavior on color { ColorAnimation { duration: Theme.fast } }
         FocusRing { visible: control.visualFocus }
     }

@@ -76,7 +76,7 @@ Item {
                     anchors.verticalCenter: parent.verticalCenter
                     name: tab.iconName
                     size: 15
-                    color: tab.current ? Theme.accent : Theme.textMuted
+                    color: tab.current ? Theme.text : Theme.textMuted
                 }
                 Text {
                     anchors.left: glyph.right

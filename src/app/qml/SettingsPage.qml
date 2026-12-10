@@ -8,7 +8,7 @@ Rectangle {
 
     property bool active: false
 
-    color: Theme.canvas
+    color: Theme.window
 
     component Group: Card {
         default property alias rows: column.data
@@ -82,6 +82,7 @@ Rectangle {
                 text: qsTr("Settings")
                 color: Theme.text
                 font.pixelSize: Theme.font2xl
+                font.letterSpacing: -0.4
                 font.weight: Font.DemiBold
             }
 

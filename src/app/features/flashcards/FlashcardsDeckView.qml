@@ -290,12 +290,12 @@ Item {
                                     width: 36
                                     height: 36
                                     radius: Theme.radius
-                                    color: Theme.accentSoft
+                                    color: Theme.sunken
                                     Icon {
                                         anchors.centerIn: parent
                                         name: "cards"
                                         size: 18
-                                        color: Theme.accent
+                                        color: Theme.textMuted
                                     }
                                 }
                                 Column {

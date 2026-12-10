@@ -21,7 +21,7 @@ Rectangle {
     readonly property real columnWidth: Math.min(960, width - 64)
 
     objectName: "flashcards-page"
-    color: Theme.canvas
+    color: Theme.window
 
     function refresh() {
         overview = Flashcards.overview()
@@ -122,6 +122,7 @@ Rectangle {
                 text: qsTr("Flashcards")
                 color: Theme.text
                 font.pixelSize: Theme.font2xl
+                font.letterSpacing: -0.4
                 font.weight: Font.DemiBold
             }
             Text {

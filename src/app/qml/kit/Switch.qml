@@ -14,7 +14,7 @@ T.Switch {
         width: 34
         height: 20
         radius: 10
-        color: control.checked ? Theme.accent : Theme.highContrast ? Theme.sunken : Theme.borderStrong
+        color: control.checked ? Theme.primary : Theme.highContrast ? Theme.sunken : Theme.borderStrong
         border.width: Theme.highContrast ? 1 : 0
         border.color: Theme.border
         Behavior on color { ColorAnimation { duration: Theme.normal } }
@@ -24,7 +24,7 @@ T.Switch {
             width: 14
             height: 14
             radius: 7
-            color: control.checked ? Theme.accentText : Theme.highContrast ? Theme.text : "#ffffff"
+            color: control.checked ? Theme.primaryText : Theme.highContrast ? Theme.text : "#ffffff"
             Behavior on x { NumberAnimation { duration: Theme.normal; easing.type: Easing.OutCubic } }
         }
         FocusRing { visible: control.visualFocus; radius: 12 }

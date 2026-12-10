@@ -41,9 +41,9 @@ T.ItemDelegate {
                 width: parent.width
                 textFormat: Text.PlainText
                 text: control.title
-                color: control.selected ? Theme.accent : Theme.text
+                color: control.selected ? Theme.selectedText : Theme.text
                 font.pixelSize: Theme.fontMd
-                font.weight: control.selected ? Font.DemiBold : Font.Normal
+                font.weight: control.selected ? Font.Medium : Font.Normal
                 elide: Text.ElideRight
             }
             Text {
@@ -68,7 +68,7 @@ T.ItemDelegate {
     }
     background: Rectangle {
         radius: Theme.radius
-        color: control.selected ? Theme.accentSoft : control.down ? Theme.pressed : control.hovered ? Theme.hover : "transparent"
+        color: control.selected ? Theme.selected : control.down ? Theme.pressed : control.hovered ? Theme.hover : "transparent"
         FocusRing { visible: control.visualFocus }
     }
 }

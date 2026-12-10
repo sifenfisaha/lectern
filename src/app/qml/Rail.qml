@@ -26,7 +26,7 @@ Rectangle {
             width: 3
             height: parent.checked ? 18 : 0
             radius: 2
-            color: Theme.accent
+            color: Theme.selectedText
             Behavior on height { NumberAnimation { duration: Theme.normal; easing.type: Easing.OutCubic } }
         }
         // A count a page wants the reader to see, such as flashcards due today.
@@ -66,13 +66,13 @@ Rectangle {
             height: 32
             radius: 9
             anchors.horizontalCenter: parent.horizontalCenter
-            color: Theme.accent
+            color: Theme.primary
             Icon {
                 anchors.centerIn: parent
                 name: "book-open-text"
                 filled: true
                 size: 19
-                color: Theme.accentText
+                color: Theme.primaryText
             }
         }
         Item { width: 1; height: 8 }

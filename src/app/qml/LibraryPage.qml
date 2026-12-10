@@ -18,7 +18,7 @@ Rectangle {
                                  || doc.path.toLowerCase().includes(needle))
     }
 
-    color: Theme.canvas
+    color: Theme.window
 
     Scroller {
         id: scroller
@@ -43,6 +43,7 @@ Rectangle {
                         text: qsTr("Library")
                         color: Theme.text
                         font.pixelSize: Theme.font2xl
+                        font.letterSpacing: -0.4
                         font.weight: Font.DemiBold
                     }
                     Text {

@@ -83,7 +83,7 @@ Rectangle {
         return Number(n ?? 0).toLocaleString(Qt.locale(), "f", 0)
     }
 
-    color: Theme.canvas
+    color: Theme.window
 
     // Nothing read yet, or no library to read from.
     Scroller {
@@ -105,6 +105,7 @@ Rectangle {
                     text: qsTr("Reading stats")
                     color: Theme.text
                     font.pixelSize: Theme.font2xl
+                    font.letterSpacing: -0.4
                     font.weight: Font.DemiBold
                 }
                 Text {
@@ -198,11 +199,11 @@ Rectangle {
     // The history's heading, pinned while its rows fill the page.
     Rectangle {
         visible: list.visible && list.headerItem !== null && list.contentY > list.headerItem.y + list.headerItem.historyY
-        // Canvas behind the rounded corners, so rows do not show through them.
+        // The page colour behind the rounded corners, so rows do not show through them.
         x: page.margin
         width: page.contentWidth
         height: pinned.height
-        color: Theme.canvas
+        color: Theme.window
         HistoryTop {
             id: pinned
             switchName: "stats-history-pinned"
@@ -340,6 +341,7 @@ Rectangle {
                         text: qsTr("Reading stats")
                         color: Theme.text
                         font.pixelSize: Theme.font2xl
+                        font.letterSpacing: -0.4
                         font.weight: Font.DemiBold
                     }
                     Text {

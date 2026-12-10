@@ -199,7 +199,7 @@ Popover {
                         anchors.verticalCenter: parent.verticalCenter
                         name: row.modelData.icon
                         size: 16
-                        color: row.highlighted ? Theme.accent : Theme.textMuted
+                        color: row.highlighted ? Theme.text : Theme.textMuted
                     }
                     Text {
                         id: rowTitle
