@@ -9,6 +9,14 @@
 #include <cmath>
 #include <cstdlib>
 
+#ifdef Q_OS_LINUX
+#include <cerrno>
+#include <csignal>
+#include <ctime>
+#include <sys/syscall.h>
+#include <unistd.h>
+#endif
+
 // Lua reports errors with longjmp, which skips C++ destructors. Every lua_CFunction here follows
 // one rule: no object with a destructor is alive in its frame when it calls something that can
 // raise (luaL_check*, lua_push*, lua_set*, luaL_error). Text reaches Lua through stash() and
@@ -25,9 +33,8 @@ constexpr std::size_t kMemoryLimit = std::size_t{64} << 20;
 constexpr int kHookInterval = 1000;
 // About 0.3 s of plain Lua on a busy desktop. Commands that answer a click use a tiny part.
 constexpr std::int64_t kInstructionBudget = 100'000'000;
-// Catches what the count misses: each coroutine restarts the hook's count, calls are costlier
-// than loop steps, and HostApi calls run outside Lua. Well under a second, so a stopped script
-// never freezes the reader for that long.
+// Catches what the count misses: calls are costlier than loop steps, and HostApi calls run
+// outside Lua. Well under a second, so a stopped script never freezes the reader for that long.
 constexpr auto kTimeLimit = std::chrono::milliseconds(500);
 // os.date runs strftime once per conversion and cannot be stopped. A format this long costs at
 // most about 0.1 ms; real formats are a few dozen bytes.
@@ -69,6 +76,105 @@ struct Script::Lua {
             script.m_memoryUsed = script.m_memoryUsed - old + newSize;
         return resized;
     }
+
+#ifdef Q_OS_LINUX
+    // The hook sees the clock between instructions and at calls only, and one instruction can
+    // run as long as a slow library call: comparing two long strings, or hashing one as a table
+    // key. A thousand of those fit between two counts, which held the window for 17 s. So a
+    // timer signals the thread at the deadline, and the handler has Lua run the hook before its
+    // next instruction. The stock interpreter stops on Ctrl-C the same way: lua_sethook is the
+    // one call Lua allows in a signal handler.
+    //
+    // A script has one Lua thread, so the handler knows which one runs. That is why plugins get
+    // no coroutines: each would be a thread with hooks of its own.
+    static inline thread_local Script *t_timed = nullptr;
+
+    static void deadlinePassed(int)
+    {
+        const int error = errno;
+        // A signal left over from an earlier call finds no script, or one still within its time.
+        if (Script *script = t_timed; script && Clock::now() >= script->m_deadline)
+            lua_sethook(script->m_lua, hook, LUA_MASKCOUNT, 1);
+        errno = error;
+    }
+
+    /// The signal the timers send, or -1 when something else in the program already uses it.
+    static int deadlineSignal()
+    {
+        static const int claimed = [] {
+            const int signal = SIGRTMIN + 6;
+            struct sigaction current {};
+            if (signal > SIGRTMAX || sigaction(signal, nullptr, &current) != 0 || current.sa_handler != SIG_DFL)
+                return -1;
+            struct sigaction action {};
+            action.sa_handler = deadlinePassed;
+            action.sa_flags = SA_RESTART;
+            sigemptyset(&action.sa_mask);
+            return sigaction(signal, &action, nullptr) == 0 ? signal : -1;
+        }();
+        return claimed;
+    }
+
+    /// A timer that signals the thread it was made on. Without one, the hooks alone keep time.
+    struct Timer {
+        timer_t id {};
+        bool made = false;
+
+        Timer()
+        {
+            const int signal = deadlineSignal();
+            if (signal < 0)
+                return;
+            sigevent event {};
+            event.sigev_notify = SIGEV_THREAD_ID;
+            event.sigev_signo = signal;
+#ifdef sigev_notify_thread_id
+            event.sigev_notify_thread_id = pid_t(syscall(SYS_gettid));
+#else
+            event._sigev_un._tid = pid_t(syscall(SYS_gettid));
+#endif
+            made = timer_create(CLOCK_MONOTONIC, &event, &id) == 0;
+        }
+        ~Timer()
+        {
+            if (made)
+                timer_delete(id);
+        }
+        Q_DISABLE_COPY_MOVE(Timer)
+
+        /// Fires once, `after` from now. Zero cancels.
+        void set(std::chrono::nanoseconds after) const
+        {
+            if (!made)
+                return;
+            itimerspec spec {};
+            spec.it_value.tv_sec = time_t(after.count() / 1'000'000'000);
+            spec.it_value.tv_nsec = long(after.count() % 1'000'000'000);
+            timer_settime(id, 0, &spec, nullptr);
+        }
+    };
+
+    static const Timer &timer()
+    {
+        static thread_local const Timer timer;
+        return timer;
+    }
+
+    static void startTimer(Script *script)
+    {
+        t_timed = script;
+        timer().set(kTimeLimit);
+    }
+
+    static void stopTimer()
+    {
+        t_timed = nullptr;
+        timer().set(std::chrono::nanoseconds(0));
+    }
+#else
+    static void startTimer(Script *) {}
+    static void stopTimer() {}
+#endif
 
     /// Runs every kHookInterval instructions and at every function call. One instruction can call
     /// a library function that runs for milliseconds, so a loop could make hundreds of such calls
@@ -483,7 +589,8 @@ struct Script::Lua {
         };
         static const luaL_Reg storageFunctions[] = {{"get", storageGet}, {"set", storageSet}, {nullptr, nullptr}};
 
-        luaL_openselectedlibs(L, LUA_GLIBK | LUA_TABLIBK | LUA_STRLIBK | LUA_MATHLIBK | LUA_UTF8LIBK | LUA_COLIBK, 0);
+        // No coroutine library: see the timer above.
+        luaL_openselectedlibs(L, LUA_GLIBK | LUA_TABLIBK | LUA_STRLIBK | LUA_MATHLIBK | LUA_UTF8LIBK, 0);
         // The string metatable's __index is this same table, so s:find() is replaced too.
         lua_getglobal(L, "string");
         replacePatternFunctions(L, checkpoint);
@@ -698,14 +805,16 @@ std::expected<void, Failure> Script::call(int nargs, int nresults)
     m_overrun = false;
     m_deadline = Clock::now() + kTimeLimit;
     lua_sethook(m_lua, Lua::hook, LUA_MASKCOUNT | LUA_MASKCALL, kHookInterval);
+    Lua::startTimer(this);
 
     const int status = lua_pcall(m_lua, nargs, nresults, function);
+    Lua::stopTimer();
     // Off between calls: the deadline is stale by then, and the host runs C functions of its own.
     lua_sethook(m_lua, nullptr, 0, 0);
     lua_remove(m_lua, function);
     if (status != LUA_OK)
         return std::unexpected(takeError(status));
-    if (m_overrun) { // The script caught the error, in coroutine.resume for example.
+    if (m_overrun) { // The script caught the error in a pcall and returned.
         lua_pop(m_lua, nresults);
         const QString message = QString::fromLatin1(kRanTooLong);
         return std::unexpected(Failure{message, message, Stop::RanTooLong});

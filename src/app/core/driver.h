@@ -17,6 +17,7 @@ class QQmlEngine;
 class QJSEngine;
 class QQuickItem;
 class QQuickWindow;
+class QTcpServer;
 
 namespace lectern {
 
@@ -101,6 +102,13 @@ public:
     Q_INVOKABLE QString readFile(const QString &path) const;
     /// Runs a program and returns its standard output. For checks with outside tools (pdftotext).
     Q_INVOKABLE QString run(const QString &program, const QStringList &arguments) const;
+    /// Starts listening on a free port of this machine and returns the port. With heard(), a
+    /// scenario shows that nothing in the app connected to an address it was handed.
+    Q_INVOKABLE int listen();
+    /// Connections made to the listen() port so far.
+    Q_INVOKABLE int heard() const { return m_heard; }
+    /// Network requests the interface made and Lectern refused, since the start.
+    Q_INVOKABLE int refused() const;
     /// Ends the run. The process exits with the number of failed checks.
     Q_INVOKABLE void finish();
 
@@ -116,6 +124,8 @@ private:
     int m_checks = 0;
     int m_failures = 0;
     int m_buttons = 0;
+    QTcpServer *m_listener = nullptr;
+    int m_heard = 0;
     // A swipe in progress: what is left to send, and the fraction of a pixel carried over.
     QTimer m_swipeTimer;
     QPointF m_swipeAt;

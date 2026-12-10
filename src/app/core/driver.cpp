@@ -1,6 +1,8 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 #include "core/driver.h"
 
+#include "core/offline.h"
+
 #include <QCoreApplication>
 #include <QDir>
 #include <QFile>
@@ -12,6 +14,8 @@
 #include <QQmlEngine>
 #include <QQuickItem>
 #include <QQuickWindow>
+#include <QTcpServer>
+#include <QTcpSocket>
 
 #include <algorithm>
 #include <cmath>
@@ -468,6 +472,27 @@ QString Driver::run(const QString &program, const QStringList &arguments) const
     if (!process.waitForFinished(20000))
         return {};
     return QString::fromUtf8(process.readAllStandardOutput());
+}
+
+int Driver::listen()
+{
+    if (!m_listener) {
+        m_listener = new QTcpServer(this);
+        connect(m_listener, &QTcpServer::newConnection, this, [this] {
+            while (QTcpSocket *socket = m_listener->nextPendingConnection()) {
+                ++m_heard;
+                socket->disconnectFromHost();
+                socket->deleteLater();
+            }
+        });
+        m_listener->listen(QHostAddress::LocalHost);
+    }
+    return m_listener->serverPort();
+}
+
+int Driver::refused() const
+{
+    return OfflineNetwork::refused();
 }
 
 void Driver::finish()

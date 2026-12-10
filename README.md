@@ -163,8 +163,9 @@ Markdown. The plugin page in the app creates a starter plugin for you and lists 
 | Your plugins | `~/.local/share/Lectern/plugins/` |
 | Thumbnails and recognised text | `~/.cache/Lectern/`. Safe to delete |
 
-Lectern itself makes no network connections. A web link in a PDF opens in your browser when
-you click it. Hover over a link to see where it leads first.
+Lectern itself makes no network connections, and its interface refuses any that a document or
+a plugin asks for. A web link in a PDF or in a plugin's panel opens in your browser when you
+click it. Hover over a link in a PDF to see where it leads first.
 
 Your annotations carry no author name unless you set one in Settings.
 
@@ -229,10 +230,9 @@ tests/fixtures/     the PDFs the tests read, and the script that generates them
   certificate authority, not with real ones.
 - Comparison treats a word that is hyphenated across two lines as two words.
 - Selection assumes left-to-right text.
-- A plugin is stopped half a second into a call. The time is checked between Lua instructions,
-  at each function call, and inside the string pattern and table functions. Other library calls
-  run to their end first. The slowest found takes a third of a second, so the window can wait up
-  to about 0.85 s.
+- A plugin is stopped half a second into a call, before its next Lua instruction. An instruction
+  or a library call that is already running finishes first. The slowest found takes a third of
+  a second, so the window can wait up to about 0.85 s. Plugins have no coroutines.
 - In a mind map with more than 600 nodes, "Unfold" opens one more level per press.
 - A notice at the bottom of the window can cover a control there for a few seconds. In a narrow
   window this is easier to meet.

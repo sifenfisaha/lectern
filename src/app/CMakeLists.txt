@@ -4,7 +4,7 @@
 # The shell lives in core/ and qml/. Each folder under features/ adds one feature through a
 # files.cmake that appends to the LECTERN_APP_* lists below. LECTERN_FEATURES limits the build to
 # the named feature folders, which lets one feature be built and run without the others.
-find_package(Qt6 6.9 REQUIRED COMPONENTS Quick QuickControls2 Qml ShaderTools Svg)
+find_package(Qt6 6.9 REQUIRED COMPONENTS Quick QuickControls2 Qml Network ShaderTools Svg)
 
 qt_policy(SET QTP0001 NEW)
 if(QT_KNOWN_POLICY_QTP0004)
@@ -17,6 +17,7 @@ set(LECTERN_APP_SOURCES
     core/app.h core/app.cpp
     core/document_session.h core/document_session.cpp
     core/driver.h core/driver.cpp
+    core/offline.h core/offline.cpp
     core/materials.h core/materials.cpp
     core/models.h core/models.cpp
     core/page_layout.h core/page_layout.cpp
@@ -89,7 +90,7 @@ target_compile_definitions(lectern PRIVATE
     LECTERN_SOURCE_DIR="${CMAKE_SOURCE_DIR}"
 )
 target_link_libraries(lectern PRIVATE
-    Qt6::Quick Qt6::QuickControls2 Qt6::Qml Qt6::Concurrent Qt6::Svg
+    Qt6::Quick Qt6::QuickControls2 Qt6::Qml Qt6::Network Qt6::Concurrent Qt6::Svg
     lectern_base lectern_pdf lectern_text lectern_recolor lectern_ocr lectern_store lectern_search lectern_speech
     ${LECTERN_APP_LIBS}
 )

@@ -116,19 +116,26 @@ a key always works.
 
 ## The sandbox
 
-A plugin runs with the Lua base, `table`, `string`, `math`, `utf8` and `coroutine` libraries,
-and with `os.time`, `os.date` and `os.clock`. It has no `io`, no `require`, no `load`, no
-`dofile`, and no way to start a process or open a network connection. Everything else goes
+A plugin runs with the Lua base, `table`, `string`, `math` and `utf8` libraries, and with
+`os.time`, `os.date` and `os.clock`. It has no `io`, no `coroutine`, no `require`, no `load`,
+no `dofile`, and no way to start a process or open a network connection. Everything else goes
 through the `lectern` table.
+
+A picture address in a panel that points to the network is not fetched. A link in a panel opens
+in the reader's browser when they click it.
 
 Each call into a plugin may run for half a second and use 64 MiB of memory. A plugin that goes
 over a limit or raises an error is stopped. The plugin page shows the reason and the line. Fix
 the file and press Reload.
 
-The time limit is checked between Lua instructions, at each function call, and inside the
-string pattern functions and `table.sort`, `table.move`, `table.insert`, `table.remove` and
-`table.concat`. Any other library call finishes before the check. The slowest of them take a
-third of a second at most. `os.date` takes formats of up to 1024 bytes.
+On Linux a timer ends the call at the limit: the plugin stops before its next Lua instruction.
+An instruction or a library call that is already running finishes first. The slowest found
+take a third of a second. The string pattern functions and `table.sort`, `table.move`,
+`table.insert`, `table.remove` and `table.concat` check the time as they work, so they stop
+at the limit too. `os.date` takes formats of up to 1024 bytes.
+
+On other systems there is no timer. The time is checked every 1,000 instructions and at each
+function call, so a loop of slow instructions can run past the limit.
 
 ## The bundled plugins
 

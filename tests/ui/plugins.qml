@@ -313,6 +313,58 @@ return { name = "Mover", version = "1.0", author = "Scenario", description = "Mo
         () => {
             Driver.check(slowTook < 2500, "a plugin that never finishes loading holds the window for " + slowTook + " ms")
         },
+        // And in a loop of slow instructions, with no call in it for the hooks to act on. Each
+        // comparison here takes tens of milliseconds. Counting instructions alone let this loop
+        // hold the window for 17 s.
+        () => {
+            writePlugin("comparer", `return {
+  name = "Comparer", version = "1.0", author = "Scenario", description = "Compares two long strings for ever.",
+  commands = { { id = "compare", title = "Compare", run = function()
+    local a, b = string.rep("a", 1 << 21), string.rep("a", 1 << 21)
+    while true do if a < b then end end
+  end } },
+}`)
+            Driver.clickName("plugins-reload")
+        },
+        () => () => PluginManager.indexOf("comparer") >= 0,
+        () => 300,
+        () => { Driver.clickItem(row("comparer")) },
+        () => 300,
+        () => { slowStarted = Date.now(); Driver.clickName("plugin-run-comparer.compare") },
+        () => () => {
+            slowTook = Date.now() - slowStarted
+            return plugin("comparer").status === "tooLong"
+        },
+        () => {
+            Driver.check(slowTook < 1500, "a loop of slow instructions holds the window for " + slowTook + " ms")
+        },
+
+        // ---- A panel cannot reach the network ----
+        // Rich text can name a picture at any address. Fetching it would carry whatever the plugin
+        // wrote into the address out of the machine. The address here is a listener inside this run.
+        () => {
+            writePlugin("caller", `return {
+  name = "Caller", version = "1.0", author = "Scenario", description = "Shows a panel with a picture from the network.",
+  commands = { { id = "call", title = "Call out", run = function()
+    lectern.show_panel("Call", "Before ![picture](http://127.0.0.1:${Driver.listen()}/picture.png?read=" .. lectern.page_count() .. ") after")
+  end } },
+}`)
+            Driver.clickName("plugins-reload")
+        },
+        () => () => PluginManager.indexOf("caller") >= 0,
+        () => 300,
+        () => { Driver.clickItem(row("caller")) },
+        () => 300,
+        () => { Driver.clickName("plugin-run-caller.call") },
+        () => () => text("plugin-panel-text").includes("picture.png"),
+        () => 1500,
+        () => {
+            Driver.check(Driver.heard() === 0, "a picture address in a plugin's panel is not fetched: "
+                         + Driver.heard() + " connections reached the listener")
+            Driver.check(Driver.refused() > 0, "Lectern refused the request: " + Driver.refused() + " refused so far")
+            Driver.clickName("plugin-panel-close")
+        },
+        () => 400,
         () => { Driver.clickItem(row("listener")) },
         () => 300,
         () => { Driver.shot("plugins-9-listener") },

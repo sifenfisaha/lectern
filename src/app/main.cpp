@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 #include "core/app.h"
 #include "core/driver.h"
+#include "core/offline.h"
 #include "core/render_service.h"
 #include "core/thumbnails.h"
 #include "speech/speech.h"
@@ -78,7 +79,10 @@ int main(int argc, char *argv[])
 
     int status = 0;
     {
+        // Declared before the engine, which uses it until it is gone.
+        lectern::OfflineNetwork offline;
         QQmlApplicationEngine engine;
+        engine.setNetworkAccessManagerFactory(&offline);
         engine.addImageProvider(QStringLiteral("thumbnails"), new lectern::ThumbnailProvider);
         QObject::connect(&engine, &QQmlApplicationEngine::objectCreationFailed, &app,
                          [] { QCoreApplication::exit(101); }, Qt::QueuedConnection);

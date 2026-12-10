@@ -503,9 +503,9 @@ return {
         writePlugin(root, u"probe"_s, commandPlugin(R"(
           local parts = {
             string.format("%03d", 7), table.concat({ "a", "b" }, "+"), tostring(math.max(2, 9)), utf8.char(233),
-            coroutine.wrap(function() coroutine.yield("co") end)(),
             type(os.time()), type(os.clock()), os.date("!%Y", 0),
             tostring(io), tostring(debug), tostring(package), tostring(os.execute), tostring(os.getenv),
+            tostring(coroutine),
           }
           lectern.notify(table.concat(parts, " "))
         )"));
@@ -514,7 +514,7 @@ return {
         host.load({root.path()});
         host.run(u"probe.run"_s);
         QCOMPARE(pluginInfo(host, u"probe"_s).error, QString());
-        QCOMPARE(api.notifications, QStringList({u"007 a+b 9 é co number number 1970 nil nil nil nil nil"_s}));
+        QCOMPARE(api.notifications, QStringList({u"007 a+b 9 é number number 1970 nil nil nil nil nil nil"_s}));
     }
 
     void runawayScriptsAreStopped_data()
@@ -523,8 +523,6 @@ return {
         QTest::newRow("loop") << QByteArray("while true do end");
         QTest::newRow("loop that catches its errors")
             << QByteArray("while true do pcall(function() while true do end end) end");
-        QTest::newRow("loop in a coroutine")
-            << QByteArray("coroutine.resume(coroutine.create(function() while true do end end))");
         QTest::newRow("endless tail calls") << QByteArray("local function f() return f() end\nreturn f()");
         // One library call that would run for many seconds: stock Lua takes 18 s for the first.
         QTest::newRow("backtracking find") << QByteArray("string.rep('a', 3000):find('.-.-b')");
@@ -556,6 +554,15 @@ return {
         // Hundreds of calls fit between two instruction counts: the count alone took 1.6 s.
         QTest::newRow("loop of slow library calls")
             << QByteArray("local s = string.rep('x', 1 << 22) while true do local r = string.format('%q', s) end");
+        // One instruction on a long string runs for milliseconds, and a thousand of them fit
+        // between two instruction counts. With the counts alone, the first loop took 17 s.
+        QTest::newRow("loop of slow comparisons")
+            << QByteArray("local a, b = string.rep('a', 1 << 21), string.rep('a', 1 << 21) "
+                          "while true do if a < b then end end");
+        QTest::newRow("loop of slow number conversions")
+            << QByteArray("local s = string.rep('0', 1 << 22) .. '1' while true do local n = s + 0 end");
+        QTest::newRow("loop of slow table keys")
+            << QByteArray("local s, t, i = string.rep('x', 12 << 20), {}, 0 while true do i = i + 1 t[s .. i] = nil end");
     }
 
     void runawayScriptsAreStopped()
