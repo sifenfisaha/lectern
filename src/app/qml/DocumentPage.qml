@@ -581,7 +581,7 @@ Item {
         Detail { label: qsTr("Annotations"); value: page.session ? String(page.session.annotationCount) : "" }
         Detail { label: qsTr("Read this sitting"); value: App.formatDuration(tracker.seconds) }
         actions: [
-            Button { text: qsTr("Close"); onClicked: detailsDialog.close() }
+            Button { objectName: "details-close"; text: qsTr("Close"); onClicked: detailsDialog.close() }
         ]
     }
 

@@ -136,6 +136,19 @@ QQuickItem *Driver::findType(const QString &typeName, QQuickItem *root) const
     return found;
 }
 
+QVariantList Driver::findAllType(const QString &typeName, QQuickItem *root) const
+{
+    QVariantList found;
+    QQuickItem *start = root ? root : (m_window ? m_window->contentItem() : nullptr);
+    if (start)
+        walk(start, [&](QQuickItem *item) {
+            if (shown(item) && isType(item, typeName))
+                found.append(QVariant::fromValue(item));
+            return false;
+        });
+    return found;
+}
+
 QPointF Driver::center(QQuickItem *item) const
 {
     return item ? item->mapToScene(QPointF(item->width() / 2, item->height() / 2)) : QPointF(-1, -1);

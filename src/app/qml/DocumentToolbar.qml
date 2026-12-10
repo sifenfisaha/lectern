@@ -307,7 +307,7 @@ Rectangle {
                 Overflow { objectName: "more-redo"; shown: !toolbar.roomy; iconName: "arrow-u-up-right"; text: qsTr("Redo"); shortcut: "Ctrl+Shift+Z"; enabled: toolbar.page.session && toolbar.page.session.canRedo; onTriggered: toolbar.page.session.redo() }
                 MenuSeparator {}
                 MenuItem { iconName: "copy"; text: qsTr("Copy file path"); onTriggered: { App.copyText(toolbar.page.session.path); App.toast(qsTr("Path copied")) } }
-                MenuItem { iconName: "info"; text: qsTr("Document details"); onTriggered: toolbar.page.showDetails() }
+                MenuItem { objectName: "more-details"; iconName: "info"; text: qsTr("Document details"); onTriggered: toolbar.page.showDetails() }
             }
         }
     }

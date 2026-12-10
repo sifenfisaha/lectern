@@ -68,6 +68,58 @@ private slots:
         QVERIFY((*document)->pageSize(0).width() > 400);
     }
 
+    // A megabyte of title held the window for 1.2 s wherever a title is shown, and an attachment
+    // named with a million characters froze its panel for 52 s. A file decides how long its
+    // strings are, so labels are cut where they enter. What the reader may edit or follow is
+    // data and stays whole: a note's text, a link's address.
+    void labelsFromAFileAreCutAndItsDataIsNot()
+    {
+        const auto document = pdf::Document::open(fixture("hostile/long.pdf"));
+        QVERIFY(document.has_value());
+        const auto isCut = [](const QString &text, const QString &start, qsizetype limit) {
+            return text.startsWith(start) && text.endsWith(u'…') && text.size() == limit + 1;
+        };
+
+        const DocInfo info = (*document)->info();
+        QVERIFY2(isCut(info.title, QStringLiteral("Title word"), 300), qPrintable(QString::number(info.title.size())));
+        QVERIFY2(isCut(info.author, QStringLiteral("Author word"), 300), qPrintable(QString::number(info.author.size())));
+        QVERIFY2(isCut(info.creator, QStringLiteral("Creator word"), 300), qPrintable(QString::number(info.creator.size())));
+        QVERIFY2(isCut(info.producer, QStringLiteral("Producer word"), 300), qPrintable(QString::number(info.producer.size())));
+        QVERIFY2(isCut(info.subject, QStringLiteral("Subject word"), 2000), qPrintable(QString::number(info.subject.size())));
+        QVERIFY2(isCut(info.keywords, QStringLiteral("Keywords word"), 2000), qPrintable(QString::number(info.keywords.size())));
+
+        const QVector<OutlineNode> outline = (*document)->outline();
+        QCOMPARE(outline.size(), 1);
+        QVERIFY2(isCut(outline.first().title, QStringLiteral("Outline word"), 300), qPrintable(QString::number(outline.first().title.size())));
+
+        const QVector<Attachment> attachments = (*document)->attachments();
+        QCOMPARE(attachments.size(), 1);
+        QVERIFY2(isCut(attachments.first().name, QStringLiteral("nnnn"), 300), qPrintable(QString::number(attachments.first().name.size())));
+        QVERIFY2(isCut(attachments.first().description, QStringLiteral("Described word"), 2000),
+                 qPrintable(QString::number(attachments.first().description.size())));
+
+        QString noteText;
+        QString noteAuthor;
+        QString comment;
+        for (const Annotation &annotation : (*document)->annotations(0)) {
+            if (annotation.kind == AnnotationKind::Note) {
+                noteText = annotation.text;
+                noteAuthor = annotation.author;
+            } else if (annotation.kind == AnnotationKind::Highlight) {
+                comment = annotation.text;
+            }
+        }
+        QVERIFY2(isCut(noteAuthor, QStringLiteral("Reviewer word"), 300), qPrintable(QString::number(noteAuthor.size())));
+        QCOMPARE(noteText.size(), 5005);
+        QCOMPARE(comment.size(), 5008);
+
+        const auto view = pdf::View::open(fixture("hostile/long.pdf"));
+        QVERIFY(view.has_value());
+        const QVector<Link> links = (*view)->links(0);
+        QCOMPARE(links.size(), 1);
+        QCOMPARE(links.first().uri.size(), 5023);
+    }
+
     void reportsUnreadableAndDamagedFiles()
     {
         const auto missing = pdf::Document::open(fixture("does-not-exist.pdf"));

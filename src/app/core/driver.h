@@ -45,6 +45,8 @@ public:
     Q_INVOKABLE QVariantList findAll(const QString &objectName) const;
     /// The first visible item of a QML type or C++ class ("PdfView") under `root` (or the window).
     Q_INVOKABLE QQuickItem *findType(const QString &typeName, QQuickItem *root = nullptr) const;
+    /// Every visible item of that type under `root` (or the window), in drawing order.
+    Q_INVOKABLE QVariantList findAllType(const QString &typeName, QQuickItem *root = nullptr) const;
     /// The middle of an item, in window coordinates.
     Q_INVOKABLE QPointF center(QQuickItem *item) const;
     /// A point of an item in window coordinates.

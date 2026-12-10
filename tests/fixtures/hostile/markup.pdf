@@ -1,0 +1,69 @@
+%PDF-1.7
+1 0 obj
+<< /Type /Catalog /Pages 2 0 R /Outlines 9 0 R /Names << /EmbeddedFiles << /Names [(key) 12 0 R] >> >> >>
+endobj
+2 0 obj
+<< /Type /Pages /Kids [5 0 R] /Count 1 >>
+endobj
+3 0 obj
+<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>
+endobj
+4 0 obj
+<< /Length 111 >>
+stream
+BT /F1 18 Tf 72 720 Td (Hostile strings) Tj ET
+BT /F1 12 Tf 72 690 Td (A link sits on this line of text.) Tj ET
+endstream
+endobj
+5 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] /Contents 4 0 R /Resources << /Font << /F1 3 0 R >> >> /Annots [6 0 R 7 0 R 8 0 R] >>
+endobj
+6 0 obj
+<< /Type /Annot /Subtype /Text /Rect [400 700 420 720] /Name /Note /NM (note-1) /T (<b>Reviewer</b>) /Contents (<font color="#ff0000">RED RED RED</font> note) >>
+endobj
+7 0 obj
+<< /Type /Annot /Subtype /Highlight /Rect [72 716 220 736] /QuadPoints [72 736 220 736 72 716 220 716] /C [1 0.9 0.2] /NM (highlight-1) /Contents (<font color="#ff0000">RED RED RED</font> comment) >>
+endobj
+8 0 obj
+<< /Type /Annot /Subtype /Link /Rect [72 686 300 704] /Border [0 0 0] /A << /S /URI /URI (https://example.com/?q=<b>bold</b>) >> >>
+endobj
+9 0 obj
+<< /Type /Outlines /First 10 0 R /Last 10 0 R /Count 1 >>
+endobj
+10 0 obj
+<< /Title (<font color="#ff0000">RED RED RED</font> outline) /Parent 9 0 R /Dest [5 0 R /XYZ 0 740 0] >>
+endobj
+11 0 obj
+<< /Type /EmbeddedFile /Subtype /text#2Fplain /Length 14 >>
+stream
+attached text
+
+endstream
+endobj
+12 0 obj
+<< /Type /Filespec /F (<font color="#ff0000">RED RED RED</font>.txt) /UF (<font color="#ff0000">RED RED RED</font>.txt) /Desc (<font color="#ff0000">RED RED RED</font> description) /EF << /F 11 0 R >> >>
+endobj
+13 0 obj
+<< /Title (<b>Bold</b> <font color="#ff0000">RED RED RED</font> <i>slanted</i>) /Author (<u>Under</u> <font color="#ff0000">RED RED RED</font>) >>
+endobj
+xref
+0 14
+0000000000 65535 f 
+0000000009 00000 n 
+0000000130 00000 n 
+0000000187 00000 n 
+0000000257 00000 n 
+0000000419 00000 n 
+0000000573 00000 n 
+0000000750 00000 n 
+0000000965 00000 n 
+0000001112 00000 n 
+0000001185 00000 n 
+0000001306 00000 n 
+0000001414 00000 n 
+0000001634 00000 n 
+trailer
+<< /Size 14 /Root 1 0 R /Info 13 0 R >>
+startxref
+1797
+%%EOF

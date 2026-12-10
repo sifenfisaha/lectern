@@ -45,6 +45,7 @@ features=(
 	"Flashcards from selected text|flashcards"
 	"Locked PDFs ask for a password|password"
 	"Library with thumbnails and reading progress|library"
+	"A PDF's own strings cannot restyle or flood the window|hostile"
 )
 
 # Reading aloud is driven through Qt's silent test engine, so the scenarios pass on a machine

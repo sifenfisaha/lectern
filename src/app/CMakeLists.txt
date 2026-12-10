@@ -95,6 +95,11 @@ target_link_libraries(lectern PRIVATE
     ${LECTERN_APP_LIBS}
 )
 
+if(LECTERN_BUILD_TESTS)
+    # A check of the QML sources, not a program. The script states the rule.
+    add_test(NAME app.text_format COMMAND sh "${CMAKE_SOURCE_DIR}/scripts/check-text-format.sh")
+endif()
+
 # Installed layout: bin/lectern, share/lectern/plugins (the bundled plugins the app looks for
 # next to its binary), and the desktop entry and icon that put Lectern in the app menu.
 include(GNUInstallDirs)
