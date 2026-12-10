@@ -18,6 +18,8 @@ Item {
 
     function start(scenario) {
         runner.scenario = scenario
+        // The scenarios were written against light pages, and a new reader starts in the dark theme.
+        App.theme = "light"
         index = 0
         timer.interval = 500
         timer.start()

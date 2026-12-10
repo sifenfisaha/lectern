@@ -187,7 +187,7 @@ App::App(QObject *parent) : QObject(parent), m_tabs(this)
         if (key == QLatin1String("annotationAuthor"))
             DocumentSession::setAnnotationAuthor(setting(key).toString());
     });
-    m_theme = setting(QStringLiteral("theme"), QStringLiteral("system")).toString();
+    m_theme = setting(QStringLiteral("theme"), QStringLiteral("dark")).toString();
     m_recolorPages = setting(QStringLiteral("recolorPages"), true).toBool();
     loadGlyphs();
 
