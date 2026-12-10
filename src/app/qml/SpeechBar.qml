@@ -94,13 +94,13 @@ Item {
             height: 34
             iconSize: 18
             iconName: bar.reader.state === ReadAloud.Playing ? "pause" : "play"
-            iconColor: Theme.accentText
+            iconColor: Theme.primaryText
             tip: bar.reader.state === ReadAloud.Playing ? qsTr("Pause") : qsTr("Play")
             shortcut: "Ctrl+Shift+R"
             onClicked: bar.reader.toggle()
             background: Rectangle {
                 radius: width / 2
-                color: parent.hovered ? Theme.accentHover : Theme.accent
+                color: parent.hovered ? Theme.primaryHover : Theme.primary
             }
         }
         IconButton { objectName: "speech-next"; iconName: "skip-forward"; tip: qsTr("Next sentence"); onClicked: bar.reader.nextSentence() }

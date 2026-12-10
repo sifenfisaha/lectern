@@ -105,7 +105,7 @@ Rectangle {
 
             background: Rectangle {
                 radius: Theme.radius
-                color: row.current ? Theme.accentSoft : row.down ? Theme.pressed : row.hovered ? Theme.hover : "transparent"
+                color: row.current ? Theme.selected : row.down ? Theme.pressed : row.hovered ? Theme.hover : "transparent"
             }
             contentItem: Item {
                 Column {
@@ -122,7 +122,7 @@ Rectangle {
                             anchors.verticalCenter: parent.verticalCenter
                             textFormat: Text.PlainText
                             text: row.kind === "added" ? qsTr("Added") : row.kind === "removed" ? qsTr("Removed") : qsTr("Changed")
-                            color: row.current ? Theme.accent : Theme.textMuted
+                            color: row.current ? Theme.selectedText : Theme.textMuted
                             font.pixelSize: Theme.fontXs
                             font.weight: Font.DemiBold
                         }

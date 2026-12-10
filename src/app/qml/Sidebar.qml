@@ -147,7 +147,7 @@ Rectangle {
                     }
                     background: Rectangle {
                         radius: Theme.radius
-                        color: entry.current ? Theme.accentSoft : entry.hovered ? Theme.hover : "transparent"
+                        color: entry.current ? Theme.selected : entry.hovered ? Theme.hover : "transparent"
                     }
                     contentItem: Item {
                         IconButton {
@@ -171,7 +171,7 @@ Rectangle {
                             anchors.verticalCenter: parent.verticalCenter
                             textFormat: Text.PlainText
                             text: entry.title
-                            color: entry.current ? Theme.accent : Theme.text
+                            color: entry.current ? Theme.selectedText : Theme.text
                             font.pixelSize: Theme.fontMd
                             font.weight: entry.depth === 0 ? Font.Medium : Font.Normal
                             elide: Text.ElideRight
@@ -422,7 +422,7 @@ Rectangle {
                     onClicked: sidebar.finder.activate(index)
                     background: Rectangle {
                         radius: Theme.radius
-                        color: result.current ? Theme.accentSoft : result.hovered ? Theme.hover : "transparent"
+                        color: result.current ? Theme.selected : result.hovered ? Theme.hover : "transparent"
                     }
                     contentItem: Item {
                         Text {
@@ -430,7 +430,7 @@ Rectangle {
                             y: 6
                             textFormat: Text.PlainText
                             text: qsTr("Page %1").arg(result.page + 1)
-                            color: result.current ? Theme.accent : Theme.textFaint
+                            color: result.current ? Theme.selectedText : Theme.textFaint
                             font.pixelSize: Theme.fontXs
                             font.weight: Font.Medium
                         }

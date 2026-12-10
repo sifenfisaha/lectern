@@ -16,7 +16,7 @@ T.Button {
     onHoveredChanged: if (!hovered) tipSpent = false
     property string shortcut
     readonly property color foreground: !enabled ? Theme.textFaint
-        : kind === "primary" ? Theme.accentText : kind === "danger" ? Theme.danger : Theme.text
+        : kind === "primary" ? Theme.primaryText : kind === "danger" ? Theme.danger : Theme.text
 
     implicitHeight: Theme.control
     implicitWidth: Math.max(implicitHeight, row.implicitWidth + leftPadding + rightPadding)
@@ -54,7 +54,7 @@ T.Button {
         radius: Theme.radius
         color: {
             if (control.kind === "primary")
-                return !control.enabled ? Theme.sunken : control.down || control.hovered ? Theme.accentHover : Theme.accent
+                return !control.enabled ? Theme.sunken : control.down || control.hovered ? Theme.primaryHover : Theme.primary
             if (control.down)
                 return Theme.pressed
             if (control.hovered)

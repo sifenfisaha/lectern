@@ -681,8 +681,8 @@ Item {
                 width: 56
                 height: 56
                 radius: 28
-                color: Theme.accentSoft
-                Icon { anchors.centerIn: parent; name: "tree-structure"; size: 26; color: Theme.accent }
+                color: Theme.sunken
+                Icon { anchors.centerIn: parent; name: "tree-structure"; size: 26; color: Theme.textMuted }
             }
             Text {
                 width: parent.width

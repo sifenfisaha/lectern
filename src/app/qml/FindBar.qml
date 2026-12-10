@@ -51,14 +51,14 @@ Item {
         focusPolicy: Qt.NoFocus
         background: Rectangle {
             radius: Theme.radiusSm
-            color: toggle.checked ? Theme.accentSoft : toggle.hovered ? Theme.hover : "transparent"
+            color: toggle.checked ? Theme.selected : toggle.hovered ? Theme.hover : "transparent"
             border.width: toggle.checked ? 1 : 0
-            border.color: Theme.accent
+            border.color: Theme.textFaint
         }
         contentItem: Text {
             textFormat: Text.PlainText
             text: toggle.label
-            color: toggle.checked ? Theme.accent : Theme.textMuted
+            color: toggle.checked ? Theme.selectedText : Theme.textMuted
             font.pixelSize: Theme.fontSm
             font.weight: Font.DemiBold
             horizontalAlignment: Text.AlignHCenter

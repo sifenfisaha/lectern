@@ -21,12 +21,12 @@ Column {
         width: 56
         height: 56
         radius: 28
-        color: Theme.accentSoft
+        color: Theme.sunken
         Icon {
             anchors.centerIn: parent
             name: control.iconName
             size: 26
-            color: Theme.accent
+            color: Theme.textMuted
         }
     }
     Text {

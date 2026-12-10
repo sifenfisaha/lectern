@@ -33,15 +33,15 @@ T.AbstractButton {
                 textFormat: Text.PlainText
                 text: control.text
                 font: control.font
-                color: control.checked ? Theme.accent : control.hovered ? Theme.text : Theme.textMuted
+                color: control.checked ? Theme.selectedText : control.hovered ? Theme.text : Theme.textMuted
             }
         }
     }
     background: Rectangle {
         radius: height / 2
-        color: control.checked ? Theme.accentSoft : control.down ? Theme.pressed : control.hovered ? Theme.hover : "transparent"
+        color: control.checked ? Theme.selected : control.down ? Theme.pressed : control.hovered ? Theme.hover : "transparent"
         border.width: 1
-        border.color: control.checked ? Theme.accent : Theme.border
+        border.color: control.checked ? Theme.textFaint : Theme.border
         FocusRing { visible: control.visualFocus; radius: parent.radius + Theme.focusRing }
     }
 }

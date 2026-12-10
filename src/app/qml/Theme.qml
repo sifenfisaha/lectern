@@ -13,29 +13,38 @@ QtObject {
     readonly property bool dark: name === "dark" || name === "contrast"
     readonly property bool highContrast: name === "contrast"
 
+    // Paper and ink. The chrome is neutral, emphasis is ink (`primary`, `selected`), and the one
+    // hue (`accent`) is kept for what must be found at a glance: focus, links, selection, progress.
     readonly property var palettes: ({
         light: {
-            window: "#f3f4f6", surface: "#ffffff", raised: "#ffffff", sunken: "#eceef2", canvas: "#e4e6eb",
-            border: "#e1e4ea", borderStrong: "#cdd1d9",
-            text: "#16181d", textMuted: "#59606c", textFaint: "#8b919d",
-            accent: "#4263eb", accentHover: "#3653d4", accentText: "#ffffff", accentSoft: "#e8edff",
-            hover: "#0d101828", pressed: "#1a101828",
-            danger: "#e03131", success: "#2f9e44", warning: "#e8890c",
-            shadow: "#38101828", scrim: "#59101828", tip: "#1f2227", tipText: "#f2f3f5"
+            window: "#f6f5f2", surface: "#ffffff", raised: "#ffffff", sunken: "#efede8", canvas: "#e8e6e1",
+            border: "#e4e1da", borderStrong: "#d0ccc3",
+            text: "#1c1b19", textMuted: "#5e5b55", textFaint: "#8e8a82",
+            primary: "#1c1b19", primaryHover: "#383632", primaryText: "#ffffff",
+            selected: "#171c1b19", selectedText: "#1c1b19",
+            accent: "#2f5bd7", accentHover: "#244bbb", accentText: "#ffffff", accentSoft: "#e6ecfb",
+            hover: "#0d1c1b19", pressed: "#1a1c1b19",
+            danger: "#c9372c", success: "#2b8a4b", warning: "#c77a0a",
+            shadow: "#2e1c1b19", scrim: "#521c1b19", tip: "#24231f", tipText: "#f6f5f2"
         },
+        // Cool, like the dark paper the pages are recoloured to, so chrome and page read as one.
         dark: {
-            window: "#131417", surface: "#1a1c20", raised: "#22252b", sunken: "#0e0f12", canvas: "#0b0c0e",
-            border: "#2a2d34", borderStrong: "#3a3e47",
-            text: "#e8eaee", textMuted: "#a3a9b4", textFaint: "#6c7280",
-            accent: "#8098ff", accentHover: "#99adff", accentText: "#0b1020", accentSoft: "#232c4d",
+            window: "#141517", surface: "#1a1b1e", raised: "#232529", sunken: "#0e0f11", canvas: "#0b0c0d",
+            border: "#2a2c30", borderStrong: "#3b3d43",
+            text: "#e9eaed", textMuted: "#a5a8af", textFaint: "#6f737b",
+            primary: "#e9eaed", primaryHover: "#ffffff", primaryText: "#141517",
+            selected: "#1fffffff", selectedText: "#e9eaed",
+            accent: "#8eaaff", accentHover: "#a8bdff", accentText: "#0c1226", accentSoft: "#222b47",
             hover: "#12ffffff", pressed: "#20ffffff",
-            danger: "#ff6b6b", success: "#51cf66", warning: "#fcc419",
-            shadow: "#a6000000", scrim: "#8c000000", tip: "#e8eaee", tipText: "#16181d"
+            danger: "#ff7a70", success: "#5dcf7f", warning: "#f5c04a",
+            shadow: "#b0000000", scrim: "#8c000000", tip: "#e9eaed", tipText: "#16181d"
         },
         sepia: {
             window: "#eadfc8", surface: "#f6eeda", raised: "#faf3e3", sunken: "#e3d7bc", canvas: "#dbceb1",
             border: "#d8c9a8", borderStrong: "#c4b38f",
             text: "#3d3026", textMuted: "#75644f", textFaint: "#9c8b74",
+            primary: "#3d3026", primaryHover: "#544436", primaryText: "#fff8ea",
+            selected: "#1f3d3026", selectedText: "#3d3026",
             accent: "#a0522d", accentHover: "#8b4726", accentText: "#fff8ea", accentSoft: "#ecd9bd",
             hover: "#123d3026", pressed: "#203d3026",
             danger: "#b83a2b", success: "#4d7c3a", warning: "#b7791f",
@@ -45,6 +54,8 @@ QtObject {
             window: "#000000", surface: "#000000", raised: "#000000", sunken: "#000000", canvas: "#000000",
             border: "#ffffff", borderStrong: "#ffffff",
             text: "#ffffff", textMuted: "#ffffff", textFaint: "#d0d0d0",
+            primary: "#ffe600", primaryHover: "#fff27a", primaryText: "#000000",
+            selected: "#4d4500", selectedText: "#ffe600",
             accent: "#ffe600", accentHover: "#fff27a", accentText: "#000000", accentSoft: "#4d4500",
             hover: "#38ffffff", pressed: "#5cffffff",
             danger: "#ff8a80", success: "#69f07c", warning: "#ffe600",
@@ -65,6 +76,13 @@ QtObject {
     property color text: palette.text
     property color textMuted: palette.textMuted
     property color textFaint: palette.textFaint
+    /// Filled buttons and switched-on controls.
+    property color primary: palette.primary
+    property color primaryHover: palette.primaryHover
+    property color primaryText: palette.primaryText
+    /// The fill behind the chosen one of a set: a tool, a row, a page of the rail.
+    property color selected: palette.selected
+    property color selectedText: palette.selectedText
     property color accent: palette.accent
     property color accentHover: palette.accentHover
     property color accentText: palette.accentText
@@ -89,6 +107,10 @@ QtObject {
     Behavior on text { ColorAnimation { duration: theme.slow } }
     Behavior on textMuted { ColorAnimation { duration: theme.slow } }
     Behavior on textFaint { ColorAnimation { duration: theme.slow } }
+    Behavior on primary { ColorAnimation { duration: theme.slow } }
+    Behavior on primaryHover { ColorAnimation { duration: theme.slow } }
+    Behavior on primaryText { ColorAnimation { duration: theme.slow } }
+    Behavior on selectedText { ColorAnimation { duration: theme.slow } }
     Behavior on accent { ColorAnimation { duration: theme.slow } }
     Behavior on accentHover { ColorAnimation { duration: theme.slow } }
     Behavior on accentText { ColorAnimation { duration: theme.slow } }
@@ -121,8 +143,8 @@ QtObject {
         : highContrast
             ? ["#ffd60a", "#00e5ff", "#ff7bff", "#7cff6b", "#ff9f1c", "#9db4ff", "#ff6b6b", "#ffffff"]
             : dark
-                ? ["#8098ff", "#63e6be", "#ffd43b", "#ff8787", "#b197fc", "#74c0fc", "#ffa94d", "#a9e34b"]
-                : ["#4263eb", "#0ca678", "#e8890c", "#e03131", "#7048e8", "#1c7ed6", "#d9480f", "#5c940d"]
+                ? ["#8eaaff", "#63e6be", "#ffd43b", "#ff8787", "#b197fc", "#74c0fc", "#ffa94d", "#a9e34b"]
+                : ["#2f5bd7", "#0ca678", "#e8890c", "#e03131", "#7048e8", "#1c7ed6", "#d9480f", "#5c940d"]
 
     // Type.
     readonly property int fontXs: 11

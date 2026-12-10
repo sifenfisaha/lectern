@@ -326,7 +326,7 @@ Item {
                     onClicked: view.review.reveal()
                     background: Rectangle {
                         radius: Theme.radiusLg
-                        color: reveal.down || reveal.hovered ? Theme.accentHover : Theme.accent
+                        color: reveal.down || reveal.hovered ? Theme.primaryHover : Theme.primary
                         FocusRing { visible: reveal.visualFocus }
                     }
                     contentItem: Item {
@@ -334,7 +334,7 @@ Item {
                             anchors.centerIn: parent
                             textFormat: Text.PlainText
                             text: qsTr("Show answer")
-                            color: Theme.accentText
+                            color: Theme.primaryText
                             font.pixelSize: Theme.fontMd
                             font.weight: Font.DemiBold
                         }
@@ -344,7 +344,7 @@ Item {
                             anchors.verticalCenter: parent.verticalCenter
                             textFormat: Text.PlainText
                             text: qsTr("Space")
-                            color: Theme.accentText
+                            color: Theme.primaryText
                             opacity: 0.7
                             font.pixelSize: Theme.fontXs
                             font.weight: Font.Medium

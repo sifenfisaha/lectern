@@ -16,7 +16,7 @@ T.CheckBox {
         width: 18
         height: 18
         radius: Theme.radiusSm
-        color: control.checked ? Theme.accent : Theme.sunken
+        color: control.checked ? Theme.primary : Theme.sunken
         border.width: control.checked ? 0 : 1
         border.color: control.hovered ? Theme.textFaint : Theme.borderStrong
         Icon {
@@ -25,7 +25,7 @@ T.CheckBox {
             name: "check-fat"
             filled: true
             size: 11
-            color: Theme.accentText
+            color: Theme.primaryText
         }
         FocusRing { visible: control.visualFocus }
     }

@@ -257,12 +257,12 @@ Item {
                     width: 32
                     height: 32
                     radius: Theme.radius
-                    color: Theme.accentSoft
+                    color: Theme.sunken
                     Icon {
                         anchors.centerIn: parent
                         name: sheet.editing ? "pencil-simple" : "cards"
                         size: 17
-                        color: Theme.accent
+                        color: Theme.textMuted
                     }
                 }
                 Column {

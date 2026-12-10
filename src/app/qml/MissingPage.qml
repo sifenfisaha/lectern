@@ -7,7 +7,7 @@ Rectangle {
     property string kind
     property string problem
 
-    color: Theme.canvas
+    color: Theme.window
 
     EmptyState {
         anchors.centerIn: parent

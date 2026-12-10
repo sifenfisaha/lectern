@@ -70,7 +70,7 @@ Rectangle {
                      title: qsTr("Stopped because it used too much memory"),
                      advice: qsTr("A plugin may use up to 64 MiB. Reload to start it again.") }
         }
-        return { icon: "puzzle-piece", color: Theme.accent, soft: Theme.accentSoft, note: "", title: "", advice: "" }
+        return { icon: "puzzle-piece", color: Theme.textMuted, soft: Theme.sunken, note: "", title: "", advice: "" }
     }
 
     function choose(pluginId) {
@@ -113,7 +113,7 @@ Rectangle {
     }
 
     objectName: "plugins-page"
-    color: Theme.canvas
+    color: Theme.window
 
     onChosenIdChanged: details.contentY = 0
     onShowingGuideChanged: details.contentY = 0
@@ -289,6 +289,7 @@ Rectangle {
                     text: qsTr("Plugins")
                     color: Theme.text
                     font.pixelSize: Theme.font2xl
+                    font.letterSpacing: -0.4
                     font.weight: Font.DemiBold
                 }
                 Text {
@@ -416,7 +417,7 @@ Rectangle {
 
                     background: Rectangle {
                         radius: Theme.radius
-                        color: row.chosenRow ? Theme.accentSoft : row.down ? Theme.pressed : row.hovered ? Theme.hover : "transparent"
+                        color: row.chosenRow ? Theme.selected : row.down ? Theme.pressed : row.hovered ? Theme.hover : "transparent"
                         Behavior on color { ColorAnimation { duration: Theme.fast } }
                         FocusRing { visible: row.chosenRow && list.activeFocus && page.keyboardFocus }
                     }
@@ -516,7 +517,7 @@ Rectangle {
                     width: parent.width - 12
                     height: 42
                     iconName: "code"
-                    iconColor: selected ? Theme.accent : Theme.textMuted
+                    iconColor: selected ? Theme.selectedText : Theme.textMuted
                     title: qsTr("Write your own")
                     subtitle: ""
                     trailing: "plugin.lua"
