@@ -9,6 +9,10 @@ T.AbstractButton {
 
     property string iconName
     property string tip
+    /// A click is the answer the tip was offering, so the tip stays away until the pointer comes back.
+    property bool tipSpent: false
+    onPressed: tipSpent = true
+    onHoveredChanged: if (!hovered) tipSpent = false
     /// The key combination shown beside the tip, for example "Ctrl+F".
     property string shortcut
     property real iconSize: 17
@@ -35,7 +39,7 @@ T.AbstractButton {
         FocusRing { visible: control.visualFocus }
     }
     Loader {
-        active: control.tip !== "" && control.hovered && !control.down
+        active: control.tip !== "" && control.hovered && !control.down && !control.tipSpent
         sourceComponent: Tip {
             parent: control
             visible: true

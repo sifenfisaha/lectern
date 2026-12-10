@@ -188,6 +188,9 @@ Rectangle {
         boundsBehavior: Flickable.StopAtBounds
         pixelAligned: true
         T.ScrollBar.vertical: ScrollBar {}
+        WheelSteps {
+            view: list
+        }
     }
 
     // The history's heading, pinned while its rows fill the page.

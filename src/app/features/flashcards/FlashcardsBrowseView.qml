@@ -98,6 +98,9 @@ Item {
         ListView {
             id: list
             objectName: "cards-list"
+            WheelSteps {
+                view: list
+            }
             anchors.fill: parent
             anchors.margins: 1
             topMargin: 4

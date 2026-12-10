@@ -337,6 +337,9 @@ Rectangle {
             ListView {
                 id: list
                 objectName: "plugins-list"
+                WheelSteps {
+                    view: list
+                }
                 anchors.top: parent.top
                 anchors.bottom: footer.top
                 anchors.left: parent.left
@@ -802,6 +805,9 @@ Rectangle {
                             ListView {
                                 id: logView
                                 objectName: "plugin-log"
+                                WheelSteps {
+                                    view: logView
+                                }
                                 anchors.fill: parent
                                 anchors.margins: 10
                                 clip: true

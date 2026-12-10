@@ -10,6 +10,10 @@ T.Button {
     property string kind: "secondary"
     property string iconName
     property string tip
+    /// A click is the answer the tip was offering, so the tip stays away until the pointer comes back.
+    property bool tipSpent: false
+    onPressed: tipSpent = true
+    onHoveredChanged: if (!hovered) tipSpent = false
     property string shortcut
     readonly property color foreground: !enabled ? Theme.textFaint
         : kind === "primary" ? Theme.accentText : kind === "danger" ? Theme.danger : Theme.text
@@ -62,7 +66,7 @@ T.Button {
         FocusRing { visible: control.visualFocus }
     }
     Loader {
-        active: control.tip !== "" && control.hovered && !control.down
+        active: control.tip !== "" && control.hovered && !control.down && !control.tipSpent
         sourceComponent: Tip {
             parent: control
             visible: true

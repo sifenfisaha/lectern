@@ -63,6 +63,9 @@ Rectangle {
     ListView {
         id: list
         objectName: "compare-change-list"
+        WheelSteps {
+            view: list
+        }
         anchors.top: header.bottom
         anchors.bottom: parent.bottom
         anchors.left: parent.left

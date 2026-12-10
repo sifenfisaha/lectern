@@ -93,6 +93,9 @@ Rectangle {
     ListView {
         id: list
         objectName: "graph-connections"
+        WheelSteps {
+            view: list
+        }
         anchors.fill: parent
         anchors.leftMargin: 1
         model: connections

@@ -249,8 +249,8 @@ Rectangle {
             Menu {
                 id: zoomMenu
                 y: parent.height + 4
-                MenuItem { objectName: "compare-fit-width"; text: qsTr("Fit width"); checkable: true; checked: bar.view.zoomMode === ViewModes.FitWidth; onTriggered: bar.view.zoomMode = ViewModes.FitWidth }
-                MenuItem { objectName: "compare-fit-page"; text: qsTr("Fit page"); checkable: true; checked: bar.view.zoomMode === ViewModes.FitPage; onTriggered: bar.view.zoomMode = ViewModes.FitPage }
+                MenuItem { objectName: "compare-fit-width"; text: qsTr("Fit width"); mark: bar.view.zoomMode === ViewModes.FitWidth; onTriggered: bar.view.zoomMode = ViewModes.FitWidth }
+                MenuItem { objectName: "compare-fit-page"; text: qsTr("Fit page"); mark: bar.view.zoomMode === ViewModes.FitPage; onTriggered: bar.view.zoomMode = ViewModes.FitPage }
                 MenuSeparator {}
                 Repeater {
                     model: [50, 75, 100, 125, 150, 200, 300]

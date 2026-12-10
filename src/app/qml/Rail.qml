@@ -102,12 +102,12 @@ Rectangle {
                 id: themeMenu
                 x: parent.width + 6
                 y: parent.height - height
-                MenuItem { objectName: "theme-system"; text: qsTr("Match the system"); checkable: true; checked: App.theme === "system"; onTriggered: App.theme = "system" }
+                MenuItem { objectName: "theme-system"; text: qsTr("Match the system"); mark: App.theme === "system"; onTriggered: App.theme = "system" }
                 MenuSeparator {}
-                MenuItem { objectName: "theme-light"; text: qsTr("Light"); checkable: true; checked: App.theme === "light"; onTriggered: App.theme = "light" }
-                MenuItem { objectName: "theme-dark"; text: qsTr("Dark"); checkable: true; checked: App.theme === "dark"; onTriggered: App.theme = "dark" }
-                MenuItem { objectName: "theme-sepia"; text: qsTr("Sepia"); checkable: true; checked: App.theme === "sepia"; onTriggered: App.theme = "sepia" }
-                MenuItem { objectName: "theme-contrast"; text: qsTr("High contrast"); checkable: true; checked: App.theme === "contrast"; onTriggered: App.theme = "contrast" }
+                MenuItem { objectName: "theme-light"; text: qsTr("Light"); mark: App.theme === "light"; onTriggered: App.theme = "light" }
+                MenuItem { objectName: "theme-dark"; text: qsTr("Dark"); mark: App.theme === "dark"; onTriggered: App.theme = "dark" }
+                MenuItem { objectName: "theme-sepia"; text: qsTr("Sepia"); mark: App.theme === "sepia"; onTriggered: App.theme = "sepia" }
+                MenuItem { objectName: "theme-contrast"; text: qsTr("High contrast"); mark: App.theme === "contrast"; onTriggered: App.theme = "contrast" }
                 MenuSeparator {}
                 MenuItem { objectName: "theme-recolor"; text: qsTr("Recolour pages to match"); checkable: true; checked: App.recolorPages; onTriggered: App.recolorPages = !App.recolorPages }
             }

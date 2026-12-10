@@ -140,8 +140,10 @@ Item {
         T.AbstractButton {
             id: paletteButton
             objectName: "palette-button"
+            /// A narrow window keeps its room for the tabs: the field shrinks to its icon and its key.
+            readonly property bool compact: strip.width < 900
             anchors.verticalCenter: parent.verticalCenter
-            width: 236
+            width: compact ? 8 + 14 + 9 + paletteKey.width + 5 : 236
             height: 28
             hoverEnabled: true
             onClicked: strip.paletteRequested()
@@ -161,6 +163,7 @@ Item {
                     color: Theme.textFaint
                 }
                 Text {
+                    visible: !paletteButton.compact
                     anchors.left: paletteIcon.right
                     anchors.leftMargin: 7
                     anchors.verticalCenter: parent.verticalCenter
@@ -169,10 +172,19 @@ Item {
                     font.pixelSize: Theme.fontSm
                 }
                 Kbd {
+                    id: paletteKey
                     anchors.right: parent.right
                     anchors.rightMargin: 5
                     anchors.verticalCenter: parent.verticalCenter
                     text: "Ctrl+K"
+                }
+            }
+            Loader {
+                active: paletteButton.compact && paletteButton.hovered && !paletteButton.down
+                sourceComponent: Tip {
+                    parent: paletteButton
+                    visible: true
+                    text: qsTr("Commands, tabs, files")
                 }
             }
         }

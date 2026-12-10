@@ -20,6 +20,12 @@ Rectangle {
         pageField.forceActiveFocus()
     }
 
+    /// A row of the More menu that is there only while the toolbar lacks room for its button.
+    component Overflow: MenuItem {
+        property bool shown: true
+        visible: shown
+        height: shown ? implicitHeight : 0
+    }
     component Separator: Item {
         width: 13
         height: 30
@@ -223,8 +229,8 @@ Rectangle {
             Menu {
                 id: zoomMenu
                 y: parent.height + 4
-                MenuItem { objectName: "zoom-fit-width"; text: qsTr("Fit width"); checkable: true; checked: toolbar.view.zoomMode === ViewModes.FitWidth; onTriggered: toolbar.view.zoomMode = ViewModes.FitWidth }
-                MenuItem { objectName: "zoom-fit-page"; text: qsTr("Fit page"); checkable: true; checked: toolbar.view.zoomMode === ViewModes.FitPage; onTriggered: toolbar.view.zoomMode = ViewModes.FitPage }
+                MenuItem { objectName: "zoom-fit-width"; text: qsTr("Fit width"); mark: toolbar.view.zoomMode === ViewModes.FitWidth; onTriggered: toolbar.view.zoomMode = ViewModes.FitWidth }
+                MenuItem { objectName: "zoom-fit-page"; text: qsTr("Fit page"); mark: toolbar.view.zoomMode === ViewModes.FitPage; onTriggered: toolbar.view.zoomMode = ViewModes.FitPage }
                 MenuSeparator {}
                 Repeater {
                     model: [50, 75, 100, 125, 150, 200, 300, 400]
@@ -289,10 +295,16 @@ Rectangle {
                 MenuItem { objectName: "more-compare"; iconName: "columns"; text: qsTr("Compare with another PDF…"); onTriggered: toolbar.page.chooseComparison() }
                 MenuItem { objectName: "more-flashcard"; iconName: "cards"; text: qsTr("New flashcard"); shortcut: "Ctrl+E"; onTriggered: toolbar.page.makeFlashcard() }
                 MenuSeparator {}
-                MenuItem { visible: toolbar.cramped; height: visible ? implicitHeight : 0; iconName: "file"; text: qsTr("One page at a time"); onTriggered: toolbar.view.viewMode = ViewModes.Single }
-                MenuItem { visible: toolbar.cramped; height: visible ? implicitHeight : 0; iconName: "rows"; text: qsTr("Continuous scroll"); onTriggered: toolbar.view.viewMode = ViewModes.Continuous }
-                MenuItem { visible: toolbar.cramped; height: visible ? implicitHeight : 0; iconName: "grid-four"; text: qsTr("Four pages in a grid"); onTriggered: toolbar.view.viewMode = ViewModes.Grid }
+                // What a narrow toolbar has no room for is offered here, so nothing is keyboard only.
+                Overflow { objectName: "more-view-single"; shown: toolbar.cramped; mark: toolbar.view.viewMode === ViewModes.Single; text: qsTr("One page at a time"); shortcut: "Ctrl+1"; onTriggered: toolbar.view.viewMode = ViewModes.Single }
+                Overflow { objectName: "more-view-continuous"; shown: toolbar.cramped; mark: toolbar.view.viewMode === ViewModes.Continuous; text: qsTr("Continuous scroll"); shortcut: "Ctrl+2"; onTriggered: toolbar.view.viewMode = ViewModes.Continuous }
+                Overflow { objectName: "more-view-grid"; shown: toolbar.cramped; mark: toolbar.view.viewMode === ViewModes.Grid; text: qsTr("Four pages in a grid"); shortcut: "Ctrl+3"; onTriggered: toolbar.view.viewMode = ViewModes.Grid }
                 MenuItem { iconName: "corners-out"; text: qsTr("Focus mode"); shortcut: "F11"; onTriggered: App.focusMode = true }
+                MenuSeparator { visible: !toolbar.roomy; height: visible ? implicitHeight : 0 }
+                Overflow { objectName: "more-tool-pan"; shown: !toolbar.roomy; iconName: "hand"; text: qsTr("Pan"); shortcut: "G"; onTriggered: toolbar.view.tool = PdfView.Pan }
+                Overflow { objectName: "more-tool-strikeout"; shown: toolbar.cramped; iconName: "text-strikethrough"; text: qsTr("Strike through"); shortcut: "S"; onTriggered: toolbar.view.tool = PdfView.Strikeout }
+                Overflow { objectName: "more-undo"; shown: !toolbar.roomy; iconName: "arrow-u-up-left"; text: qsTr("Undo"); shortcut: "Ctrl+Z"; enabled: toolbar.page.session && toolbar.page.session.canUndo; onTriggered: toolbar.page.session.undo() }
+                Overflow { objectName: "more-redo"; shown: !toolbar.roomy; iconName: "arrow-u-up-right"; text: qsTr("Redo"); shortcut: "Ctrl+Shift+Z"; enabled: toolbar.page.session && toolbar.page.session.canRedo; onTriggered: toolbar.page.session.redo() }
                 MenuSeparator {}
                 MenuItem { iconName: "copy"; text: qsTr("Copy file path"); onTriggered: { App.copyText(toolbar.page.session.path); App.toast(qsTr("Path copied")) } }
                 MenuItem { iconName: "info"; text: qsTr("Document details"); onTriggered: toolbar.page.showDetails() }

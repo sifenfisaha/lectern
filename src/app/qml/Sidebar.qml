@@ -277,6 +277,9 @@ Rectangle {
             ListView {
                 id: annotationList
                 objectName: "annotation-list"
+                WheelSteps {
+                    view: annotationList
+                }
                 anchors.fill: parent
                 anchors.margins: 6
                 model: sidebar.annotations
