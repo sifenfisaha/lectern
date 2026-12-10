@@ -8,7 +8,7 @@ arch=('x86_64')
 url="https://github.com/sifenfisaha/lectern"
 license=('GPL-3.0-or-later')
 depends=('qt6-base' 'qt6-declarative' 'qt6-svg' 'qt6-speech' 'qt6-wayland'
-         'poppler-qt6' 'tesseract' 'tesseract-data-eng' 'lua' 'nss')
+         'poppler-qt6' 'tesseract' 'tesseract-data-eng' 'lua' 'nss' 'ttf-font')
 makedepends=('cmake' 'ninja' 'qt6-shadertools')
 optdepends=('speech-dispatcher: reading aloud'
             'espeak-ng: voices for reading aloud'

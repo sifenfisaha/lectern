@@ -28,7 +28,7 @@ jobs:
           pacman -Syu --noconfirm --needed git cmake ninja \
             qt6-base qt6-declarative qt6-shadertools qt6-svg qt6-speech \
             poppler-qt6 tesseract tesseract-data-eng lua nss \
-            qpdf openssl ghostscript
+            qpdf openssl ghostscript ttf-liberation
       - uses: actions/checkout@v4
       - name: Configure
         run: cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=Release
@@ -49,7 +49,7 @@ jobs:
           pacman -Syu --noconfirm --needed git cmake ninja \
             qt6-base qt6-declarative qt6-shadertools qt6-svg qt6-speech qt6-wayland \
             poppler-qt6 tesseract tesseract-data-eng lua nss \
-            sway mesa
+            sway mesa ttf-liberation
       - uses: actions/checkout@v4
       - name: Build the app
         run: |

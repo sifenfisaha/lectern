@@ -23,7 +23,7 @@ jobs:
           pacman -Syu --noconfirm --needed git cmake ninja github-cli zstd \
             qt6-base qt6-declarative qt6-shadertools qt6-svg qt6-speech \
             poppler-qt6 tesseract tesseract-data-eng lua nss \
-            qpdf openssl ghostscript
+            qpdf openssl ghostscript ttf-liberation
       - uses: actions/checkout@v4
       - name: The tag is the version the source states
         run: |
