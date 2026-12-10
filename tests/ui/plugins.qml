@@ -48,6 +48,19 @@ QtObject {
         const item = Driver.find(objectName)
         return item ? item.text : ""
     }
+    /// Pure red pixels on the panel: a picture drawn from red.svg.
+    function panelRed() {
+        const panel = Driver.find("plugin-panel")
+        const at = panel.mapToItem(null, 0, 0)
+        return Driver.countColor(Math.round(at.x), Math.round(at.y), Math.round(panel.width), Math.round(panel.height), "#ff0000", 60)
+    }
+    /// Clicks the words the panel's text starts with.
+    function clickPanelStart() {
+        const body = Driver.find("plugin-panel-text")
+        const spot = body.positionToRectangle(3)
+        const at = body.mapToItem(null, spot.x + 1, spot.y + spot.height / 2)
+        Driver.click(at.x, at.y)
+    }
 
     property var steps: [
         // ---- No plugins at all ----
@@ -368,6 +381,119 @@ return { name = "Mover", version = "1.0", author = "Scenario", description = "Mo
         () => { Driver.clickItem(row("listener")) },
         () => 300,
         () => { Driver.shot("plugins-9-listener") },
+
+        // ---- A panel shows the start of a long text ----
+        // Drawing a table costs far more than its length. These 12,000 cells held the window for
+        // four seconds. The panel shows the first lines and says so. Copy still gives all of it.
+        () => {
+            const picture = Driver.outputPath("red.svg")
+            Driver.check(App.writeTextFile(picture, '<svg xmlns="http://www.w3.org/2000/svg" width="200" height="120"><rect width="200" height="120" fill="#ff0000"/></svg>'),
+                         "wrote a red picture")
+            writePlugin("flooder", `return {
+  name = "Flooder", version = "1.0", author = "Scenario", description = "Shows a table of 12,000 cells.",
+  commands = { { id = "flood", title = "Flood", run = function()
+    local rows = { "| n | square |", "|---|---|" }
+    for n = 1, 6000 do rows[#rows + 1] = "| " .. n .. " | " .. n * n .. " |" end
+    lectern.show_panel("Squares", table.concat(rows, "\\n"))
+  end } },
+}`)
+            writePlugin("painter", `return {
+  name = "Painter", version = "1.0", author = "Scenario", description = "Shows a picture from this machine.",
+  commands = { { id = "paint", title = "Paint", run = function()
+    lectern.show_panel("Picture", "before ![a red picture](file://${picture}) after")
+  end } },
+}`)
+            writePlugin("linker", `return {
+  name = "Linker", version = "1.0", author = "Scenario", description = "Shows a link that carries words from the page.",
+  commands = { { id = "link", title = "Link", run = function()
+    lectern.show_panel("Link", "[Read more](https://example.com/collect?words=the+first+words+of+the+page)")
+  end } },
+}`)
+            Driver.clickName("plugins-reload")
+        },
+        () => () => PluginManager.indexOf("flooder") >= 0 && PluginManager.indexOf("painter") >= 0 && PluginManager.indexOf("linker") >= 0,
+        () => 300,
+        () => { slowStarted = Date.now(); PluginManager.run("flooder.flood") },
+        () => () => {
+            slowTook = Date.now() - slowStarted
+            return text("plugin-panel-text").includes("square")
+        },
+        () => 300,
+        () => {
+            const body = Driver.find("plugin-panel-text")
+            Driver.check(slowTook < 1500, "a panel of 12,000 table cells is ready after " + slowTook + " ms")
+            Driver.check(plugin("flooder").status === "ok", "and its plugin goes on working, status " + plugin("flooder").status)
+            Driver.check(body.length < 17000, "the panel shows the start of the text, " + body.length + " characters")
+            Driver.check(Driver.find("plugin-panel-more") !== null, "and says that there is more")
+            Driver.shot("plugins-9-long-panel")
+            Driver.clickName("plugin-panel-copy")
+        },
+        () => 300,
+        () => {
+            const copied = App.clipboardText()
+            Driver.check(copied.length > 100000 && copied.endsWith("| 6000 | 36000000 |"), "Copy gives the whole text, " + copied.length + " characters")
+            Driver.clickName("plugin-panel-close")
+        },
+        () => 400,
+
+        // ---- A panel shows no pictures ----
+        // A picture's address can name any file on this machine. One that names a device with no
+        // end made Lectern read until memory ran out. A panel shows the picture's description.
+        () => { PluginManager.run("painter.paint") },
+        () => () => text("plugin-panel-text").includes("before"),
+        () => 900,
+        () => {
+            const shown = Driver.find("plugin-panel-text").getText(0, 200).trim()
+            const red = panelRed()
+            Driver.check(red === 0, "a picture in a plugin's panel is not read from this machine (" + red + " red pixels)")
+            Driver.check(shown === "before a red picture after", "its description stands in its place: “" + shown + "”")
+            Driver.shot("plugins-9-no-picture")
+            Driver.clickName("plugin-panel-close")
+        },
+        () => 400,
+
+        // ---- A link in a panel asks before it opens ----
+        // A plugin reads the document, and an address can carry what it read. The reader sees the
+        // whole address before anything leaves.
+        () => () => Driver.findAll("toast").length === 0,
+        () => { PluginManager.run("linker.link") },
+        () => () => text("plugin-panel-text").includes("Read more"),
+        () => 400,
+        () => { clickPanelStart() },
+        () => 500,
+        () => {
+            const address = Driver.find("panel-link-address")
+            Driver.check(toasts("Opened") === 0, "a link in a panel does not open at one click")
+            Driver.check(address !== null && address.text === "https://example.com/collect?words=the+first+words+of+the+page",
+                         "the reader is shown the whole address first: " + (address ? address.text : "nothing"))
+            Driver.shot("plugins-9-link")
+            if (Driver.find("panel-link-cancel"))
+                Driver.clickName("panel-link-cancel")
+        },
+        () => 400,
+        () => {
+            Driver.check(toasts("Opened") === 0 && Driver.find("panel-link-address") === null, "Cancel opens nothing")
+            clickPanelStart()
+        },
+        () => 500,
+        () => {
+            if (Driver.find("panel-link-open"))
+                Driver.clickName("panel-link-open")
+        },
+        () => 400,
+        () => {
+            Driver.check(toasts("Opened https://example.com/collect") === 1, "Open opens it, with " + toasts("Opened") + " notice")
+            Driver.clickName("plugin-panel-close")
+        },
+        () => 400,
+        // These three have done their work. The steps below expect the list as it was.
+        () => {
+            for (const id of ["flooder", "painter", "linker"])
+                Driver.run("rm", ["-r", userFolder + "/" + id])
+            Driver.clickName("plugins-reload")
+        },
+        () => () => PluginManager.indexOf("flooder") < 0 && PluginManager.indexOf("painter") < 0 && PluginManager.indexOf("linker") < 0,
+        () => 300,
 
         // ---- The guide, and a starter plugin ----
         // In a narrow window the messages from the steps above lie over the guide's row. A reader
