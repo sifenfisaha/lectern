@@ -18,8 +18,11 @@ fetch() { # fetch <url> <dest>
 export -f fetch
 
 # SVOX Pico text-to-speech engine and voices, from the gmn/nanotts mirror of the AOSP sources.
-# Optional and off by default: Lectern does not build or ship it. The code is Apache-2.0, the
-# voice data is binary only, and the mirror carries a takedown notice on one unrelated file.
+# Optional and off by default: Lectern does not build or ship it. The code is published as
+# Apache-2.0 and the voice data is binary only. The mirror carries a takedown notice from 2017
+# in which a third party claims code in two front-end files, src/pico2wave.c there and an
+# Android wrapper elsewhere, and disputes that SVOX wrote it. Neither file is fetched here.
+# The dispute is not settled by that: read the notice before you ship any of this.
 # Pass --with-pico to fetch it for experiments. The folder is ignored by git.
 if [ "${1:-}" = "--with-pico" ]; then
 	pico_ref="gmn/nanotts@master"
