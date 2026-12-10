@@ -1,0 +1,71 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
+# Builds Lectern and runs its module tests on every push to main and every pull request.
+#
+# The build runs in an Arch Linux container because Lectern needs Lua 5.5 and Qt 6.9 or later,
+# which the hosted Ubuntu images do not carry.
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    name: Build and test
+    runs-on: ubuntu-latest
+    container: archlinux:base-devel
+    steps:
+      - name: Install what the build needs
+        run: |
+          pacman -Syu --noconfirm --needed git cmake ninja \
+            qt6-base qt6-declarative qt6-shadertools qt6-svg qt6-speech \
+            poppler-qt6 tesseract tesseract-data-eng lua nss \
+            qpdf openssl ghostscript
+      - uses: actions/checkout@v4
+      - name: Configure
+        run: cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=Release
+      - name: Build
+        run: cmake --build build
+      - name: Module tests
+        env:
+          QT_QPA_PLATFORM: offscreen
+        run: ctest --test-dir build --output-on-failure
+
+  window:
+    name: The window opens
+    runs-on: ubuntu-latest
+    container: archlinux:base-devel
+    steps:
+      - name: Install what the build and a headless compositor need
+        run: |
+          pacman -Syu --noconfirm --needed git cmake ninja \
+            qt6-base qt6-declarative qt6-shadertools qt6-svg qt6-speech qt6-wayland \
+            poppler-qt6 tesseract tesseract-data-eng lua nss \
+            sway mesa
+      - uses: actions/checkout@v4
+      - name: Build the app
+        run: |
+          cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=Release -DLECTERN_BUILD_TESTS=OFF
+          cmake --build build --target lectern
+      # A hosted runner has no graphics card, so the compositor and the app both draw in software.
+      - name: Open a document in the real window
+        env:
+          WLR_RENDERER: pixman
+          LIBGL_ALWAYS_SOFTWARE: "1"
+          XDG_RUNTIME_DIR: /tmp/runtime
+        run: |
+          mkdir -p "$XDG_RUNTIME_DIR" out && chmod 700 "$XDG_RUNTIME_DIR"
+          scripts/headless-run.sh build/src/app/lectern --drive tests/ui/smoke.qml --out out
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: window-screenshots
+          path: out
