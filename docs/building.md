@@ -35,7 +35,7 @@ cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=Release
 cmake --build build
 ```
 
-A clean build takes about three minutes on a 16-thread laptop.
+A clean build takes about five minutes on a 16-thread laptop.
 
 Signing a PDF writes the signature's visible text in a system font, so the machine needs at
 least one TrueType font, such as `ttf-liberation`. Most desktops already have one.

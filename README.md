@@ -24,7 +24,8 @@ On other distributions, [build from source](docs/building.md).
 
 ## Documentation
 
-Guides for building, shortcuts, plugins, privacy and the code are in [docs/](docs/).
+The website is at [sifenfisaha.github.io/lectern](https://sifenfisaha.github.io/lectern/). Its
+guides for building, shortcuts, plugins, privacy and the code are the files in [docs/](docs/).
 
 ## Licence
 

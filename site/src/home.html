@@ -1,0 +1,193 @@
+<div class="sheet">
+	<section class="title pad" data-watch>
+		<p class="label rise">Version {{version}} &nbsp;·&nbsp; Free software, GPL-3.0 &nbsp;·&nbsp; Linux, Wayland</p>
+		<h1 class="rise">A <span class="ink">PDF reader</span> for reading that <em><span class="hl">keeps what you learn.</span></em></h1>
+		<p class="lede rise"><strong>Lectern</strong> opens large files quickly, saves your highlights and notes inside the PDF, and turns what you read into flashcards, mind maps and a graph of your library.</p>
+		<aside class="note rise">
+			<span class="label">Note in the margin</span>
+			A native application. No web view, no account, and no network connection of its own.
+		</aside>
+		<div class="actions rise">
+			<a class="button" href="#install">Install Lectern</a>
+			<a class="more" href="{{root}}docs/">Read the documentation</a>
+			<a class="more" href="https://github.com/sifenfisaha/lectern">Source on GitHub</a>
+		</div>
+	</section>
+
+	<section class="plate pad">
+		<figure class="rise" data-watch>
+			<div class="stack">
+				<div class="window behind"><img class="for-light" src="{{root}}img/dark.webp" width="1600" height="1000" alt="The same paper in the dark theme, with its pages recoloured and its picture left as it was"><img class="for-dark" src="{{root}}img/reading.webp" width="1600" height="1000" alt="The same paper in the light theme"></div>
+				<div class="window front"><img class="for-light" src="{{root}}img/reading.webp" width="1600" height="1000" alt="A two-column paper open in Lectern with a highlight, a red pen stroke and a note, and the list of annotations in the sidebar"><img class="for-dark" src="{{root}}img/dark.webp" width="1600" height="1000" alt="A two-column paper open in Lectern's dark theme, its pages recoloured and its picture left as it was"></div>
+			</div>
+			<figcaption><span class="label">Fig. 1</span> A two-column paper open in Lectern. Behind it, the same page in another theme: the paper and ink change, the picture does not.</figcaption>
+		</figure>
+	</section>
+
+	<section class="band contents pad" aria-labelledby="contents">
+		<p class="label" id="contents">Contents</p>
+		<ol class="toc">
+			<li><a href="#read"><span class="num">I</span><span class="name">Read</span><span class="dots"></span><span class="what">Views, themes, search, speech</span></a></li>
+			<li><a href="#annotate"><span class="num">II</span><span class="name">Annotate</span><span class="dots"></span><span class="what">Marks that stay in the file</span></a></li>
+			<li><a href="#study"><span class="num">III</span><span class="name">Study</span><span class="dots"></span><span class="what">Flashcards, maps, graph, stats</span></a></li>
+			<li><a href="#extend"><span class="num">IV</span><span class="name">Extend</span><span class="dots"></span><span class="what">Plugins in Lua</span></a></li>
+			<li><a href="#install"><span class="num">V</span><span class="name">Install</span><span class="dots"></span><span class="what">Arch package, or from source</span></a></li>
+		</ol>
+	</section>
+
+	<section class="band chapter pad" id="read" data-watch>
+		<div class="chapter-head">
+			<div class="numeral" aria-hidden="true">I</div>
+			<div>
+				<p class="label">Chapter one</p>
+				<h2>Read in the light <em>you <span class="hl">choose.</span></em></h2>
+				<p>The swatches at the top of this page are Lectern's four themes. They recolour the paper and the ink of a PDF and leave its pictures alone. Try them: this site does the same.</p>
+			</div>
+		</div>
+		<div class="spread">
+			<dl class="entries">
+				<div><dt>Three ways to lay out a document</dt><dd>One page at a time, a continuous scroll, or four pages in a grid. <kbd>Ctrl+1</kbd> <kbd>Ctrl+2</kbd> <kbd>Ctrl+3</kbd></dd></div>
+				<div><dt>Selection that respects columns</dt><dd>Dragging across a two-column paper selects one column, in reading order.</dd></div>
+				<div><dt>Search with patterns</dt><dd>Whole words, case, and regular expressions, with every match listed beside the page. <kbd>Ctrl+F</kbd></dd></div>
+				<div><dt>Scanned pages become text</dt><dd>Pages without text are recognised with Tesseract as you visit them, then cached.</dd></div>
+				<div><dt>Read aloud, word by word</dt><dd>The spoken word is highlighted as your system's voice reads. <kbd>Ctrl+Shift+R</kbd></dd></div>
+				<div><dt>Focus mode</dt><dd>Hides every menu and leaves the page. <kbd>F11</kbd></dd></div>
+			</dl>
+			<div class="plates">
+				<figure class="rise" data-watch><div class="window"><img loading="lazy" src="{{root}}img/sepia.webp" width="1600" height="1000" alt="A paper in the sepia theme"></div><figcaption><span class="label">Fig. 2</span> Sepia.</figcaption></figure>
+				<figure class="rise" data-watch><div class="window"><img loading="lazy" src="{{root}}img/grid.webp" width="1600" height="1000" alt="Four pages of a book shown in a grid"></div><figcaption><span class="label">Fig. 3</span> Four pages at once.</figcaption></figure>
+				<figure class="rise" data-watch><div class="window"><img loading="lazy" src="{{root}}img/search.webp" width="1600" height="1000" alt="Search results for a regular expression listed beside the page"></div><figcaption><span class="label">Fig. 4</span> A pattern search.</figcaption></figure>
+				<figure class="rise" data-watch><div class="window"><img loading="lazy" src="{{root}}img/library.webp" width="1600" height="1000" alt="The library, with a thumbnail and reading progress for each document"></div><figcaption><span class="label">Fig. 5</span> The library remembers your place.</figcaption></figure>
+			</div>
+		</div>
+	</section>
+
+	<section class="band chapter pad" id="annotate" data-watch>
+		<div class="chapter-head">
+			<div class="numeral" aria-hidden="true">II</div>
+			<div>
+				<p class="label">Chapter two</p>
+				<h2>Your marks live <em>in <span class="hl">the file.</span></em></h2>
+				<p>Highlights, pen strokes and notes are written into the PDF as standard annotations, not into a database beside it. Send the file to someone and your marks go with it.</p>
+			</div>
+		</div>
+		<div class="spread flip">
+			<figure class="rise" data-watch>
+				<div class="window close-up" style="--at: 62% 30%; --zoom: 1.9"><img loading="lazy" src="{{root}}img/reading.webp" width="1600" height="1000" alt="Close view of a page with a green highlight, a note marker and a red pen stroke under a heading"></div>
+				<figcaption><span class="label">Fig. 6</span> A highlight, a note and a pen stroke, as they are saved.</figcaption>
+			</figure>
+			<dl class="entries">
+				<div><dt>Highlight, underline, strike through</dt><dd>Six colours, as tools or on a selection. <kbd>H</kbd> <kbd>U</kbd> <kbd>S</kbd></dd></div>
+				<div><dt>Draw and write notes</dt><dd>A pen with five inks and a width you set, and notes pinned to the page. <kbd>D</kbd> <kbd>N</kbd></dd></div>
+				<div><dt>Undo, and a backup</dt><dd>Every mark can be undone. Lectern keeps one copy of each PDF as it was before the first change.</dd></div>
+				<div><dt>Attached files</dt><dd>Preview, open and save the files a PDF carries.</dd></div>
+				<div><dt>Digital signatures</dt><dd>Check a document's signatures, and sign with your own identity.</dd></div>
+			</dl>
+		</div>
+	</section>
+
+	<section class="band chapter pad" id="study" data-watch>
+		<div class="chapter-head">
+			<div class="numeral" aria-hidden="true">III</div>
+			<div>
+				<p class="label">Chapter three</p>
+				<h2>Turn pages <em>into <span class="hl">memory.</span></em></h2>
+				<p>Reading is the first half. Lectern gives the second half the same care: recalling what you read, seeing its shape, and knowing how you spend your hours.</p>
+			</div>
+		</div>
+		<div class="plates">
+			<figure class="rise" data-watch><div class="window"><img loading="lazy" src="{{root}}img/flashcards.webp" width="1600" height="1000" alt="A flashcard showing its answer, with buttons to grade it Again, Hard, Good or Easy"></div><figcaption><span class="label">Fig. 7</span> Flashcards from selected text, scheduled with spaced repetition. <kbd>Ctrl+E</kbd></figcaption></figure>
+			<figure class="rise" data-watch><div class="window"><img loading="lazy" src="{{root}}img/mindmap.webp" width="1600" height="1000" alt="A mind map built from a book's headings"></div><figcaption><span class="label">Fig. 8</span> A mind map of a document's headings, highlights and notes.</figcaption></figure>
+			<figure class="rise" data-watch><div class="window"><img loading="lazy" src="{{root}}img/graph.webp" width="1600" height="1000" alt="A graph of six documents joined by their links"></div><figcaption><span class="label">Fig. 9</span> A graph of your library, joined by links, mentions and similarity.</figcaption></figure>
+			<figure class="rise" data-watch><div class="window"><img loading="lazy" src="{{root}}img/stats.webp" width="1600" height="1000" alt="Reading stats for one week: time read, pages, speed, streak and a chart by day"></div><figcaption><span class="label">Fig. 10</span> Time per page, speed, streaks and history.</figcaption></figure>
+			<figure class="rise" data-watch><div class="window"><img loading="lazy" src="{{root}}img/compare.webp" width="1600" height="1000" alt="Two versions of a memo side by side with the changed words marked"></div><figcaption><span class="label">Fig. 11</span> Two versions of a document, side by side, with every change listed.</figcaption></figure>
+			<figure class="rise" data-watch><div class="window"><img loading="lazy" src="{{root}}img/signatures.webp" width="1600" height="1000" alt="The signatures panel showing the verdict on a signed document"></div><figcaption><span class="label">Fig. 12</span> A signature, checked.</figcaption></figure>
+		</div>
+	</section>
+
+	<section class="band chapter pad" id="extend" data-watch>
+		<div class="chapter-head">
+			<div class="numeral" aria-hidden="true">IV</div>
+			<div>
+				<p class="label">Chapter four</p>
+				<h2>Teach it <em>a new <span class="hl">trick.</span></em></h2>
+				<p>A plugin is one Lua file. It adds commands, reacts to a page turn, reads the text and your annotations, and shows a panel. It runs in a sandbox with no access to files, processes or the network.</p>
+			</div>
+		</div>
+		<div class="spread">
+			<dl class="entries">
+				<div><dt>Three plugins come with Lectern</dt><dd>Word count, reading time, and export of your highlights to Markdown.</dd></div>
+				<div><dt>A starter in one click</dt><dd>The plugin page writes a working plugin for you and lists the whole API beside it.</dd></div>
+				<div><dt>Every command by name</dt><dd>Plugin commands join Lectern's own in the palette. <kbd>Ctrl+K</kbd></dd></div>
+				<div><dt><a href="{{root}}docs/plugins/">The plugin guide</a></dt><dd>A working example, then everything a plugin can call.</dd></div>
+			</dl>
+			<div class="listing rise" data-watch>
+				<div class="listing-bar"><span class="label">page-words/plugin.lua</span><button class="copy" type="button" data-copy="#plugin-code">Copy</button></div>
+<pre id="plugin-code"><code><span class="tok-k">local function</span> words(text)
+  <span class="tok-k">local</span> count = 0
+  <span class="tok-k">for</span> _ <span class="tok-k">in</span> text:gmatch(<span class="tok-s">"%S+"</span>) <span class="tok-k">do</span> count = count + 1 <span class="tok-k">end</span>
+  <span class="tok-k">return</span> count
+<span class="tok-k">end</span>
+
+<span class="tok-k">return</span> {
+  name = <span class="tok-s">"Page words"</span>,
+  version = <span class="tok-s">"1.0"</span>,
+  description = <span class="tok-s">"Counts the words on the current page."</span>,
+  commands = {
+    {
+      id = <span class="tok-s">"count"</span>,
+      title = <span class="tok-s">"Count words on this page"</span>,
+      shortcut = <span class="tok-s">"Ctrl+Alt+W"</span>,
+      run = <span class="tok-k">function</span>()
+        <span class="tok-k">local</span> page = lectern.current_page()
+        <span class="tok-k">if not</span> page <span class="tok-k">then return</span> lectern.notify(<span class="tok-s">"Open a document first."</span>) <span class="tok-k">end</span>
+        <span class="tok-k">local</span> count = words(lectern.page_text(page))
+        lectern.notify(count .. <span class="tok-s">" words on page "</span> .. page)
+      <span class="tok-k">end</span>,
+    },
+  },
+}</code></pre>
+			</div>
+		</div>
+	</section>
+
+	<section class="band principles" aria-label="Principles">
+		<div><p class="label">Private</p><h3>Nothing leaves your machine.</h3><p>Lectern makes no network connections and refuses any that a document or a plugin asks for. A web link opens in your browser, when you click it.</p></div>
+		<div><p class="label">Portable</p><h3>Your work is not locked in.</h3><p>Annotations are standard PDF objects inside the file. The library, history and flashcards are one SQLite database in your home folder.</p></div>
+		<div><p class="label">Native</p><h3>Built like a tool, not a tab.</h3><p>C++23 on Qt Quick, with Poppler as the PDF engine. It opens a 3,000-page book and scrolls it smoothly, and it fits half a laptop screen.</p></div>
+	</section>
+
+	<section class="band chapter pad" id="install" data-watch>
+		<div class="install">
+			<div>
+				<p class="label">Chapter five</p>
+				<h2>Install <em><span class="hl">Lectern.</span></em></h2>
+				<p>Lectern runs on Linux under Wayland. On Arch Linux, one package recipe builds and installs it. Elsewhere, build it from source in about five minutes.</p>
+				<p>Each release also carries a build for Arch Linux on x86-64, with its checksums. It unpacks into <code>/usr</code> and needs the libraries the build guide lists.</p>
+				<p class="links"><a class="more" href="{{release}}">Lectern {{version}} on GitHub</a> <a class="more" href="{{root}}docs/building/">What the build needs</a></p>
+			</div>
+			<div class="listing" data-tabs>
+				<div class="listing-bar">
+					<div class="tabs" role="tablist">
+						<button type="button" role="tab" aria-selected="true" aria-controls="tab-arch">Arch Linux</button>
+						<button type="button" role="tab" aria-selected="false" aria-controls="tab-release">Release build</button>
+						<button type="button" role="tab" aria-selected="false" aria-controls="tab-source">From source</button>
+					</div>
+					<button class="copy" type="button" data-copy="[role=tabpanel]:not([hidden])">Copy</button>
+				</div>
+<pre id="tab-arch" role="tabpanel"><code><span class="prompt">git clone https://github.com/sifenfisaha/lectern.git</span>
+<span class="prompt">cd lectern/packaging/arch</span>
+<span class="prompt">makepkg -si</span></code></pre>
+<pre id="tab-release" role="tabpanel" hidden><code><span class="prompt">base={{download}}</span>
+<span class="prompt">curl -LO $base/lectern-{{version}}-archlinux-x86_64.tar.zst</span>
+<span class="prompt">curl -LO $base/SHA256SUMS</span>
+<span class="prompt">sha256sum -c SHA256SUMS</span>
+<span class="prompt">sudo tar --zstd -xf lectern-{{version}}-archlinux-x86_64.tar.zst -C /</span></code></pre>
+<pre id="tab-source" role="tabpanel" hidden><code><span class="prompt">git clone https://github.com/sifenfisaha/lectern.git && cd lectern</span>
+<span class="prompt">cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=Release</span>
+<span class="prompt">cmake --build build</span>
+<span class="prompt">cmake --install build --prefix ~/.local</span></code></pre>
+			</div>
+		</div>
+	</section>
+</div>
