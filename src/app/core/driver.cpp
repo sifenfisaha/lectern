@@ -449,7 +449,9 @@ void Driver::note(const QString &text)
 
 QString Driver::fixture(const QString &name) const
 {
-    return QStringLiteral(LECTERN_SOURCE_DIR "/tests/fixtures/") + name;
+    // A packaged build is driven on another machine than the one that built it, where the
+    // source is somewhere else.
+    return qEnvironmentVariable("LECTERN_SOURCE_DIR", QStringLiteral(LECTERN_SOURCE_DIR)) + QStringLiteral("/tests/fixtures/") + name;
 }
 
 QString Driver::copyOfFixture(const QString &name, const QString &as)

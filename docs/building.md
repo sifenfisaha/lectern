@@ -2,9 +2,27 @@
 
 How to get Lectern running from a release or from source.
 
+## Install on any distribution
+
+Download `Lectern-<version>-x86_64.AppImage` from the
+[latest release](https://github.com/sifenfisaha/lectern/releases/latest), then:
+
+```sh
+chmod +x Lectern-*-x86_64.AppImage
+./Lectern-*-x86_64.AppImage
+```
+
+The AppImage carries the libraries Lectern needs. It uses the graphics drivers, fonts and
+speech engine of your system. It is tested on Ubuntu 22.04, and needs an x86-64 machine.
+
+- If it says it cannot mount, your system has no FUSE. Run it with
+  `--appimage-extract-and-run`, or install the `fuse3` package.
+- Text recognition reads English. For other languages, build from source and install their
+  Tesseract data.
+
 ## Install on Arch Linux
 
-On Arch Linux, build a package from the latest release:
+Build a package from the latest release:
 
 ```sh
 git clone https://github.com/sifenfisaha/lectern.git
@@ -13,8 +31,8 @@ makepkg -si
 ```
 
 Each [release](https://github.com/sifenfisaha/lectern/releases) also carries a build made on
-Arch Linux, with checksums. It links to Arch's libraries, so on other distributions build from
-source as described below.
+Arch Linux, with checksums. It links to Arch's libraries, so on other distributions use the
+AppImage.
 
 ## Build from source
 

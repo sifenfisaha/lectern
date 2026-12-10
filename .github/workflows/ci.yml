@@ -28,7 +28,8 @@ jobs:
           pacman -Syu --noconfirm --needed git cmake ninja \
             qt6-base qt6-declarative qt6-shadertools qt6-svg qt6-speech \
             poppler-qt6 tesseract tesseract-data-eng lua nss \
-            qpdf openssl ghostscript ttf-liberation
+            qpdf openssl ghostscript ttf-liberation \
+            qt6-wayland squashfs-tools
       - uses: actions/checkout@v4
       - name: Configure
         run: cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=Release
@@ -38,6 +39,48 @@ jobs:
         env:
           QT_QPA_PLATFORM: offscreen
         run: ctest --test-dir build --output-on-failure
+      - name: Pack the AppImage
+        run: packaging/appimage/build.sh build appimage
+      - uses: actions/upload-artifact@v4
+        with:
+          name: appimage
+          path: appimage/*.AppImage
+          retention-days: 7
+
+  # The AppImage is built on Arch and has to run where the libraries are older. Ubuntu 22.04 is
+  # the oldest image the runners offer.
+  appimage:
+    name: The AppImage runs on Ubuntu
+    needs: build
+    runs-on: ubuntu-22.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: appimage
+      - name: Install a headless compositor and the graphics drivers
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq --no-install-recommends sway libegl1 libgl1-mesa-dri fonts-liberation
+      - name: Start it as a user would
+        run: |
+          chmod +x Lectern-*.AppImage
+          QT_QPA_PLATFORM=offscreen ./Lectern-*.AppImage --version
+      - name: Open a document in the real window
+        env:
+          WLR_RENDERER: pixman
+          LIBGL_ALWAYS_SOFTWARE: "1"
+          XDG_RUNTIME_DIR: /tmp/runtime
+          # The scenario's documents are in this checkout, not where the build was made.
+          LECTERN_SOURCE_DIR: ${{ github.workspace }}
+        run: |
+          mkdir -p "$XDG_RUNTIME_DIR" out && chmod 700 "$XDG_RUNTIME_DIR"
+          scripts/headless-run.sh "$PWD"/Lectern-*.AppImage --drive tests/ui/smoke.qml --out out
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: appimage-screenshots
+          path: out
 
   window:
     name: The window opens

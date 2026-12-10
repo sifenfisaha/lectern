@@ -1,6 +1,6 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 cmake_minimum_required(VERSION 3.24)
-project(Lectern VERSION 0.1.0 DESCRIPTION "A fast PDF reader for deep reading" LANGUAGES CXX)
+project(Lectern VERSION 0.1.1 DESCRIPTION "A fast PDF reader for deep reading" LANGUAGES CXX)
 
 set(CMAKE_CXX_STANDARD 23)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)

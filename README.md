@@ -12,7 +12,10 @@ native Linux application in C++ and Qt, and it makes no network connections.
 
 ## Install
 
-On Arch Linux:
+Download the AppImage from the [latest release](https://github.com/sifenfisaha/lectern/releases/latest),
+make it executable and run it. It works on any recent x86-64 distribution.
+
+On Arch Linux, build a package instead:
 
 ```sh
 git clone https://github.com/sifenfisaha/lectern.git
@@ -20,7 +23,7 @@ cd lectern/packaging/arch
 makepkg -si
 ```
 
-On other distributions, [build from source](docs/building.md).
+Or [build from source](docs/building.md).
 
 ## Documentation
 
