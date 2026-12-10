@@ -5,4 +5,6 @@ lectern_add_module(text
     TESTS tests/tst_page_text.cpp
 )
 # The library stays engine-free; only the tests read the fixture PDFs.
-target_link_libraries(text_tst_page_text PRIVATE lectern_pdf)
+if(TARGET text_tst_page_text)
+    target_link_libraries(text_tst_page_text PRIVATE lectern_pdf)
+endif()

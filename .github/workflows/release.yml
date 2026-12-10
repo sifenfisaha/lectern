@@ -1,0 +1,56 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
+# Publishes a release when a tag such as v0.1.0 is pushed.
+#
+# The tag must match the version in CMakeLists.txt. The release carries the source as GitHub
+# packs it, a build for Arch Linux and its checksums, with that version's part of CHANGELOG.md
+# as the notes.
+name: Release
+
+on:
+  push:
+    tags: ["v*"]
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    container: archlinux:base-devel
+    steps:
+      - name: Install what the build needs
+        run: |
+          pacman -Syu --noconfirm --needed git cmake ninja github-cli zstd \
+            qt6-base qt6-declarative qt6-shadertools qt6-svg qt6-speech \
+            poppler-qt6 tesseract tesseract-data-eng lua nss \
+            qpdf openssl ghostscript ttf-liberation
+      - uses: actions/checkout@v4
+      - name: The tag is the version the source states
+        run: |
+          version="$(sed -n 's/^project(Lectern VERSION \([0-9.]*\).*/\1/p' CMakeLists.txt)"
+          [ "v$version" = "$GITHUB_REF_NAME" ] || {
+            echo "The tag is $GITHUB_REF_NAME and CMakeLists.txt says $version." >&2; exit 1; }
+          echo "VERSION=$version" >> "$GITHUB_ENV"
+      - name: Build
+        run: |
+          cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=Release -DCMAKE_INSTALL_PREFIX=/usr
+          cmake --build build
+      - name: Module tests
+        env:
+          QT_QPA_PLATFORM: offscreen
+        run: ctest --test-dir build --output-on-failure
+      - name: Pack the installed files
+        run: |
+          DESTDIR="$PWD/stage" cmake --install build --strip
+          name="lectern-$VERSION-archlinux-x86_64"
+          mkdir dist
+          tar --zstd -cf "dist/$name.tar.zst" -C stage usr
+          (cd dist && sha256sum "$name.tar.zst" > SHA256SUMS)
+      - name: Notes for this version
+        run: scripts/release-notes.sh "$VERSION" > notes.md
+      - name: Publish
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          git config --global --add safe.directory "$PWD"
+          gh release create "$GITHUB_REF_NAME" dist/* --title "Lectern $VERSION" --notes-file notes.md

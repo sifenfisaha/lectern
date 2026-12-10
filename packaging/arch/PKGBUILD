@@ -1,0 +1,27 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
+# Builds Lectern from a release tag. Run `makepkg -si` in this folder.
+pkgname=lectern
+pkgver=0.1.0
+pkgrel=1
+pkgdesc="A fast PDF reader for deep reading"
+arch=('x86_64')
+url="https://github.com/sifenfisaha/lectern"
+license=('GPL-3.0-or-later')
+depends=('qt6-base' 'qt6-declarative' 'qt6-svg' 'qt6-speech' 'qt6-wayland'
+         'poppler-qt6' 'tesseract' 'tesseract-data-eng' 'lua' 'nss' 'ttf-font')
+makedepends=('cmake' 'ninja' 'qt6-shadertools')
+optdepends=('speech-dispatcher: reading aloud'
+            'espeak-ng: voices for reading aloud'
+            'flite: a small English voice for reading aloud')
+source=("$pkgname-$pkgver.tar.gz::$url/archive/refs/tags/v$pkgver.tar.gz")
+sha256sums=('SKIP')
+
+build() {
+	cmake -S "$pkgname-$pkgver" -B build -G Ninja \
+		-DCMAKE_BUILD_TYPE=Release -DCMAKE_INSTALL_PREFIX=/usr -DLECTERN_BUILD_TESTS=OFF
+	cmake --build build
+}
+
+package() {
+	DESTDIR="$pkgdir" cmake --install build --strip
+}
