@@ -23,6 +23,8 @@ constexpr qint64 kWholePagePixels = 6'500'000;
 constexpr double kPreviewWidth = 360.0;
 constexpr qint64 kTextureBudget = 384ll * 1024 * 1024;
 constexpr double kRenderMargin = 240.0; ///< Pixels around the viewport that are rendered ahead.
+constexpr double kCoastDecay = 4.2;     ///< Share of a fling's speed lost per second, as an exponent.
+constexpr double kFetchAheadScreens = 3.0; ///< How far toward a moving view's landing place pages are fetched.
 constexpr double kZoomLadder[] = {0.1, 0.17, 0.25, 0.33, 0.5, 0.67, 0.75, 0.9, 1.0, 1.1, 1.25,
                                   1.5, 1.75, 2.0, 2.5, 3.0, 4.0, 5.0, 6.0, 8.0};
 
@@ -486,6 +488,19 @@ void PdfView::updateCurrentPage()
                 current = page;
             }
         }
+        // When a grid row is wider than the window its second page can show a little more than
+        // its first. The row is still one place in the document, and its first page names it
+        // until the reader has scrolled sideways far enough to leave that page mostly hidden.
+        const QRectF bestRect = m_layout.pageRect(current);
+        for (PageIndex page = first; page < current; ++page) {
+            const QRectF rect = m_layout.pageRect(page);
+            const bool sameRow = rect.top() < bestRect.bottom() && rect.bottom() > bestRect.top();
+            const QRectF shown = rect.intersected(view);
+            if (sameRow && shown.width() * shown.height() >= best / 2.0) {
+                current = page;
+                break;
+            }
+        }
     }
     if (current != m_currentPage) {
         m_currentPage = current;
@@ -576,6 +591,26 @@ void PdfView::scrollBy(double dx, double dy, bool animated)
 {
     const QPointF from = m_scrollAnimating ? m_scrollTarget : m_scroll;
     scrollTo(from + QPointF(dx, dy), animated);
+}
+
+void PdfView::setScrollStandIn(PdfView *view)
+{
+    m_scrollStandIn = view;
+}
+
+// Whether scrolling along these axes does anything here: there is more document than window
+// that way, or the view turns pages instead.
+bool PdfView::usesScrollInput(bool sideways, bool upDown) const
+{
+    const QSizeF content = m_layout.contentSize();
+    return m_viewMode == ViewMode::Single || (sideways && content.width() > width()) || (upDown && content.height() > height());
+}
+
+// The view that takes this one's scroll input: only when this one has no use for it and that one has.
+PdfView *PdfView::scrollStandIn(bool sideways, bool upDown) const
+{
+    const bool passOn = m_scrollStandIn && !usesScrollInput(sideways, upDown) && m_scrollStandIn->usesScrollInput(sideways, upDown);
+    return passOn ? m_scrollStandIn.data() : nullptr;
 }
 
 void PdfView::scrollScreens(int screens)
@@ -724,7 +759,7 @@ void PdfView::tick(double seconds)
         setScrollPosition(next, true);
         active = active || m_scrollAnimating;
     } else if (m_coasting) {
-        m_velocity *= std::exp(-seconds * 4.2);
+        m_velocity *= std::exp(-seconds * kCoastDecay);
         const QPointF before = m_scroll;
         setScrollPosition(m_scroll + m_velocity * seconds, true);
         m_scrollTarget = m_scroll;
@@ -819,6 +854,19 @@ QRect PdfView::tilePixels(const TileKey &key) const
                  std::min(kTileSize, height - key.row * kTileSize));
 }
 
+QVariantMap PdfView::paintStats() const
+{
+    return {{QStringLiteral("frames"), m_paintStats.sharp + m_paintStats.coarse + m_paintStats.blank},
+            {QStringLiteral("sharp"), m_paintStats.sharp},
+            {QStringLiteral("coarse"), m_paintStats.coarse},
+            {QStringLiteral("blank"), m_paintStats.blank}};
+}
+
+void PdfView::resetPaintStats()
+{
+    m_paintStats = {};
+}
+
 QRectF PdfView::tileRect(const TileKey &key) const
 {
     // A preview is drawn over the whole page, whatever size the engine rounded its image to.
@@ -857,7 +905,18 @@ void PdfView::updateTiles()
     ++m_frame;
 
     const QRectF view = viewport();
-    const QRectF ahead = view.adjusted(-kRenderMargin, -kRenderMargin, kRenderMargin, kRenderMargin);
+    QRectF ahead = view.adjusted(-kRenderMargin, -kRenderMargin, kRenderMargin, kRenderMargin);
+    // A glide knows where it will land, and a fling where it comes to rest. The pages on the
+    // way are fetched before the view reaches them, so fast paging does not run into bare paper.
+    QRectF route;
+    if (m_scrollAnimating || m_coasting) {
+        QPointF travel = m_scrollAnimating ? m_scrollTarget - m_scroll : m_velocity / kCoastDecay;
+        const double limit = kFetchAheadScreens * height();
+        if (length(travel) > limit)
+            travel *= limit / length(travel);
+        route = view.united(QRectF(clampedScroll(m_scroll + travel), view.size()));
+        ahead = ahead.united(route.adjusted(-kRenderMargin, -kRenderMargin, kRenderMargin, kRenderMargin));
+    }
     const auto [first, last] = m_layout.pagesIn(ahead);
     const int exact = scaleKey();
     QSet<TileKey> wanted;
@@ -895,11 +954,13 @@ void PdfView::updateTiles()
                 want(key, inView ? RenderService::Visible : RenderService::Ahead);
         }
 
-        // The preview gives the page something to show at once, and finds its pictures.
+        // The preview gives the page something to show at once, and finds its pictures. A page
+        // the view is about to cross needs one as much as a page already in view.
         const TileKey preview{page, previewScaleKey(page), 0, 0, true};
         const bool nothingToShow = !complete && m_tilesByPage.value(page).isEmpty();
+        const bool seenSoon = inView || (route.isValid() && rect.intersects(route));
         if (nothingToShow || !m_extras.value(page).previewed)
-            want(preview, nothingToShow && inView ? RenderService::Preview : RenderService::Ahead);
+            want(preview, nothingToShow && seenSoon ? RenderService::Preview : RenderService::Ahead);
 
         // Once the page is sharp on screen, renders of it at other zoom levels are dead weight.
         if (uploaded) {

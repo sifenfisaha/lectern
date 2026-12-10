@@ -17,6 +17,7 @@
 #include <QAbstractAnimation>
 #include <QElapsedTimer>
 #include <QImage>
+#include <QPointer>
 #include <QQuickItem>
 #include <QSet>
 #include <QTimer>
@@ -161,6 +162,9 @@ public:
     /// layout exists.
     Q_INVOKABLE void fitWidthWithin(double comfortable, double limit);
 
+    /// While this view has nowhere to scroll, its wheel and scroll keys go to `view` instead.
+    /// For two views that scroll as one, where the shorter document can fit its pane whole.
+    void setScrollStandIn(PdfView *view);
     Q_INVOKABLE void scrollBy(double dx, double dy, bool animated = true);
     /// Moves by whole screens, or by whole pages in single-page mode.
     Q_INVOKABLE void scrollScreens(int screens);
@@ -189,6 +193,11 @@ public:
     Q_INVOKABLE QRectF rectOfText(int page, const QString &words, int occurrence = 0) const;
     /// The page rectangle in view coordinates.
     Q_INVOKABLE QRectF pageRectInView(int page) const;
+    /// What the reader saw of the pages in view, counted per painted frame since the last
+    /// reset. `sharp`: every page at full quality. `coarse`: a page stood in by a coarser
+    /// image. `blank`: a page with nothing drawn on its paper. Also `frames`, their sum.
+    Q_INVOKABLE QVariantMap paintStats() const;
+    Q_INVOKABLE void resetPaintStats();
     /// The words under a text markup annotation.
     QString quoteOf(const Annotation &annotation) const;
 
@@ -298,6 +307,8 @@ private:
     void setScale(double scale, const QPointF &viewAnchor);
     void setScrollPosition(QPointF position, bool fromAnimation = false);
     void scrollTo(QPointF position, bool animated);
+    bool usesScrollInput(bool sideways, bool upDown) const;
+    PdfView *scrollStandIn(bool sideways, bool upDown) const;
     QPointF clampedScroll(QPointF position) const;
     void showSinglePage(PageIndex page, bool atBottom = false);
     void updateCurrentPage();
@@ -355,6 +366,8 @@ private:
     QPointF m_velocity; ///< Coasting speed after a touchpad flick, in pixels per second.
     bool m_scrollAnimating = false;
     bool m_coasting = false;
+    QPointer<PdfView> m_scrollStandIn; ///< Takes this view's scroll input while it has nowhere to scroll.
+    QPointer<PdfView> m_wheelTaker;    ///< The view the latest scroll gesture was passed on to, if it was.
     bool m_moving = false;
     PageIndex m_singlePage = 0;
     PageIndex m_currentPage = 0;
@@ -375,6 +388,12 @@ private:
     // Tiles. All of this lives on the UI thread; updatePaintNode reads it while that thread waits.
     int m_epoch = 0;
     quint64 m_frame = 0;
+    struct PaintStats {
+        int sharp = 0;
+        int coarse = 0;
+        int blank = 0;
+    };
+    PaintStats m_paintStats; ///< Written while painting, when the GUI thread stands still.
     QHash<TileKey, JobHandle> m_jobs;
     QHash<TileKey, QImage> m_uploads;       ///< Rendered, waiting to become textures.
     QHash<TileKey, Tile> m_tiles;           ///< On the GPU.

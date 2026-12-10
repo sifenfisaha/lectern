@@ -433,9 +433,25 @@ struct PdfViewNodes {
             QMetaObject::invokeMethod(&view, [&view] { view.update(); }, Qt::QueuedConnection);
 
         const double dpr = view.devicePixelRatio();
+        const QRectF inView = view.viewport();
+        enum Quality { Sharp, Coarse, Blank };
+        int worst = -1; // Of the pages the reader can see in this frame.
         QSet<PageIndex> shown;
         for (const PdfView::VisiblePage &visible : std::as_const(view.m_visible)) {
             shown.insert(visible.page);
+            if (visible.rect.intersects(inView)) {
+                // Sharp tiles count where they reach into the window, not in the margin around it.
+                bool sharp = !visible.tiles.isEmpty();
+                for (const TileKey &key : visible.tiles) {
+                    const QRectF tile = view.tileRect(key);
+                    const QRectF placed(visible.rect.topLeft() + tile.topLeft() * view.m_scale, tile.size() * view.m_scale);
+                    sharp = sharp && (!placed.intersects(inView) || root->textures.contains(key));
+                }
+                bool any = sharp;
+                for (const TileKey &key : view.m_tilesByPage.value(visible.page))
+                    any = any || root->textures.contains(key);
+                worst = std::max(worst, sharp ? int(Sharp) : any ? int(Coarse) : int(Blank));
+            }
             int dirty = view.m_dirtyEverywhere | view.m_dirty.value(visible.page);
             PageNode *&node = root->pages[visible.page];
             if (!node) {
@@ -468,6 +484,12 @@ struct PdfViewNodes {
         }
         view.m_dirty.clear();
         view.m_dirtyEverywhere = 0;
+        if (worst == Sharp)
+            ++view.m_paintStats.sharp;
+        else if (worst == Coarse)
+            ++view.m_paintStats.coarse;
+        else if (worst == Blank)
+            ++view.m_paintStats.blank;
         return root;
     }
 };

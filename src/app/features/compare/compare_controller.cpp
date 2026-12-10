@@ -95,6 +95,7 @@ void CompareController::setView(Side &side, PdfView *view)
     }
     if (!m_leader)
         m_leader = left().view;
+    linkScrollInput();
     emit sidesChanged();
     applyMarks();
 }
@@ -407,7 +408,18 @@ void CompareController::setScrollTogether(bool on)
         return;
     m_scrollTogether = on;
     emit scrollTogetherChanged();
+    linkScrollInput();
     follow();
+}
+
+// A document that fits its pane whole has nowhere to scroll, yet the reader scrolling over it
+// means the comparison. While the two scroll together, its wheel and keys go to the other one.
+void CompareController::linkScrollInput()
+{
+    for (Side *side : {&m_first, &m_second}) {
+        if (side->view)
+            side->view->setScrollStandIn(m_scrollTogether ? partnerOf(side->view) : nullptr);
+    }
 }
 
 void CompareController::lead(PdfView *view)

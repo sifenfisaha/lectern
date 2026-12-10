@@ -83,6 +83,25 @@ bool hits(const Annotation &annotation, const QPointF &point, double slack)
     return false;
 }
 
+/// The keys that move the view, as opposed to the ones that act on what is in it.
+bool scrollsTheView(int key)
+{
+    switch (key) {
+    case Qt::Key_Up:
+    case Qt::Key_Down:
+    case Qt::Key_Left:
+    case Qt::Key_Right:
+    case Qt::Key_PageUp:
+    case Qt::Key_PageDown:
+    case Qt::Key_Space:
+    case Qt::Key_Home:
+    case Qt::Key_End:
+        return true;
+    default:
+        return false;
+    }
+}
+
 } // namespace
 
 // ---- Text and selection ------------------------------------------------------------------
@@ -668,11 +687,11 @@ void PdfView::hoverLeaveEvent(QHoverEvent *)
 
 void PdfView::wheelEvent(QWheelEvent *event)
 {
-    emit userActive();
     const QPoint pixels = event->pixelDelta();
     const QPoint angle = event->angleDelta();
 
     if (event->modifiers() & Qt::ControlModifier) {
+        emit userActive();
         if (angle.y() != 0)
             zoomTo(m_zoomTarget * std::pow(1.2, angle.y() / 120.0), event->position(), true);
         return;
@@ -682,6 +701,19 @@ void PdfView::wheelEvent(QWheelEvent *event)
     QPointF delta = touchpad ? QPointF(pixels) : QPointF(angle) / 120.0 * kWheelStep;
     if (!touchpad && (event->modifiers() & Qt::ShiftModifier))
         delta = delta.transposed();
+
+    // A linked view takes the scrolling this one has no room for. The end of a touchpad gesture
+    // goes where its movement went, so a flick rolls on there. Qt reports that end twice, once
+    // for each axis, so the taker is remembered until the next gesture. The view that takes the
+    // scrolling is the one the reader is driving, so this one reports nothing.
+    const bool ends = touchpad && event->phase() == Qt::ScrollEnd;
+    if (!ends)
+        m_wheelTaker = scrollStandIn(delta.x() != 0.0, delta.y() != 0.0);
+    if (PdfView *taker = m_wheelTaker) {
+        taker->wheelEvent(event);
+        return;
+    }
+    emit userActive();
 
     // A touchpad flick keeps rolling after the fingers lift, at the speed they had.
     const double sinceLast = m_wheelClock.isValid() ? m_wheelClock.restart() / 1000.0 : 1.0;
@@ -723,8 +755,16 @@ void PdfView::wheelEvent(QWheelEvent *event)
 
 void PdfView::keyPressEvent(QKeyEvent *event)
 {
-    emit userActive();
     const bool wide = m_layout.contentSize().width() > width() + 1.0;
+    if (scrollsTheView(event->key())) {
+        // Left and Right step through the pages unless the page is wider than the window.
+        const bool sideways = wide && (event->key() == Qt::Key_Left || event->key() == Qt::Key_Right);
+        if (PdfView *taker = scrollStandIn(sideways, !sideways)) {
+            taker->keyPressEvent(event);
+            return;
+        }
+    }
+    emit userActive();
     switch (event->key()) {
     case Qt::Key_Up: scrollBy(0, -kWheelStep / 2.0); break;
     case Qt::Key_Down: scrollBy(0, kWheelStep / 2.0); break;

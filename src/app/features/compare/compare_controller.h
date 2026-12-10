@@ -155,6 +155,7 @@ private:
 
     void viewScrolled();
     void viewTouched(PdfView *view);
+    void linkScrollInput();
     void follow();
     void linkZoom(PdfView *source);
 
