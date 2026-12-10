@@ -55,10 +55,17 @@ signals:
 /// "flite", "sapi", "darwin". The "mock" backend makes no sound and is for tests.
 QStringList systemBackends();
 
+/// Where the position of the word being spoken comes from.
+enum class WordTiming {
+    FromEngine, ///< The engine's own reports when it makes them, an estimate otherwise.
+    Estimated,  ///< Always an estimate, for an engine whose reports are wrong.
+};
+
 /// The system's voices through Qt TextToSpeech. An empty `backend` picks the first backend
 /// that has a voice, never "mock". Returns an engine whose isAvailable() is false when no
 /// backend works.
-std::unique_ptr<Engine> createSystemEngine(const QString &backend = {}, QObject *parent = nullptr);
+std::unique_ptr<Engine> createSystemEngine(const QString &backend = {}, QObject *parent = nullptr,
+                                           WordTiming words = WordTiming::FromEngine);
 
 /// One sentence to read, with the map from its spoken text back to the page.
 struct Sentence {

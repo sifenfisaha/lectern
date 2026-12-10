@@ -30,9 +30,10 @@ double toQtRate(double rate)
 
 class SystemEngine final : public Engine {
 public:
-    SystemEngine(std::unique_ptr<QTextToSpeech> tts, QObject *parent)
+    SystemEngine(std::unique_ptr<QTextToSpeech> tts, WordTiming words, QObject *parent)
         : Engine(parent)
         , m_tts(std::move(tts))
+        , m_words(words)
     {
         connect(m_tts.get(), &QTextToSpeech::stateChanged, this, [this](QTextToSpeech::State state) {
             if (state == QTextToSpeech::Speaking && m_utterance == Utterance::Requested) {
@@ -45,7 +46,7 @@ public:
         });
         connect(m_tts.get(), &QTextToSpeech::sayingWord, this,
                 [this](const QString &, qsizetype, qsizetype start, qsizetype length) {
-                    if (m_utterance == Utterance::Speaking)
+                    if (m_utterance == Utterance::Speaking && reportsWords())
                         emit wordStarted(int(start), int(length));
                 });
         connect(m_tts.get(), &QTextToSpeech::errorOccurred, this,
@@ -90,7 +91,8 @@ public:
 
     bool reportsWords() const override
     {
-        return m_tts->engineCapabilities().testFlag(QTextToSpeech::Capability::WordByWordProgress);
+        return m_words == WordTiming::FromEngine
+               && m_tts->engineCapabilities().testFlag(QTextToSpeech::Capability::WordByWordProgress);
     }
 
     void speak(const QString &text) override
@@ -121,6 +123,7 @@ private:
     enum class Utterance { None, Requested, Speaking };
 
     std::unique_ptr<QTextToSpeech> m_tts;
+    WordTiming m_words;
     Utterance m_utterance = Utterance::None;
 };
 
@@ -165,7 +168,7 @@ QStringList systemBackends()
     return QTextToSpeech::availableEngines();
 }
 
-std::unique_ptr<Engine> createSystemEngine(const QString &backend, QObject *parent)
+std::unique_ptr<Engine> createSystemEngine(const QString &backend, QObject *parent, WordTiming words)
 {
     // The empty name is Qt's own pick, the platform's native backend. The rest follow.
     const QStringList candidates = backend.isEmpty() ? QStringList{QString()} + systemBackends() : QStringList{backend};
@@ -174,7 +177,7 @@ std::unique_ptr<Engine> createSystemEngine(const QString &backend, QObject *pare
         const bool works = tts->state() != QTextToSpeech::Error && !tts->findVoices().isEmpty();
         // Only an explicit request gets the silent test backend.
         if (works && (!backend.isEmpty() || tts->engine() != u"mock"))
-            return std::make_unique<SystemEngine>(std::move(tts), parent);
+            return std::make_unique<SystemEngine>(std::move(tts), words, parent);
     }
     return std::make_unique<UnavailableEngine>(backend, parent);
 }

@@ -17,7 +17,12 @@ const QString kWordLayer = QStringLiteral("speech-word");
 speech::Engine *engine()
 {
     // LECTERN_SPEECH_BACKEND names a Qt TextToSpeech backend. The tests use "mock".
-    static speech::Engine *shared = speech::createSystemEngine(qEnvironmentVariable("LECTERN_SPEECH_BACKEND"), qApp).release();
+    // LECTERN_SPEECH_WORDS=estimate has Lectern time the words itself, as it does for an engine
+    // that does not report them.
+    const bool estimate = qEnvironmentVariable("LECTERN_SPEECH_WORDS") == u"estimate";
+    static speech::Engine *shared = speech::createSystemEngine(qEnvironmentVariable("LECTERN_SPEECH_BACKEND"), qApp,
+                                                               estimate ? speech::WordTiming::Estimated : speech::WordTiming::FromEngine)
+                                        .release();
     return shared;
 }
 

@@ -98,6 +98,8 @@ private slots:
     void unknownBackendFailsPolitely();
     void defaultEngineNeverPicksMock();
     void readAlongOnMockEngine();
+    void estimatedTimingLeavesOutEngineWords();
+    void readAlongEstimatesWordsWhenAsked();
 };
 
 void TestSystemEngine::listsMockBackend()
@@ -299,6 +301,41 @@ void TestSystemEngine::readAlongOnMockEngine()
                                QStringLiteral("here"), QStringLiteral("sentence 1 Then the second."), QStringLiteral("Then"),
                                QStringLiteral("the"), QStringLiteral("second"), QStringLiteral("sentence 2 Last."),
                                QStringLiteral("Last"), QStringLiteral("queueFinished")}));
+}
+
+void TestSystemEngine::estimatedTimingLeavesOutEngineWords()
+{
+    const auto engine = createSystemEngine(QStringLiteral("mock"), nullptr, WordTiming::Estimated);
+    QVERIFY(engine->isAvailable());
+    QVERIFY(!engine->reportsWords());
+    EngineLog log(*engine);
+    engine->speak(QStringLiteral("Lectern reads aloud"));
+    QTRY_COMPARE_WITH_TIMEOUT(log.count(QStringLiteral("finished")), 1, 3000);
+    QCOMPARE(log.events, (QStringList{QStringLiteral("started"), QStringLiteral("finished")}));
+}
+
+void TestSystemEngine::readAlongEstimatesWordsWhenAsked()
+{
+    const QString text = QStringLiteral("One sentence of seven words to read.");
+    QVector<int> source;
+    for (int i = 0; i < text.size(); ++i)
+        source.append(i);
+
+    const auto engine = createSystemEngine(QStringLiteral("mock"), nullptr, WordTiming::Estimated);
+    ReadAlong reader(engine.get());
+    reader.setQueue({{0, text, source}});
+    QStringList words;
+    connect(&reader, &ReadAlong::wordChanged, this, [&](const TextRange &range) { words.append(text.mid(range.begin, range.length())); });
+
+    // The mock voice is done with a sentence sooner than a person would be, so the estimate has
+    // not reached the last word when the sentence ends. What it marked is in reading order.
+    reader.play();
+    QTRY_COMPARE_WITH_TIMEOUT(reader.state(), ReadAlong::State::Stopped, 5000);
+    QVERIFY2(!words.isEmpty(), "no word was marked");
+    QCOMPARE(words.first(), QStringLiteral("One"));
+    const QStringList all = {QStringLiteral("One"), QStringLiteral("sentence"), QStringLiteral("of"), QStringLiteral("seven"),
+                             QStringLiteral("words"), QStringLiteral("to"), QStringLiteral("read")};
+    QCOMPARE(words, all.first(words.size()));
 }
 
 QTEST_GUILESS_MAIN(TestSystemEngine)
