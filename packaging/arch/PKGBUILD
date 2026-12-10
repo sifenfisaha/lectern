@@ -1,7 +1,7 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 # Builds Lectern from a release tag. Run `makepkg -si` in this folder.
 pkgname=lectern
-pkgver=0.1.0
+pkgver=0.1.1
 pkgrel=1
 pkgdesc="A fast PDF reader for deep reading"
 arch=('x86_64')

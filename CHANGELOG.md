@@ -2,6 +2,11 @@
 
 Each release has a section here. The release page shows that section as its notes.
 
+## 0.1.1
+
+- Each release now carries an AppImage: one file that runs on other distributions without
+  building anything. It brings its own libraries and uses the graphics drivers of your system.
+
 ## 0.1.0
 
 The first release.

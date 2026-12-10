@@ -2,8 +2,8 @@
 # Publishes a release when a tag such as v0.1.0 is pushed.
 #
 # The tag must match the version in CMakeLists.txt. The release carries the source as GitHub
-# packs it, a build for Arch Linux and its checksums, with that version's part of CHANGELOG.md
-# as the notes.
+# packs it, an AppImage for any distribution, a build for Arch Linux and their checksums, with
+# that version's part of CHANGELOG.md as the notes.
 name: Release
 
 on:
@@ -23,7 +23,8 @@ jobs:
           pacman -Syu --noconfirm --needed git cmake ninja github-cli zstd \
             qt6-base qt6-declarative qt6-shadertools qt6-svg qt6-speech \
             poppler-qt6 tesseract tesseract-data-eng lua nss \
-            qpdf openssl ghostscript ttf-liberation
+            qpdf openssl ghostscript ttf-liberation \
+            qt6-wayland squashfs-tools
       - uses: actions/checkout@v4
       - name: The tag is the version the source states
         run: |
@@ -45,7 +46,11 @@ jobs:
           name="lectern-$VERSION-archlinux-x86_64"
           mkdir dist
           tar --zstd -cf "dist/$name.tar.zst" -C stage usr
-          (cd dist && sha256sum "$name.tar.zst" > SHA256SUMS)
+      - name: Pack the AppImage
+        run: |
+          packaging/appimage/build.sh build appimage
+          mv appimage/*.AppImage dist/
+          (cd dist && sha256sum * > SHA256SUMS)
       - name: Notes for this version
         run: scripts/release-notes.sh "$VERSION" > notes.md
       - name: Publish

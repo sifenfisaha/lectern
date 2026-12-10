@@ -8,9 +8,9 @@
 			A native application. No web view, no account, and no network connection of its own.
 		</aside>
 		<div class="actions rise">
-			<a class="button" href="#install">Install Lectern</a>
+			<a class="button" href="{{download}}/Lectern-{{version}}-x86_64.AppImage">Download for Linux</a>
+			<a class="more" href="#install">Other ways to install</a>
 			<a class="more" href="{{root}}docs/">Read the documentation</a>
-			<a class="more" href="https://github.com/sifenfisaha/lectern">Source on GitHub</a>
 		</div>
 	</section>
 
@@ -31,7 +31,7 @@
 			<li><a href="#annotate"><span class="num">II</span><span class="name">Annotate</span><span class="dots"></span><span class="what">Marks that stay in the file</span></a></li>
 			<li><a href="#study"><span class="num">III</span><span class="name">Study</span><span class="dots"></span><span class="what">Flashcards, maps, graph, stats</span></a></li>
 			<li><a href="#extend"><span class="num">IV</span><span class="name">Extend</span><span class="dots"></span><span class="what">Plugins in Lua</span></a></li>
-			<li><a href="#install"><span class="num">V</span><span class="name">Install</span><span class="dots"></span><span class="what">Arch package, or from source</span></a></li>
+			<li><a href="#install"><span class="num">V</span><span class="name">Install</span><span class="dots"></span><span class="what">AppImage, Arch package, source</span></a></li>
 		</ol>
 	</section>
 
@@ -162,27 +162,28 @@
 			<div>
 				<p class="label">Chapter five</p>
 				<h2>Install <em><span class="hl">Lectern.</span></em></h2>
-				<p>Lectern runs on Linux under Wayland. On Arch Linux, one package recipe builds and installs it. Elsewhere, build it from source in about five minutes.</p>
-				<p>Each release also carries a build for Arch Linux on x86-64, with its checksums. It unpacks into <code>/usr</code> and needs the libraries the build guide lists.</p>
+				<p>Lectern runs on Linux. The AppImage is one file for any recent x86-64 distribution: download it, make it executable and open it. It carries its own libraries and uses your system's graphics drivers.</p>
+				<p>On Arch Linux, one package recipe builds and installs it. Or build it from source in about five minutes.</p>
+				<p><a class="button" href="{{download}}/Lectern-{{version}}-x86_64.AppImage">Download Lectern {{version}}</a></p>
 				<p class="links"><a class="more" href="{{release}}">Lectern {{version}} on GitHub</a> <a class="more" href="{{root}}docs/building/">What the build needs</a></p>
 			</div>
 			<div class="listing" data-tabs>
 				<div class="listing-bar">
 					<div class="tabs" role="tablist">
-						<button type="button" role="tab" aria-selected="true" aria-controls="tab-arch">Arch Linux</button>
-						<button type="button" role="tab" aria-selected="false" aria-controls="tab-release">Release build</button>
+						<button type="button" role="tab" aria-selected="true" aria-controls="tab-release">AppImage</button>
+						<button type="button" role="tab" aria-selected="false" aria-controls="tab-arch">Arch Linux</button>
 						<button type="button" role="tab" aria-selected="false" aria-controls="tab-source">From source</button>
 					</div>
 					<button class="copy" type="button" data-copy="[role=tabpanel]:not([hidden])">Copy</button>
 				</div>
-<pre id="tab-arch" role="tabpanel"><code><span class="prompt">git clone https://github.com/sifenfisaha/lectern.git</span>
+<pre id="tab-release" role="tabpanel"><code><span class="prompt">base={{download}}</span>
+<span class="prompt">curl -LO $base/Lectern-{{version}}-x86_64.AppImage</span>
+<span class="prompt">chmod +x Lectern-{{version}}-x86_64.AppImage</span>
+<span class="prompt">./Lectern-{{version}}-x86_64.AppImage</span></code></pre>
+<pre id="tab-arch" role="tabpanel" hidden><code><span class="prompt">git clone https://github.com/sifenfisaha/lectern.git</span>
 <span class="prompt">cd lectern/packaging/arch</span>
 <span class="prompt">makepkg -si</span></code></pre>
-<pre id="tab-release" role="tabpanel" hidden><code><span class="prompt">base={{download}}</span>
-<span class="prompt">curl -LO $base/lectern-{{version}}-archlinux-x86_64.tar.zst</span>
-<span class="prompt">curl -LO $base/SHA256SUMS</span>
-<span class="prompt">sha256sum -c SHA256SUMS</span>
-<span class="prompt">sudo tar --zstd -xf lectern-{{version}}-archlinux-x86_64.tar.zst -C /</span></code></pre>
+
 <pre id="tab-source" role="tabpanel" hidden><code><span class="prompt">git clone https://github.com/sifenfisaha/lectern.git && cd lectern</span>
 <span class="prompt">cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=Release</span>
 <span class="prompt">cmake --build build</span>
