@@ -99,7 +99,19 @@ QtObject {
             Driver.check(branches.some(n => n.leftSide) && branches.some(n => !n.leftSide), "top-level branches go to both sides")
             const colours = new Set(branches.map(n => n.branchColor.toString()))
             Driver.check(colours.size === branches.length, "each top-level branch has its own colour: " + colours.size + " for " + branches.length)
-            Driver.check(nodes().every(n => inside(n, viewport)), "the whole map is in view when it opens")
+            // A map that would have to shrink below 60% to fit opens readable around its title instead.
+            // This book's map fits a wide window, so there the whole map must show whatever the
+            // app works out.
+            const width = viewport.Window.width
+            const outside = nodes().filter(n => !inside(n, viewport)).length
+            if (width >= 1300 || mapPage.fitZoom() >= 0.6) {
+                Driver.check(outside === 0, "the whole map is in view when it opens, " + outside + " nodes outside in a window " + width + " wide")
+            } else {
+                const middle = Driver.center(roots[0]), centre = Driver.center(viewport)
+                Driver.check(Math.abs(mapPage.zoom - 0.6) < 0.001 && Math.abs(middle.x - centre.x) < 2 && Math.abs(middle.y - centre.y) < 2,
+                             "a map too wide for the window opens at 60% with its title in the middle")
+                Driver.check(outside > 0, "and at 60% it does not fit a window " + width + " wide: " + outside + " nodes reach past the edge")
+            }
             Driver.shot("mindmap-1-light")
         },
 
@@ -202,6 +214,11 @@ QtObject {
             Driver.check(at !== null && at.title === expected.title,
                          "the highlight hangs under “" + expected.title + "”, got " + (at ? at.title : "nothing"))
             Driver.shot("mindmap-4-highlight")
+            // In a narrow window the highlight can hang outside the view. Bring it in first.
+            mapPage.reveal(mark.index)
+        },
+        () => 500,
+        () => {
             const c = Driver.center(mark)
             Driver.move(c.x, c.y)
         },

@@ -15,21 +15,55 @@ QtObject {
         }
         return count
     }
+    /// Whether the toolbar is too narrow to show the three view buttons.
+    function narrow() {
+        return Driver.find("viewmode-" + ViewModes.Grid) === null
+    }
+    /// What a wide toolbar shows as buttons and a narrow one keeps in its More menu.
+    readonly property var barButtons: ["viewmode-" + ViewModes.Single, "viewmode-" + ViewModes.Continuous, "viewmode-" + ViewModes.Grid,
+                                       "tool-pan", "tool-strikeout", "undo", "redo"]
     property var steps: [
         () => { App.openFile(Driver.fixture("book.pdf")) },
         () => () => { view = Driver.find("pdf-view"); return view && view.pageCount > 0 },
         () => 600,
         () => {
             Driver.check(view.viewMode === ViewModes.Continuous, "a document opens in continuous view")
-            Driver.check(Math.abs(view.zoom - 1.25) < 0.01, "a first look opens at 125% when fitting the width would be larger, got " + Math.round(view.zoom * 100) + "%")
+            const first = view.pageRectInView(0)
+            const fitsWidth = first.x >= 0 && first.x + first.width <= view.width && first.width > view.width - 80
+            // Which layout a window gets is decided here by its width, not by what the app chose
+            // to show: a toolbar that hid its buttons in a wide window must fail.
+            const width = view.Window.width
+            const onBar = barButtons.filter(name => Driver.find(name) !== null)
+            if (width >= 1300) {
+                Driver.check(Math.abs(view.zoom - 1.25) < 0.01,
+                             "in a window " + width + " wide a first look opens at 125%, got " + Math.round(view.zoom * 100) + "%")
+                Driver.check(onBar.length === barButtons.length,
+                             "and the toolbar has a button for each view, Pan, Strike through, Undo and Redo: " + onBar.length + " of " + barButtons.length)
+            } else {
+                Driver.check(Math.abs(view.zoom - 1.25) < 0.01 || (view.zoom < 1.25 && fitsWidth),
+                             "a first look opens at 125%, or at the width of the window when that is smaller, got " + Math.round(view.zoom * 100) + "%")
+            }
+            if (width <= 800) {
+                Driver.check(onBar.length === 0 && Driver.find("more-button") !== null,
+                             "a window " + width + " wide keeps the views, Pan, Strike through, Undo and Redo in the More menu, " + onBar.length + " left on the bar")
+            }
             Driver.check(view.pageCount === 16, "book.pdf has 16 pages, got " + view.pageCount)
             Driver.shot("views-continuous")
         },
-        // Grid: four whole pages, two by two.
-        () => { Driver.clickName("viewmode-" + ViewModes.Grid) },
+        // Grid: four whole pages, two by two. A narrow toolbar keeps the view modes in its More menu.
+        () => { Driver.clickName(narrow() ? "more-button" : "viewmode-" + ViewModes.Grid) },
+        () => 400,
+        () => {
+            if (narrow()) {
+                Driver.check(Driver.find("more-view-continuous").mark === true && Driver.find("more-view-grid").mark === false,
+                             "the More menu marks the view in use")
+                Driver.shot("views-more-menu")
+                Driver.clickName("more-view-grid")
+            }
+        },
         () => 700,
         () => {
-            Driver.check(view.viewMode === ViewModes.Grid, "the grid button switches to grid view")
+            Driver.check(view.viewMode === ViewModes.Grid, "the toolbar switches to grid view")
             view.zoomMode = ViewModes.FitPage
             view.scrollToStart()
         },
@@ -43,10 +77,15 @@ QtObject {
             Driver.shot("views-grid")
         },
         // Single: one page, and the keys turn pages.
-        () => { Driver.clickName("viewmode-" + ViewModes.Single) },
+        () => { Driver.clickName(narrow() ? "more-button" : "viewmode-" + ViewModes.Single) },
+        () => 400,
+        () => {
+            if (narrow())
+                Driver.clickName("more-view-single")
+        },
         () => 700,
         () => {
-            Driver.check(view.viewMode === ViewModes.Single, "the single page button switches to single view")
+            Driver.check(view.viewMode === ViewModes.Single, "the toolbar switches to single view")
             Driver.check(pagesInView() === 1, "one page is in view, got " + pagesInView())
             Driver.shot("views-single")
             Driver.clickItem(view)
@@ -85,6 +124,31 @@ QtObject {
             Driver.check(view.zoomMode === ViewModes.FitWidth, "the zoom menu sets fit width")
             const r = view.pageRectInView(view.currentPage)
             Driver.check(r.width > view.width - 60 && r.width <= view.width, "fit width fills the view, page is " + Math.round(r.width) + " of " + Math.round(view.width))
-        }
+        },
+        // Every tool is within reach of the pointer. A toolbar with no room for a button offers
+        // it in the More menu.
+        () => { Driver.clickName(Driver.find("tool-pan") ? "tool-pan" : "more-button") },
+        () => 300,
+        () => {
+            if (Driver.find("more-tool-pan"))
+                Driver.clickName("more-tool-pan")
+        },
+        () => 300,
+        () => {
+            Driver.check(view.tool === PdfView.Pan, "the pan tool can be picked with the pointer")
+            Driver.clickName(Driver.find("tool-strikeout") ? "tool-strikeout" : "more-button")
+        },
+        () => 300,
+        () => {
+            if (Driver.find("more-tool-strikeout"))
+                Driver.clickName("more-tool-strikeout")
+        },
+        () => 300,
+        () => {
+            Driver.check(view.tool === PdfView.Strikeout, "and so can the strike through tool")
+            Driver.clickName("tool-select")
+        },
+        () => 300,
+        () => Driver.check(view.tool === PdfView.Select, "the select button returns to selecting")
     ]
 }

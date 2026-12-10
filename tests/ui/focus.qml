@@ -24,7 +24,12 @@ QtObject {
             Driver.check(rail.x <= -rail.width, "the rail is off screen")
             Driver.check(strip.y <= -strip.height, "the tab strip is off screen")
             Driver.check(bar.y <= -bar.height, "the toolbar is off screen")
-            Driver.check(view.width > widthBefore + 40 && Math.abs(view.height - 1000) < 2, "the page area fills the window: " + view.width + " x " + view.height)
+            // The window's own size, whatever screen the scenario runs on.
+            let whole = view
+            while (whole.parent)
+                whole = whole.parent
+            Driver.check(view.width > widthBefore + 40 && Math.abs(view.width - whole.width) < 2 && Math.abs(view.height - whole.height) < 2,
+                         "the page area fills the window: " + view.width + " x " + view.height + " of " + whole.width + " x " + whole.height)
             Driver.shot("focus-on")
             Driver.key("PgDown")
         },

@@ -10,6 +10,8 @@ QtObject {
     property var view: null
     property var page: null
     property var choiceIndex: -1
+    property real scrollRoom: 0
+    property real scrollStart: 0
     readonly property string seeder: {
         const app = Qt.application.arguments[0]
         return app.substring(0, app.lastIndexOf("/") + 1) + "lectern-stats-seed"
@@ -23,8 +25,29 @@ QtObject {
         }
         return part("h") * 3600 + part("min") * 60 + part("s")
     }
+    /// Moves the page until `item` is inside the window.
+    function show(item) {
+        const list = Driver.find("stats-list")
+        const top = item.mapToItem(list, 0, 0).y
+        const bottom = top + item.height
+        if (top < 8)
+            list.contentY += top - 8
+        else if (bottom > list.height - 8)
+            list.contentY += Math.min(top - 8, bottom - list.height + 8)
+    }
+    /// Clicks a control of the page by name, scrolling to it first.
+    function press(name) {
+        const item = Driver.find(name)
+        if (item === null) {
+            Driver.check(false, "press: nothing visible is named " + name)
+            return
+        }
+        show(item)
+        Driver.clickItem(item)
+    }
     function hoverPage(index) {
         const chart = Driver.find("stats-page-chart")
+        show(chart)
         const point = chart.pointOf(index)
         const at = Driver.at(chart, point.x, point.y)
         Driver.move(at.x, at.y)
@@ -32,13 +55,23 @@ QtObject {
     function hoverLastBar() {
         const plot = Driver.find("stats-time-plot")
         const chart = Driver.find("stats-time-chart")
+        show(chart)
         const at = Driver.at(plot, plot.width - chart.slot / 2, plot.height - 4)
         Driver.move(at.x, at.y)
     }
+    /// The history row with this title. The list is walked until the row is on screen: in a short
+    /// window the history starts below the charts.
     function row(title) {
-        for (const item of Driver.findAll("stats-row")) {
-            if (item.row.title === title)
-                return item
+        const list = Driver.find("stats-list")
+        for (let i = -1; i < list.count; ++i) {
+            if (i >= 0)
+                list.positionViewAtIndex(i, ListView.Contain)
+            for (const item of Driver.findAll("stats-row")) {
+                if (item.row.title === title) {
+                    show(item)
+                    return item
+                }
+            }
         }
         return null
     }
@@ -81,14 +114,14 @@ QtObject {
             Driver.check(tip !== null && seconds(tip.detail) >= 3, "page 3 shows at least 3 seconds, got " + (tip ? tip.detail : ""))
             Driver.shot("stats-1-live")
         },
-        () => { Driver.clickName("stats-history-documents") },
+        () => { press("stats-history-documents") },
         () => 300,
         () => {
             const book = row("The Lectern Handbook")
             Driver.check(book !== null && book.row.seconds >= 3 && seconds(page.cellText(book.row, "seconds")) >= 3,
                          "the documents table shows at least 3 seconds for the book, got " + (book ? page.cellText(book.row, "seconds") : "no row"))
         },
-        () => { Driver.clickName("stats-history-sessions") },
+        () => { press("stats-history-sessions") },
 
         // A seeded library, written while the app runs.
         () => {
@@ -98,7 +131,8 @@ QtObject {
         () => { App.openPage("home") },
         () => 300,
         () => { Driver.clickName("rail-stats") },
-        () => 600,
+        // The pointer leaves the rail, so its tooltip is gone from the screenshots.
+        () => { Driver.move(200, 520); return 600 },
         () => {
             const summary = page.stats.summary
             Driver.check(page.stats.buckets.length === 7, "7 days give 7 bars, got " + page.stats.buckets.length)
@@ -106,7 +140,13 @@ QtObject {
             Driver.check(summary.streak >= 9, "the seeded streak runs through today, got " + summary.streak)
             Driver.check(summary.wordsPerMinute > 150 && summary.wordsPerMinute < 350, "speed is believable, got " + summary.wordsPerMinute)
             Driver.check(seconds(Driver.find("stats-tile-time").value) > 3600, "a week of seeded reading is over an hour")
-            Driver.check(Driver.findAll("stats-row").length > 3, "the history lists the week's sessions")
+            // The history is at the end of the page: its rows must be drawn, not only counted.
+            const list = Driver.find("stats-list")
+            list.positionViewAtEnd()
+            const drawn = Driver.findAll("stats-row")
+            Driver.check(list.count > 3 && drawn.length > 0 && drawn.every(item => item.row.title !== "" && item.height > 0),
+                         "the history lists the week's sessions: " + list.count + " rows, " + drawn.length + " drawn at the end of the page")
+            list.positionViewAtBeginning()
             let total = 0
             const runs = 10
             const started = Date.now()
@@ -116,7 +156,27 @@ QtObject {
             Driver.note("one refresh of the seeded library takes " + (total / runs).toFixed(1) + " ms")
             Driver.shot("stats-2-week-light")
         },
-        () => { Driver.clickName("stats-range-month") },
+        // A page longer than its window scrolls with the wheel, the same distance for every notch.
+        // This list has sections and rows of two heights, which cuts Qt's own wheel movement short.
+        () => {
+            const list = Driver.find("stats-list")
+            scrollStart = list.contentY - list.originY
+            scrollRoom = list.contentHeight - list.height
+            const at = Driver.at(list, list.width / 2, list.height / 2)
+            Driver.wheel(at.x, at.y, -3)
+        },
+        () => 500,
+        () => {
+            const list = Driver.find("stats-list")
+            const moved = list.contentY - list.originY - scrollStart
+            const notch = 24 * Qt.styleHints.wheelScrollLines
+            if (scrollRoom > 3 * notch)
+                Driver.check(Math.abs(moved - 3 * notch) < 1.5, "three notches of the wheel move the page " + 3 * notch + " px, got " + moved.toFixed(1))
+            else
+                Driver.check(moved <= Math.max(0, scrollRoom) + 1, "a page with " + Math.round(scrollRoom) + " px to go stops at its end, moved " + moved.toFixed(1))
+            list.positionViewAtBeginning()
+        },
+        () => { press("stats-range-month") },
         () => 400,
         () => {
             Driver.check(page.stats.buckets.length === 30, "30 days give 30 bars, got " + page.stats.buckets.length)
@@ -129,26 +189,26 @@ QtObject {
             Driver.check(tip !== null && tip.title === "Today", "hovering the last bar shows today, got " + (tip ? tip.title : "no tip"))
             Driver.shot("stats-3-month-hover")
         },
-        () => { Driver.clickName("stats-range-quarter") },
+        () => { press("stats-range-quarter") },
         () => 400,
         () => {
             Driver.check(page.stats.weekly && page.stats.buckets.length === 12, "12 weeks give 12 weekly bars")
             Driver.shot("stats-4-quarter")
         },
-        () => { Driver.clickName("stats-range-year") },
+        () => { press("stats-range-year") },
         () => 400,
         () => {
             Driver.check(page.stats.weekly && page.stats.buckets.length === 52, "a year gives 52 weekly bars")
             Driver.shot("stats-5-year")
         },
-        () => { Driver.clickName("stats-range-week") },
+        () => { press("stats-range-week") },
 
         // One document: the long one, whose pages share bars.
         () => {
             const filter = Driver.find("stats-document")
             choiceIndex = filter.choices.findIndex(choice => choice.title === "Collected Lectures on Reading")
             Driver.check(choiceIndex > 0, "the filter offers the long book")
-            Driver.clickItem(filter)
+            press("stats-document")
         },
         () => 300,
         () => {
@@ -172,7 +232,7 @@ QtObject {
         () => { App.theme = "dark" },
         () => 600,
         () => { Driver.shot("stats-7-document-dark") },
-        () => { Driver.clickItem(Driver.find("stats-document")) },
+        () => { press("stats-document") },
         () => 300,
         () => {
             for (let i = 0; i < choiceIndex; ++i)
@@ -207,7 +267,7 @@ QtObject {
             Driver.check(Driver.find("stats-history-pinned") !== null, "the history heading stays pinned above its rows")
             Driver.shot("stats-11-sessions")
         },
-        () => { Driver.clickName("stats-history-pinned-documents") },
+        () => { press("stats-history-pinned-documents") },
         () => 400,
         () => {
             const lectures = row("Collected Lectures on Reading")
@@ -231,7 +291,7 @@ QtObject {
             Driver.check(page.stats.focus.title === "Spaced Repetition" || page.stats.focus.title === "The Lectern Handbook",
                          "time per page follows the latest document")
         },
-        () => { Driver.clickItem(Driver.find("stats-document")) },
+        () => { press("stats-document") },
         () => 300,
         () => {
             const filter = Driver.find("stats-document")

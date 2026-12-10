@@ -31,11 +31,14 @@ QtObject {
         () => () => {
             const p = Driver.center(view)
             Driver.wheel(p.x, p.y, -1)
-            if (wheelLeft === 60)
+            if (wheelLeft === 60) {
                 Driver.startFrameLog()
+                view.resetPaintStats()
+            }
             if (--wheelLeft > 0)
                 return false
             stats = Driver.frameStats()
+            painted = view.paintStats()
             return true
         },
         () => () => !view.moving,
@@ -45,19 +48,26 @@ QtObject {
             Driver.check(stats.frames > 60, "frames kept coming while scrolling")
             Driver.check(stats.p95 < 20, "95% of frames arrived within 20 ms (" + stats.p95.toFixed(1) + " ms)")
             Driver.check(stats.max < 50, "no frame took longer than 50 ms (" + stats.max.toFixed(1) + " ms)")
+            Driver.note("what those frames showed: " + painted.sharp + " sharp, " + painted.coarse + " with a coarser stand-in, "
+                        + painted.blank + " with a bare page, of " + painted.frames)
+            Driver.check(painted.frames > 60 && painted.blank === 0 && painted.sharp >= painted.frames * 0.95,
+                         "every page was drawn as it scrolled past: " + painted.sharp + " of " + painted.frames + " frames sharp, none bare")
             Driver.check(view.currentPage > 3, "the wheel moved through the document, now on page " + (view.currentPage + 1))
             Driver.shot("bigdoc-scrolled")
         },
         () => 600,
         // Hold Page Down: forty presses, timed the same way.
-        () => { keysLeft = 40; return 20 },
+        () => { keysLeft = 40; pageBefore = view.currentPage; return 20 },
         () => () => {
             Driver.key("PgDown")
-            if (keysLeft === 40)
+            if (keysLeft === 40) {
                 Driver.startFrameLog()
+                view.resetPaintStats()
+            }
             if (--keysLeft > 0)
                 return false
             stats = Driver.frameStats()
+            painted = view.paintStats()
             return true
         },
         () => () => !view.moving,
@@ -66,6 +76,11 @@ QtObject {
                         + stats.p95.toFixed(1) + " ms, longest " + stats.max.toFixed(1) + " ms")
             Driver.check(stats.p95 < 20, "paging stays smooth (" + stats.p95.toFixed(1) + " ms at the 95th percentile)")
             Driver.check(stats.max < 50, "no frame took longer than 50 ms while paging (" + stats.max.toFixed(1) + " ms)")
+            Driver.note("what those frames showed: " + painted.sharp + " sharp, " + painted.coarse + " with a coarser stand-in, "
+                        + painted.blank + " with a bare page, of " + painted.frames)
+            // Before pages were fetched toward a glide's landing place, six of these frames were bare.
+            Driver.check(painted.blank <= 3, "paging at full key repeat outruns no page: " + painted.blank + " bare frames of " + painted.frames)
+            Driver.check(view.currentPage - pageBefore >= 20, "forty presses moved " + (view.currentPage - pageBefore) + " pages")
         },
         // Jump far by page number.
         () => { Driver.key("Ctrl+G") },
@@ -101,6 +116,8 @@ QtObject {
         () => { Driver.check(true, "End goes to the last page") }
     ]
     property var stats: ({})
+    property var painted: ({})
+    property int pageBefore: 0
     property int wheelLeft: 0
     property int keysLeft: 0
     property real dragFrom: 0

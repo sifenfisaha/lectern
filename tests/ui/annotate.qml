@@ -10,7 +10,8 @@ QtObject {
     property var steps: [
         () => { file = Driver.copyOfFixture("twocol.pdf", "annotated.pdf"); App.openFile(file) },
         () => () => { view = Driver.find("pdf-view"); return view && view.pageCount > 0 },
-        () => { view.zoom = 1.0 },
+        // 100%, or the width of the window when the page is wider than that.
+        () => { view.fitWidthWithin(1.0, 1.0) },
         () => () => view.rectOfText(0, "Alpha paragraph").width > 0,
         () => 300,
         // A highlight through the selection bar.
@@ -86,6 +87,27 @@ QtObject {
         () => { Driver.key("Ctrl+Shift+Z") },
         () => 300,
         () => { Driver.check(App.activeSession.annotationCount === 3, "redoing twice brings it back, count " + App.activeSession.annotationCount) },
+        // The same from the toolbar. One too narrow for the two buttons keeps them in its More menu.
+        () => { Driver.clickName(Driver.find("undo") ? "undo" : "more-button") },
+        () => 300,
+        () => {
+            if (Driver.find("more-undo"))
+                Driver.clickName("more-undo")
+        },
+        () => 300,
+        () => {
+            Driver.check(App.activeSession.canRedo, "Undo in the toolbar takes the last change back")
+            Driver.clickName(Driver.find("redo") ? "redo" : "more-button")
+        },
+        () => 300,
+        () => {
+            if (Driver.find("more-redo"))
+                Driver.clickName("more-redo")
+        },
+        () => 300,
+        () => {
+            Driver.check(!App.activeSession.canRedo && App.activeSession.annotationCount === 3, "and Redo in the toolbar brings it back")
+        },
         // Saved into the file: wait for the autosave, then read the file from outside the app.
         () => () => !App.activeSession.unsaved,
         () => 300,
@@ -117,6 +139,9 @@ QtObject {
         () => {
             Driver.check(App.activeSession.annotationCount === 3, "reopening the file shows its three annotations, got " + App.activeSession.annotationCount)
             Driver.clickName("sidebar-panel-annotations")
+            // The pointer leaves the button, so its tooltip is gone from the screenshot.
+            const middle = Driver.center(view)
+            Driver.move(middle.x, middle.y)
         },
         () => 400,
         () => {

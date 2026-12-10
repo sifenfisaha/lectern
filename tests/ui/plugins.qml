@@ -277,6 +277,9 @@ QtObject {
         () => { Driver.shot("plugins-9-listener") },
 
         // ---- The guide, and a starter plugin ----
+        // In a narrow window the messages from the steps above lie over the guide's row. A reader
+        // would let them pass before clicking what is under them.
+        () => () => Driver.findAll("toast").length === 0,
         () => { Driver.clickName("plugins-guide-row") },
         () => 300,
         () => {

@@ -3,7 +3,7 @@
 # Runs a command inside a private, invisible Wayland compositor and returns its exit status.
 # Used to drive the real app without touching the desktop:
 #
-#   scripts/headless-run.sh build-app/src/app/lectern --drive tests/ui/smoke.qml --out /tmp/out
+#   scripts/headless-run.sh build/src/app/lectern --drive tests/ui/smoke.qml --out /tmp/out
 #
 # The command gets a 1600x1000 screen and its own data, cache and config folders, so a run
 # never reads or changes your library. Set LECTERN_HOME to a folder to keep those between runs.

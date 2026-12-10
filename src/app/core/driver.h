@@ -8,6 +8,7 @@
 #include <QImage>
 #include <QObject>
 #include <QPointF>
+#include <QTimer>
 #include <QUrl>
 #include <QVariant>
 #include <QtQml/qqmlregistration.h>
@@ -61,6 +62,15 @@ public:
     Q_INVOKABLE void drag(double x1, double y1, double x2, double y2, int steps = 12);
     /// One wheel event. `notches` > 0 scrolls up, as a mouse wheel does.
     Q_INVOKABLE void wheel(double x, double y, double notches, int modifiers = Qt::NoModifier);
+    /// Two fingers on a touchpad move by (dx, dy) pixels over `milliseconds`, then lift. The
+    /// content follows the fingers, so a negative dy scrolls forward. Events go out at the rate
+    /// of a touchpad, about 125 a second, while the event loop runs: `swiping` stays true until
+    /// the fingers have lifted. Lifting at speed leaves a view coasting.
+    Q_INVOKABLE void swipe(double x, double y, double dx, double dy, int milliseconds);
+    Q_INVOKABLE bool swiping() const { return m_swipeLeft > 0; }
+    /// Two fingers on a touchpad pinch at (x, y) until the content is `factor` times its size,
+    /// in `steps` events sent at once.
+    Q_INVOKABLE void pinch(double x, double y, double factor, int steps = 12);
     /// A key press and release, written as a shortcut: "Ctrl+F", "Escape", "Shift+Right".
     Q_INVOKABLE void key(const QString &sequence);
     Q_INVOKABLE void type(const QString &text);
@@ -106,6 +116,14 @@ private:
     int m_checks = 0;
     int m_failures = 0;
     int m_buttons = 0;
+    // A swipe in progress: what is left to send, and the fraction of a pixel carried over.
+    QTimer m_swipeTimer;
+    QPointF m_swipeAt;
+    QPointF m_swipeStep;
+    QPointF m_swipeCarry;
+    int m_swipeLeft = 0;
+    bool m_swipeBegun = false;
+    void swipeStep();
     QVector<double> m_frameGaps; ///< Milliseconds between consecutive frames since startFrameLog().
     QElapsedTimer m_frameClock;
     bool m_frameLogConnected = false;

@@ -16,13 +16,16 @@ QtObject {
     function picturePixel() {
         const r = view.rectOfText(0, "Bravo paragraph")
         // The picture sits under the Method section, in the left column.
-        const p = Driver.at(view, r.x + 60, r.y + 150)
+        const p = Driver.at(view, r.x + 60 * view.zoom, r.y + 150 * view.zoom)
         return Driver.pixel(p.x, p.y)
     }
     property var steps: [
         () => { App.theme = "light"; App.openFile(Driver.fixture("twocol.pdf")) },
         () => () => { view = Driver.find("pdf-view"); return view && view.pageCount > 0 },
-        () => { view.zoom = 1.0 },
+        // 100%, or the width of the window when the page is wider than that.
+        () => { view.fitWidthWithin(1.0, 1.0) },
+        () => 400,
+        () => { view.scrollToStart() },
         () => () => view.rectOfText(0, "Bravo paragraph").width > 0,
         () => 500,
         () => {
@@ -33,7 +36,19 @@ QtObject {
             Driver.clickName("theme-button")
         },
         () => 400,
-        () => { Driver.shot("themes-menu"); Driver.clickName("theme-dark") },
+        // Choosing the theme already in use must not clear its check mark.
+        () => { Driver.clickName("theme-light") },
+        () => 300,
+        () => { Driver.clickName("theme-button") },
+        () => 400,
+        () => {
+            const light = Driver.find("theme-light"), dark = Driver.find("theme-dark"), recolor = Driver.find("theme-recolor")
+            Driver.check(light.mark === true && dark.mark === false, "the menu marks the theme in use, also after it is chosen again")
+            Driver.check(recolor.width >= recolor.implicitWidth - 0.5,
+                         "the widest row of the menu has the width its label needs: " + recolor.width + " for " + recolor.implicitWidth)
+            Driver.shot("themes-menu")
+            Driver.clickName("theme-dark")
+        },
         () => 700,
         () => {
             Driver.check(App.theme === "dark", "the theme menu switches to dark")

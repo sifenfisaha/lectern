@@ -143,6 +143,13 @@ QtObject {
         () => Driver.check(c.current === focusBefore + 1, "Shift+F7 steps back"),
 
         // ---- Scrolling together ----
+        // The shorter document is made 1.7 panes tall, whatever the size of the window, so both
+        // sides scroll and the reading line stays on shared text for the first notch. The first
+        // zoom makes the content taller than the pane, where its height is the document's own.
+        () => { left.zoom = 1.0 },
+        () => 600,
+        () => { left.zoom = left.zoom * 1.7 * left.height / left.contentHeight },
+        () => 600,
         () => {
             left.scrollToStart()
         },
@@ -217,6 +224,53 @@ QtObject {
         },
         () => 300,
         () => Driver.check(c.scrollTogether, "the toggle turns it back on"),
+
+        // ---- A document that fits its pane whole ----
+        // Zoomed out until the two pages of v1 fit, the left side has nowhere to scroll.
+        // Scrolling over it still means the comparison, so the right side takes the wheel and the keys.
+        () => { left.zoom = 1.0 },
+        () => 600,
+        () => { left.zoom = left.zoom * 0.8 * left.height / left.contentHeight },
+        () => 600,
+        () => {
+            Driver.check(left.contentHeight <= left.height && right.contentHeight > right.height + 60,
+                         "zoomed out, the left document fits its pane and the right one does not: "
+                         + Math.round(left.contentHeight) + " and " + Math.round(right.contentHeight) + " in " + Math.round(left.height))
+            right.scrollToStart()
+        },
+        () => 300,
+        () => {
+            rightBefore = right.scrollY
+            const at = Driver.center(left)
+            Driver.wheel(at.x, at.y, -1)
+        },
+        () => 700,
+        () => {
+            Driver.check(right.scrollY > rightBefore + 50 && left.scrollY === 0,
+                         "the wheel over the document that fits scrolls the other one, " + Math.round(rightBefore) + " to " + Math.round(right.scrollY))
+            left.forceActiveFocus()
+            Driver.key("End")
+        },
+        () => 500,
+        () => {
+            Driver.check(right.scrollY >= right.contentHeight - right.height - 1,
+                         "End, pressed in the document that fits, takes the other one to its end")
+            Driver.key("Home")
+        },
+        () => 500,
+        () => {
+            Driver.check(right.scrollY < 1, "and Home takes it back to the top")
+            const at = Driver.center(left)
+            Driver.swipe(at.x, at.y, 0, -90, 120)
+        },
+        () => () => !Driver.swiping(),
+        () => { samples = [right.scrollY] },
+        () => 700,
+        () => {
+            Driver.check(samples[0] > 60, "a touchpad swipe over the document that fits moves the other one, to " + Math.round(samples[0]))
+            Driver.check(right.scrollY > samples[0] + 20,
+                         "and the flick rolls on there after the fingers lift, to " + Math.round(right.scrollY))
+        },
 
         // ---- Zoom both sides ----
         () => { Driver.clickName("compare-zoom-in") },

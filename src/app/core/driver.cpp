@@ -6,12 +6,17 @@
 #include <QFile>
 #include <QFileInfo>
 #include <QKeySequence>
+#include <QNativeGestureEvent>
+#include <QPointingDevice>
 #include <QProcess>
 #include <QQmlEngine>
 #include <QQuickItem>
 #include <QQuickWindow>
 
+#include <algorithm>
+#include <cmath>
 #include <cstdio>
+#include <cstdlib>
 
 // Qt's own entry points for synthetic input. They feed the window system interface, so shortcuts,
 // hover and grabs behave as they do for a person's input.
@@ -222,6 +227,68 @@ void Driver::wheel(double x, double y, double notches, int modifiers)
     QCoreApplication::processEvents();
 }
 
+void Driver::swipe(double x, double y, double dx, double dy, int milliseconds)
+{
+    if (!m_window || m_swipeLeft > 0)
+        return;
+    constexpr int kInterval = 8; // A touchpad reports about 125 times a second.
+    m_swipeLeft = std::max(2, milliseconds / kInterval);
+    m_swipeAt = QPointF(x, y);
+    m_swipeStep = QPointF(dx, dy) / m_swipeLeft;
+    m_swipeCarry = QPointF();
+    m_swipeBegun = false;
+    m_swipeTimer.setTimerType(Qt::PreciseTimer);
+    m_swipeTimer.setInterval(kInterval);
+    m_swipeTimer.callOnTimeout(this, &Driver::swipeStep, Qt::UniqueConnection);
+    m_swipeTimer.start();
+}
+
+void Driver::swipeStep()
+{
+    if (!m_window || m_swipeLeft <= 0) {
+        m_swipeTimer.stop();
+        m_swipeLeft = 0;
+        return;
+    }
+    // Sending an event can run the event loop, and this timer with it. The state is settled
+    // before anything is sent, so a nested step neither repeats an event nor ends the swipe twice.
+    const bool last = --m_swipeLeft == 0;
+    if (last)
+        m_swipeTimer.stop();
+    const Qt::ScrollPhase phase = m_swipeBegun ? Qt::ScrollUpdate : Qt::ScrollBegin;
+    m_swipeBegun = true;
+    // Whole pixels go out. The fraction left over joins the next event.
+    const QPointF wanted = m_swipeStep + m_swipeCarry;
+    const QPoint pixels(int(std::trunc(wanted.x())), int(std::trunc(wanted.y())));
+    m_swipeCarry = wanted - QPointF(pixels);
+    const QPointF at = m_swipeAt;
+    const QPointF global = m_window->mapToGlobal(at);
+    qt_handleWheelEvent(m_window, at, global, pixels, pixels, Qt::NoModifier, phase);
+    if (last && m_window)
+        qt_handleWheelEvent(m_window, at, global, QPoint(), QPoint(), Qt::NoModifier, Qt::ScrollEnd);
+}
+
+void Driver::pinch(double x, double y, double factor, int steps)
+{
+    if (!m_window || factor <= 0.0)
+        return;
+    steps = std::max(steps, 1);
+    const QPointF local(x, y);
+    const QPointF global = m_window->mapToGlobal(local);
+    const QPointingDevice *device = QPointingDevice::primaryPointingDevice();
+    // Each event carries the change since the last one: the same ratio every time.
+    const double change = std::pow(factor, 1.0 / steps) - 1.0;
+    auto send = [&](Qt::NativeGestureType type, double value) {
+        QNativeGestureEvent event(type, device, 2, local, local, global, value, QPointF(), 1);
+        QCoreApplication::sendEvent(m_window, &event);
+    };
+    send(Qt::BeginNativeGesture, 0.0);
+    for (int i = 0; i < steps; ++i)
+        send(Qt::ZoomNativeGesture, change);
+    send(Qt::EndNativeGesture, 0.0);
+    QCoreApplication::processEvents();
+}
+
 void Driver::key(const QString &sequence)
 {
     if (!m_window)
@@ -407,6 +474,10 @@ void Driver::finish()
 {
     std::fprintf(stdout, "DONE %d checks, %d failed\n", m_checks, m_failures);
     std::fflush(stdout);
+    // LECTERN_DRIVE_END=kill ends the run as a crash or a kill would: nothing gets to save on the
+    // way out, so only what the app saved along the way is on disk.
+    if (qEnvironmentVariable("LECTERN_DRIVE_END") == u"kill")
+        std::_Exit(std::min(m_failures, 100));
     QCoreApplication::exit(std::min(m_failures, 100));
 }
 

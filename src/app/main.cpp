@@ -3,6 +3,7 @@
 #include "core/driver.h"
 #include "core/render_service.h"
 #include "core/thumbnails.h"
+#include "speech/speech.h"
 
 #include <QCommandLineParser>
 #include <QFontDatabase>
@@ -12,6 +13,7 @@
 #include <QQuickStyle>
 #include <QQuickWindow>
 #include <QSurfaceFormat>
+#include <QTextStream>
 
 int main(int argc, char *argv[])
 {
@@ -48,9 +50,24 @@ int main(int argc, char *argv[])
                                    QStringLiteral("scenario.qml"));
     const QCommandLineOption out(QStringLiteral("out"), QStringLiteral("Folder for a scenario's screenshots."),
                                  QStringLiteral("folder"), QStringLiteral("."));
+    const QCommandLineOption speechCheck(QStringLiteral("speech-check"),
+                                         QStringLiteral("Say which speech engine reading aloud would use, then exit."));
     parser.addOption(drive);
     parser.addOption(out);
+    parser.addOption(speechCheck);
     parser.process(app);
+
+    if (parser.isSet(speechCheck)) {
+        // Status 0 with a working voice, 1 without. Never the silent test engine.
+        const auto engine = lectern::speech::createSystemEngine();
+        QTextStream stream(stdout);
+        if (engine->isAvailable()) {
+            stream << "speech: " << engine->name() << ", " << engine->voices().size() << " voices\n";
+            return 0;
+        }
+        stream << "speech: none. Install speech-dispatcher with a voice such as espeak-ng, or install flite.\n";
+        return 1;
+    }
 
     lectern::App::instance()->setStartupFiles(parser.positionalArguments());
     if (parser.isSet(drive))

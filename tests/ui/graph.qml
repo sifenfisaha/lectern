@@ -13,23 +13,12 @@ QtObject {
     property var view: null
     property var controller: null
     property var point: null
+    property int hoverMoves: 0
     property real zoomBefore: 0
     property var before: null
     property double started: 0
     property string gonePath
     property string progressText
-    property var gaps: []
-    property double lastBeat: 0
-    property Timer heartbeat: Timer {
-        interval: 16
-        repeat: true
-        onTriggered: {
-            const now = Date.now()
-            if (scenario.lastBeat > 0)
-                scenario.gaps.push(now - scenario.lastBeat)
-            scenario.lastBeat = now
-        }
-    }
 
     function findView() {
         view = Driver.find("graph-view")
@@ -307,31 +296,28 @@ QtObject {
         },
         () => () => App.library.length >= 7,
         () => { App.openPage("graph") },
-        // The text is read the moment the pill shows, and from then on a 16 ms heartbeat measures
-        // how promptly the GUI thread answers while the workers read.
+        // The text is read the moment the pill shows. After the screenshot, which holds the GUI
+        // thread itself, the frames are timed while the workers read. The pill's spinner keeps
+        // the window drawing, and a frame cannot start until the GUI thread answers, so a
+        // stalled GUI thread shows as a late frame. A QML Timer is the wrong ruler here: a
+        // repeating one fires on every second tick of the animation clock.
         () => () => {
             const text = Driver.find("graph-progress-text")
             if (!controller.reading || text === null)
                 return false
             progressText = text.text
-            gaps = []
-            lastBeat = 0
-            heartbeat.start()
-            return true
-        },
-        () => {
             Driver.check(progressText === "Reading 7 of 7", "progress says what is being read, got " + progressText)
             Driver.shot("graph-10-reading")
+            Driver.startFrameLog()
+            return true
         },
         () => () => !controller.reading,
         () => {
-            heartbeat.stop()
-            const sorted = gaps.slice().sort((a, b) => a - b)
-            const p95 = sorted.length ? sorted[Math.min(sorted.length - 1, Math.floor(sorted.length * 0.95))] : 0
-            const worst = sorted.length ? sorted[sorted.length - 1] : 0
-            Driver.note("while reading big.pdf (3000 pages) the GUI thread answered a 16 ms heartbeat " + sorted.length
-                        + " times: 95th percentile " + p95 + " ms, worst " + worst + " ms")
-            Driver.check(sorted.length >= 10 && p95 <= 34, "the window stays responsive while a large file is read")
+            const reading = Driver.frameStats()
+            Driver.note("while reading big.pdf (3000 pages): " + reading.frames + " frames, 95th percentile "
+                        + reading.p95.toFixed(1) + " ms, longest " + reading.max.toFixed(1) + " ms")
+            Driver.check(reading.frames >= 10 && reading.p95 < 20 && reading.max < 50,
+                         "the window keeps its frame rate while a large file is read: longest frame " + reading.max.toFixed(1) + " ms")
         },
         () => () => settled(7),
         () => { Driver.check(view.nodeCount === 7 && view.nodeIndex("big") >= 0, "the large file joins the graph") },
@@ -352,14 +338,22 @@ QtObject {
             Driver.check(stats.meanLayout + stats.meanGeometry < 8, "a frame costs under 8 ms of the view's own CPU time, took "
                          + (stats.meanLayout + stats.meanGeometry).toFixed(2) + " ms")
             Driver.shot("graph-11-stress")
-            view.resetFrameStats()
             point = Driver.at(view, view.width / 2, view.height / 2)
-            for (let i = 0; i < 40; ++i)
-                Driver.move(point.x - 200 + i * 10, point.y + Math.sin(i / 4) * 60)
+            hoverMoves = 0
         },
-        () => 300,
+        // The pointer crosses the graph as a hand moves it: one move every 40 ms, not forty in
+        // one turn of the event loop. Frames are timed from the first move to the last.
+        () => () => {
+            Driver.move(point.x - 200 + hoverMoves * 10, point.y + Math.sin(hoverMoves / 4) * 60)
+            if (hoverMoves === 0)
+                view.resetFrameStats()
+            return ++hoverMoves >= 40
+        },
         () => {
-            Driver.note("synthetic graph while hovering: " + JSON.stringify(view.frameStats()))
+            const hover = view.frameStats()
+            Driver.note("synthetic graph while hovering: " + JSON.stringify(hover))
+            Driver.check(hover.frames > 60 && hover.maxInterval < 50,
+                         "hovering across 300 nodes drops no frame: longest gap " + hover.maxInterval.toFixed(1) + " ms over " + hover.frames + " frames")
             view.resetFrameStats()
             point = Driver.at(view, view.width / 2, view.height / 2)
             Driver.wheel(point.x, point.y, -3)
