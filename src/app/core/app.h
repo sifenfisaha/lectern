@@ -90,7 +90,7 @@ public:
     int currentTab() const { return m_currentTab; }
     void setCurrentTab(int index);
 
-    /// "light", "dark", "sepia", "contrast", or "system" to follow the desktop.
+    /// "light", "dark", "sepia", "contrast", or "system" to follow the desktop. A new reader starts in "dark".
     QString theme() const { return m_theme; }
     void setTheme(const QString &theme);
     /// Whether dark, sepia and high-contrast themes also recolour the pages.
@@ -231,7 +231,7 @@ private:
     QHash<QString, Shared> m_sessions;
     QHash<DocumentSession *, qint64> m_docIds;
     QHash<DocumentSession *, int> m_pendingPage; ///< Where to jump once a document has loaded.
-    QString m_theme = QStringLiteral("system");
+    QString m_theme = QStringLiteral("dark");
     bool m_recolorPages = true;
     bool m_focusMode = false;
     bool m_started = false;

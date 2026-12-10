@@ -5,8 +5,14 @@ import Lectern
 
 QtObject {
     property var view: null
+    // Read before the runner switches to the light theme the scenarios are written against.
+    property string firstTheme
+    Component.onCompleted: firstTheme = App.theme
     property var steps: [
-        () => { Driver.shot("smoke-0-library") },
+        () => {
+            Driver.check(firstTheme === "dark", "a new reader starts in the dark theme, got " + firstTheme)
+            Driver.shot("smoke-0-library")
+        },
         () => { App.openFile(Driver.fixture("twocol.pdf")) },
         () => () => { view = Driver.find("pdf-view"); return view && view.pageCount > 0 },
         () => 700,
