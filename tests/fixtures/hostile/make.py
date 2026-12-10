@@ -6,6 +6,9 @@ markup.pdf  Its title, author, outline entry, notes and attachment carry markup.
 long.pdf    Every string is over 5,000 characters: the title and the other document properties,
             an outline entry, a note and its author, a highlight's comment, a link's address,
             an attachment's name and description. Each starts with a word that says what it is.
+longword-a.pdf, longword-b.pdf
+            One page whose middle "word" has 6,000 letters, a in one file and b in the other:
+            what a comparison or a list of keywords would show of it.
 """
 import pathlib
 
@@ -22,7 +25,8 @@ def long(word):
     return word + " " + "word " * 1000
 
 
-def write_pdf(path, info, outline, note, note_author, comment, uri, attachment, description):
+def write_pdf(path, info, outline, note, note_author, comment, uri, attachment, description,
+              body="A link sits on this line of text."):
     objects = []
 
     def add(body=None):
@@ -31,7 +35,7 @@ def write_pdf(path, info, outline, note, note_author, comment, uri, attachment, 
 
     catalog, pages, font = add(), add(), add(b"<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>")
     stream = (b"BT /F1 18 Tf 72 720 Td (Hostile strings) Tj ET\n"
-              b"BT /F1 12 Tf 72 690 Td (A link sits on this line of text.) Tj ET")
+              b"BT /F1 12 Tf 72 690 Td " + lit(body) + b" Tj ET")
     contents = add(b"<< /Length %d >>\nstream\n" % len(stream) + stream + b"\nendstream")
     page = add()
     annotations = [
@@ -81,3 +85,8 @@ write_pdf(HERE / "long.pdf",
                 "Creator": long("Creator"), "Producer": long("Producer")},
           outline=long("Outline"), note=long("Note"), note_author=long("Reviewer"), comment=long("Comment"),
           uri="https://example.com/?q=" + "a" * 5000, attachment="n" * 5000 + ".txt", description=long("Described"))
+for letter in "ab":
+    write_pdf(HERE / f"longword-{letter}.pdf",
+              info={"Title": "Long word " + letter}, outline="Start", note="note", note_author="Reviewer", comment="comment",
+              uri="https://example.com/", attachment="notes.txt", description="notes",
+              body="Opening words stay the same. " + letter * 6000 + " closing words.")

@@ -70,8 +70,8 @@ private slots:
 
     // A megabyte of title held the window for 1.2 s wherever a title is shown, and an attachment
     // named with a million characters froze its panel for 52 s. A file decides how long its
-    // strings are, so labels are cut where they enter. What the reader may edit or follow is
-    // data and stays whole: a note's text, a link's address.
+    // strings are, so labels are cut where they enter. What the reader may edit, save or follow
+    // is data and stays whole: a note's text and author, a link's address.
     void labelsFromAFileAreCutAndItsDataIsNot()
     {
         const auto document = pdf::Document::open(fixture("hostile/long.pdf"));
@@ -109,7 +109,8 @@ private slots:
                 comment = annotation.text;
             }
         }
-        QVERIFY2(isCut(noteAuthor, QStringLiteral("Reviewer word"), 300), qPrintable(QString::number(noteAuthor.size())));
+        // Nothing shows a note's author, and saving writes it back, so it is data too.
+        QCOMPARE(noteAuthor.size(), 5009);
         QCOMPARE(noteText.size(), 5005);
         QCOMPARE(comment.size(), 5008);
 

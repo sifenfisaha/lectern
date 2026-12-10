@@ -336,6 +336,7 @@ Item {
             Text {
                 id: badgeText
                 anchors.centerIn: parent
+                textFormat: Text.PlainText
                 text: qsTr("Page %1 of %2  ·  %3%").arg(view.currentPage + 1).arg(view.pageCount).arg(Math.round(view.zoom * 100))
                 color: Theme.tipText
                 font.pixelSize: Theme.fontSm
@@ -370,6 +371,7 @@ Item {
                 anchors.verticalCenter: parent.verticalCenter
                 x: 10
                 width: parent.width - 20
+                textFormat: Text.PlainText
                 text: linkChip.target
                 color: Theme.tipText
                 font.pixelSize: Theme.fontSm
@@ -403,6 +405,7 @@ Item {
                 Spinner { anchors.verticalCenter: parent.verticalCenter; size: 14 }
                 Text {
                     anchors.verticalCenter: parent.verticalCenter
+                    textFormat: Text.PlainText
                     text: scanChip.text ? qsTr("Reading scanned text, page %1 of %2").arg(scanChip.text.indexedPages).arg(scanChip.text.pageCount) : ""
                     color: Theme.textMuted
                     font.pixelSize: Theme.fontSm
@@ -418,6 +421,7 @@ Item {
             spacing: 12
             Spinner { anchors.horizontalCenter: parent.horizontalCenter; size: 24 }
             Text {
+                textFormat: Text.PlainText
                 text: page.session ? qsTr("Opening %1").arg(page.session.fileName) : ""
                 color: Theme.textMuted
                 font.pixelSize: Theme.fontMd
@@ -458,6 +462,7 @@ Item {
                 Text {
                     width: parent.width
                     horizontalAlignment: Text.AlignHCenter
+                    textFormat: Text.PlainText
                     text: qsTr("This document is locked")
                     color: Theme.text
                     font.pixelSize: Theme.fontLg
@@ -466,6 +471,7 @@ Item {
                 Text {
                     width: parent.width
                     horizontalAlignment: Text.AlignHCenter
+                    textFormat: Text.PlainText
                     text: page.session && page.session.errorText !== "" ? page.session.errorText : qsTr("Enter its password to read it.")
                     color: page.session && page.session.errorText !== "" ? Theme.danger : Theme.textMuted
                     font.pixelSize: Theme.fontSm
@@ -561,6 +567,7 @@ Item {
             visible: value !== ""
             Text {
                 width: 110
+                textFormat: Text.PlainText
                 text: parent.label
                 color: Theme.textMuted
                 font.pixelSize: Theme.fontSm
@@ -569,6 +576,7 @@ Item {
                 id: valueText
                 x: 120
                 width: parent.width - 120
+                textFormat: Text.PlainText
                 text: parent.value
                 color: Theme.text
                 font.pixelSize: Theme.fontSm

@@ -54,6 +54,7 @@ Item {
                 color: card.node ? card.node.markColor : "transparent"
             }
             Text {
+                textFormat: Text.PlainText
                 text: card.node && card.node.kind === "highlight" ? qsTr("Highlight") : qsTr("Note")
                 color: Theme.textMuted
                 font.pixelSize: Theme.fontXs
@@ -89,6 +90,7 @@ Item {
         }
         Text {
             id: footer
+            textFormat: Text.PlainText
             text: {
                 if (!card.node)
                     return ""

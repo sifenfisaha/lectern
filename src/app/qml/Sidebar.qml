@@ -70,6 +70,7 @@ Rectangle {
         Text {
             width: parent.width
             horizontalAlignment: Text.AlignHCenter
+            textFormat: Text.PlainText
             text: parent.title
             color: Theme.text
             font.pixelSize: Theme.fontMd
@@ -79,6 +80,7 @@ Rectangle {
         Text {
             width: parent.width
             horizontalAlignment: Text.AlignHCenter
+            textFormat: Text.PlainText
             text: parent.text
             color: Theme.textMuted
             font.pixelSize: Theme.fontSm
@@ -118,6 +120,7 @@ Rectangle {
                     Text {
                         x: 8
                         anchors.verticalCenter: parent.verticalCenter
+                        textFormat: Text.PlainText
                         text: qsTr("Built from the headings in the text")
                         color: Theme.textFaint
                         font.pixelSize: Theme.fontXs
@@ -166,6 +169,7 @@ Rectangle {
                             anchors.right: pageNumber.left
                             anchors.rightMargin: 8
                             anchors.verticalCenter: parent.verticalCenter
+                            textFormat: Text.PlainText
                             text: entry.title
                             color: entry.current ? Theme.accent : Theme.text
                             font.pixelSize: Theme.fontMd
@@ -177,6 +181,7 @@ Rectangle {
                             anchors.right: parent.right
                             anchors.rightMargin: 8
                             anchors.verticalCenter: parent.verticalCenter
+                            textFormat: Text.PlainText
                             text: entry.page >= 0 ? entry.page + 1 : ""
                             color: Theme.textFaint
                             font.pixelSize: Theme.fontSm
@@ -196,6 +201,7 @@ Rectangle {
                 spacing: 10
                 Spinner { anchors.horizontalCenter: parent.horizontalCenter }
                 Text {
+                    textFormat: Text.PlainText
                     text: qsTr("Looking for headings…")
                     color: Theme.textMuted
                     font.pixelSize: Theme.fontSm
@@ -260,6 +266,7 @@ Rectangle {
                         anchors.top: frame.bottom
                         anchors.topMargin: 5
                         anchors.horizontalCenter: parent.horizontalCenter
+                        textFormat: Text.PlainText
                         text: cell.index + 1
                         color: cell.current ? Theme.accent : Theme.textMuted
                         font.pixelSize: Theme.fontXs
@@ -337,6 +344,7 @@ Rectangle {
                                     anchors.left: kindIcon.right
                                     anchors.leftMargin: 6
                                     anchors.verticalCenter: parent.verticalCenter
+                                    textFormat: Text.PlainText
                                     text: qsTr("Page %1").arg(item.page + 1)
                                     color: Theme.textFaint
                                     font.pixelSize: Theme.fontXs
@@ -346,6 +354,7 @@ Rectangle {
                             Text {
                                 visible: text !== ""
                                 width: parent.width
+                                textFormat: Text.PlainText
                                 text: item.quote !== "" ? item.quote : item.kind === "ink" ? qsTr("Drawing") : ""
                                 color: Theme.text
                                 font.pixelSize: Theme.fontSm
@@ -357,6 +366,7 @@ Rectangle {
                             Text {
                                 visible: item.note !== ""
                                 width: parent.width
+                                textFormat: Text.PlainText
                                 text: item.note
                                 color: Theme.textMuted
                                 font.pixelSize: Theme.fontSm
@@ -418,6 +428,7 @@ Rectangle {
                         Text {
                             x: 8
                             y: 6
+                            textFormat: Text.PlainText
                             text: qsTr("Page %1").arg(result.page + 1)
                             color: result.current ? Theme.accent : Theme.textFaint
                             font.pixelSize: Theme.fontXs

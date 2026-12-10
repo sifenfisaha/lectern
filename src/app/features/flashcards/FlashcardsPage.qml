@@ -118,6 +118,7 @@ Rectangle {
             anchors.verticalCenter: parent.verticalCenter
             spacing: 2
             Text {
+                textFormat: Text.PlainText
                 text: qsTr("Flashcards")
                 color: Theme.text
                 font.pixelSize: Theme.font2xl
@@ -125,6 +126,7 @@ Rectangle {
             }
             Text {
                 objectName: "flashcards-summary"
+                textFormat: Text.PlainText
                 text: {
                     const total = page.overview.total
                     const decks = page.overview.decks.length
@@ -202,6 +204,7 @@ Rectangle {
 
         Text {
             width: parent.width
+            textFormat: Text.PlainText
             text: "“" + deleteDialog.front + "”"
             color: Theme.text
             font.pixelSize: Theme.fontMd
@@ -211,6 +214,7 @@ Rectangle {
         }
         Text {
             width: parent.width
+            textFormat: Text.PlainText
             text: qsTr("Its review history goes with it. This cannot be undone.")
             color: Theme.textMuted
             font.pixelSize: Theme.fontSm

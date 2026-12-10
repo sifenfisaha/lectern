@@ -68,6 +68,7 @@ Rectangle {
             spacing: 10
             Text {
                 anchors.verticalCenter: parent.verticalCenter
+                textFormat: Text.PlainText
                 text: qsTr("Graph")
                 color: Theme.text
                 font.pixelSize: Theme.fontLg
@@ -76,6 +77,7 @@ Rectangle {
             Text {
                 anchors.verticalCenter: parent.verticalCenter
                 visible: controller.nodeCount > 0 && toolbar.width > 1000
+                textFormat: Text.PlainText
                 text: {
                     const documents = controller.nodeCount === 1 ? qsTr("1 document") : qsTr("%1 documents").arg(controller.nodeCount)
                     const connections = page.connectionCount === 1 ? qsTr("1 connection") : qsTr("%1 connections").arg(page.connectionCount)
@@ -124,6 +126,7 @@ Rectangle {
                     anchors.rightMargin: 4
                     anchors.verticalCenter: parent.verticalCenter
                     visible: search.text !== ""
+                    textFormat: Text.PlainText
                     text: view.matchCount === 0 ? qsTr("None") : view.matchCount
                     color: view.matchCount === 0 ? Theme.danger : Theme.textFaint
                     font.pixelSize: Theme.fontXs
@@ -262,6 +265,7 @@ Rectangle {
                 Text {
                     objectName: "graph-progress-text"
                     anchors.verticalCenter: parent.verticalCenter
+                    textFormat: Text.PlainText
                     text: qsTr("Reading %1 of %2").arg(Math.min(controller.readCount + 1, controller.documentCount)).arg(controller.documentCount)
                     color: Theme.text
                     font.pixelSize: Theme.fontSm
@@ -310,6 +314,7 @@ Rectangle {
             Text {
                 width: parent.width
                 horizontalAlignment: Text.AlignHCenter
+                textFormat: Text.PlainText
                 text: qsTr("One document so far")
                 color: Theme.text
                 font.pixelSize: Theme.fontMd
@@ -318,6 +323,7 @@ Rectangle {
             Text {
                 width: parent.width
                 horizontalAlignment: Text.AlignHCenter
+                textFormat: Text.PlainText
                 text: qsTr("Open another PDF and the links, mentions and shared words between them show up here.")
                 color: Theme.textMuted
                 font.pixelSize: Theme.fontSm
@@ -359,6 +365,7 @@ Rectangle {
                 }
                 Text {
                     anchors.verticalCenter: parent.verticalCenter
+                    textFormat: Text.PlainText
                     text: qsTr("These documents do not link to, mention or resemble each other yet")
                     color: Theme.textMuted
                     font.pixelSize: Theme.fontSm
@@ -373,6 +380,7 @@ Rectangle {
             anchors.bottom: parent.bottom
             anchors.bottomMargin: 14
             visible: controller.nodeCount > 1 && stage.width - details.visibleWidth > 640
+            textFormat: Text.PlainText
             text: qsTr("Scroll to zoom  ·  Drag to move  ·  Double-click to open")
             color: Theme.textFaint
             font.pixelSize: Theme.fontXs

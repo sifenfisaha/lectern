@@ -363,7 +363,7 @@ struct Document::Impl {
         nodes.reserve(items.size());
         for (const Poppler::OutlineItem &item : items) {
             OutlineNode node;
-            node.title = item.name().simplified();
+            node.title = clipped(item.name().simplified(), kLabelChars);
             node.uri = item.uri();
             if (const auto dest = item.destination()) {
                 node.page = destinationPage(*dest, doc->numPages());
@@ -413,12 +413,12 @@ QString Document::path() const
 DocInfo Document::info() const
 {
     DocInfo info;
-    info.title = d->doc->info(QStringLiteral("Title")).simplified();
-    info.author = d->doc->info(QStringLiteral("Author")).simplified();
-    info.subject = d->doc->info(QStringLiteral("Subject")).simplified();
-    info.keywords = d->doc->info(QStringLiteral("Keywords")).simplified();
-    info.creator = d->doc->info(QStringLiteral("Creator")).simplified();
-    info.producer = d->doc->info(QStringLiteral("Producer")).simplified();
+    info.title = clipped(d->doc->info(QStringLiteral("Title")).simplified(), kLabelChars);
+    info.author = clipped(d->doc->info(QStringLiteral("Author")).simplified(), kLabelChars);
+    info.subject = clipped(d->doc->info(QStringLiteral("Subject")).simplified(), kDescriptionChars);
+    info.keywords = clipped(d->doc->info(QStringLiteral("Keywords")).simplified(), kDescriptionChars);
+    info.creator = clipped(d->doc->info(QStringLiteral("Creator")).simplified(), kLabelChars);
+    info.producer = clipped(d->doc->info(QStringLiteral("Producer")).simplified(), kLabelChars);
     info.created = d->doc->creationDate();
     info.modified = d->doc->modificationDate();
     QByteArray updateId;
@@ -460,9 +460,9 @@ QVector<Attachment> Document::attachments() const
             continue;
         Attachment attachment;
         attachment.index = i;
-        attachment.name = file->name();
-        attachment.description = file->description();
-        attachment.mimeType = file->mimeType();
+        attachment.name = clipped(file->name(), kLabelChars);
+        attachment.description = clipped(file->description(), kDescriptionChars);
+        attachment.mimeType = clipped(file->mimeType(), kLabelChars);
         attachment.size = file->size();
         attachment.created = file->createDate();
         attachment.modified = file->modDate();

@@ -39,12 +39,14 @@ Rectangle {
                     anchors.verticalCenter: parent.verticalCenter
                     spacing: 2
                     Text {
+                        textFormat: Text.PlainText
                         text: qsTr("Library")
                         color: Theme.text
                         font.pixelSize: Theme.font2xl
                         font.weight: Font.DemiBold
                     }
                     Text {
+                        textFormat: Text.PlainText
                         text: App.library.length === 1 ? qsTr("1 document") : qsTr("%1 documents").arg(App.library.length)
                         color: Theme.textMuted
                         font.pixelSize: Theme.fontSm
@@ -166,6 +168,7 @@ Rectangle {
                                 anchors.topMargin: 10
                                 x: 12
                                 width: parent.width - 24
+                                textFormat: Text.PlainText
                                 text: card.modelData.title
                                 color: card.missing ? Theme.textFaint : Theme.text
                                 font.pixelSize: Theme.fontMd
@@ -177,6 +180,7 @@ Rectangle {
                                 anchors.topMargin: 3
                                 x: 12
                                 width: parent.width - 24
+                                textFormat: Text.PlainText
                                 text: {
                                     if (card.missing)
                                         return qsTr("File not found")
@@ -196,6 +200,7 @@ Rectangle {
                                 anchors.bottomMargin: 10
                                 x: 12
                                 width: parent.width - 48
+                                textFormat: Text.PlainText
                                 text: App.formatWhen(card.modelData.lastOpened)
                                 color: Theme.textFaint
                                 font.pixelSize: Theme.fontXs
@@ -232,6 +237,7 @@ Rectangle {
                 width: parent.width
                 horizontalAlignment: Text.AlignHCenter
                 topPadding: 40
+                textFormat: Text.PlainText
                 text: qsTr("No document matches “%1”").arg(page.filter)
                 color: Theme.textMuted
                 font.pixelSize: Theme.fontMd

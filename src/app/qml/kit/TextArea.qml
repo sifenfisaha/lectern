@@ -25,6 +25,7 @@ T.TextArea {
         y: control.topPadding
         width: control.width - control.leftPadding - control.rightPadding
         visible: control.length === 0 && control.preeditText === ""
+        textFormat: Text.PlainText
         text: control.placeholderText
         color: control.placeholderTextColor
         font: control.font

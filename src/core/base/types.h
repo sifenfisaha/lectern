@@ -23,6 +23,18 @@ namespace lectern {
 /// Zero-based page number.
 using PageIndex = int;
 
+/// How much is shown of a string that comes from outside the program. A file, a plugin and the
+/// clipboard decide how long their strings are, and a megabyte of title held the window for 1.2 s
+/// wherever a title is drawn. A label is cut where it enters the program. Text the reader edits,
+/// saves or follows is kept whole, and only what a list or a notice shows of it is cut.
+constexpr qsizetype kLabelChars = 300;        ///< A title, a name, a place.
+constexpr qsizetype kDescriptionChars = 2000; ///< A subject, a description, a certificate's subject.
+constexpr qsizetype kExcerptChars = 500;      ///< What a row shows of a note, a quote or a match.
+
+/// `text` when it has at most `limit` UTF-16 units, else its first `limit` followed by "…".
+/// A surrogate pair is never split.
+QString clipped(const QString &text, qsizetype limit);
+
 /// One word as a text source emits it (the PDF engine or OCR), in the source's own order.
 struct RawWord {
     QString text;

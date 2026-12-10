@@ -91,6 +91,7 @@ Item {
             anchors.right: saveAllButton.left
             anchors.rightMargin: 8
             anchors.verticalCenter: parent.verticalCenter
+            textFormat: Text.PlainText
             text: attachments.summary
             color: Theme.textMuted
             font.pixelSize: Theme.fontSm
@@ -188,6 +189,7 @@ Item {
                     Text {
                         objectName: "attachment-name"
                         width: parent.width
+                        textFormat: Text.PlainText
                         text: row.name
                         color: Theme.text
                         font.pixelSize: Theme.fontMd
@@ -197,6 +199,7 @@ Item {
                     Text {
                         objectName: "attachment-meta"
                         width: parent.width
+                        textFormat: Text.PlainText
                         text: [row.sizeText, row.typeLabel].filter(part => part !== "").join(" · ")
                         color: Theme.textMuted
                         font.pixelSize: Theme.fontSm
@@ -206,6 +209,7 @@ Item {
                         visible: row.description !== ""
                         width: parent.width
                         topPadding: 2
+                        textFormat: Text.PlainText
                         text: row.description
                         color: Theme.textFaint
                         font.pixelSize: Theme.fontSm
@@ -330,6 +334,7 @@ Item {
                 spacing: 2
                 Text {
                     width: parent.width
+                    textFormat: Text.PlainText
                     text: openDialog.file.name ?? ""
                     color: Theme.text
                     font.pixelSize: Theme.fontMd
@@ -338,6 +343,7 @@ Item {
                 }
                 Text {
                     width: parent.width
+                    textFormat: Text.PlainText
                     text: [openDialog.file.sizeText ?? "", openDialog.file.typeLabel ?? ""].filter(part => part !== "").join(" · ")
                     color: Theme.textMuted
                     font.pixelSize: Theme.fontSm
@@ -347,6 +353,7 @@ Item {
         }
         Text {
             width: parent.width
+            textFormat: Text.PlainText
             text: (openDialog.mismatched
                    ? qsTr("This file is not the %1 it claims to be, so Lectern will not show it.").arg((openDialog.file.typeLabel ?? "").toLowerCase())
                    : qsTr("Lectern cannot show this kind of file itself."))
@@ -386,6 +393,7 @@ Item {
 
         Text {
             width: parent.width
+            textFormat: Text.PlainText
             text: qsTr("A file with this name is already in %1. Replacing it overwrites what it holds.").arg(App.fileName(replaceDialog.folder) || replaceDialog.folder)
             color: Theme.textMuted
             font.pixelSize: Theme.fontMd

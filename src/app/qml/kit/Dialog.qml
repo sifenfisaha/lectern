@@ -36,6 +36,7 @@ Popover {
         Text {
             visible: control.title !== ""
             width: control.bodyWidth
+            textFormat: Text.PlainText
             text: control.title
             color: Theme.text
             font.pixelSize: Theme.fontLg

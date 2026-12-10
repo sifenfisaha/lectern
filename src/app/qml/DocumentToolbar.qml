@@ -104,6 +104,7 @@ Rectangle {
         Text {
             anchors.verticalCenter: parent.verticalCenter
             leftPadding: 6
+            textFormat: Text.PlainText
             text: qsTr("of %1").arg(toolbar.view.pageCount)
             color: Theme.textMuted
             font.pixelSize: Theme.fontSm
@@ -164,6 +165,7 @@ Rectangle {
                         spacing: 10
                         Text {
                             anchors.verticalCenter: parent.verticalCenter
+                            textFormat: Text.PlainText
                             text: qsTr("Width")
                             color: Theme.textMuted
                             font.pixelSize: Theme.fontSm

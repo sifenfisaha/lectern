@@ -212,6 +212,7 @@ Rectangle {
             Text {
                 objectName: "plugin-status-title"
                 width: parent.width
+                textFormat: Text.PlainText
                 text: box.looks.title
                 color: Theme.text
                 font.pixelSize: Theme.fontMd
@@ -284,6 +285,7 @@ Rectangle {
                 anchors.verticalCenter: parent.verticalCenter
                 spacing: 2
                 Text {
+                    textFormat: Text.PlainText
                     text: qsTr("Plugins")
                     color: Theme.text
                     font.pixelSize: Theme.font2xl
@@ -291,6 +293,7 @@ Rectangle {
                 }
                 Text {
                     objectName: "plugins-summary"
+                    textFormat: Text.PlainText
                     text: {
                         const count = PluginManager.count
                         if (count === 0)
@@ -608,6 +611,7 @@ Rectangle {
                             spacing: 10
                             Text {
                                 anchors.verticalCenter: parent.verticalCenter
+                                textFormat: Text.PlainText
                                 text: pluginPane.info.turnedOn ? qsTr("On") : qsTr("Off")
                                 color: Theme.textMuted
                                 font.pixelSize: Theme.fontSm
@@ -826,6 +830,7 @@ Rectangle {
                                         id: logTime
                                         x: 4
                                         y: 2
+                                        textFormat: Text.PlainText
                                         text: logLine.modelData.time
                                         color: Theme.textFaint
                                         font.family: "monospace"
@@ -859,6 +864,7 @@ Rectangle {
 
                     Text {
                         width: parent.width
+                        textFormat: Text.PlainText
                         text: qsTr("Write your own plugin")
                         color: Theme.text
                         font.pixelSize: Theme.fontXl

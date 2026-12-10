@@ -170,6 +170,7 @@ Item {
                     id: count
                     anchors.centerIn: parent
                     visible: node.folded
+                    textFormat: Text.PlainText
                     text: node.hiddenCount > 99 ? "99+" : node.hiddenCount
                     renderType: Text.QtRendering
                     color: Theme.dark ? Theme.window : "#ffffff"

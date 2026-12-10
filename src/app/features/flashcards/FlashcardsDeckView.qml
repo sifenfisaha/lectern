@@ -77,6 +77,7 @@ Item {
                                         }
                                         Text {
                                             anchors.verticalCenter: parent.verticalCenter
+                                            textFormat: Text.PlainText
                                             text: modelData.text
                                             color: Theme.textMuted
                                             font.pixelSize: Theme.fontSm
@@ -120,6 +121,7 @@ Item {
                         spacing: 0
                         Text {
                             objectName: "flashcards-due"
+                            textFormat: Text.PlainText
                             text: view.overview.due
                             color: Theme.text
                             font.pixelSize: 44
@@ -127,6 +129,7 @@ Item {
                             font.features: { "tnum": 1 }
                         }
                         Text {
+                            textFormat: Text.PlainText
                             text: view.overview.due === 1 ? qsTr("card to study") : qsTr("cards to study")
                             color: Theme.textMuted
                             font.pixelSize: Theme.fontMd
@@ -162,6 +165,7 @@ Item {
                                 }
                                 Text {
                                     anchors.verticalCenter: parent.verticalCenter
+                                    textFormat: Text.PlainText
                                     text: modelData.text
                                     color: Theme.textMuted
                                     font.pixelSize: Theme.fontSm
@@ -209,12 +213,14 @@ Item {
                         anchors.verticalCenter: parent.verticalCenter
                         spacing: 4
                         Text {
+                            textFormat: Text.PlainText
                             text: qsTr("All caught up")
                             color: Theme.text
                             font.pixelSize: Theme.fontXl
                             font.weight: Font.DemiBold
                         }
                         Text {
+                            textFormat: Text.PlainText
                             text: {
                                 const parts = []
                                 if (view.overview.nextDue >= 0)
@@ -302,6 +308,7 @@ Item {
                                     Text {
                                         objectName: "deck-name"
                                         width: parent.width
+                                        textFormat: Text.PlainText
                                         text: row.modelData.name !== "" ? row.modelData.name : qsTr("Without a deck")
                                         color: Theme.text
                                         font.pixelSize: Theme.fontMd
@@ -310,6 +317,7 @@ Item {
                                     }
                                     Text {
                                         width: parent.width
+                                        textFormat: Text.PlainText
                                         text: {
                                             const total = row.modelData.total === 1 ? qsTr("1 card") : qsTr("%1 cards").arg(row.modelData.total)
                                             return row.modelData.fresh > 0 ? qsTr("%1  ·  %2 new").arg(total).arg(row.modelData.fresh) : total
@@ -335,6 +343,7 @@ Item {
                                         Text {
                                             id: dueText
                                             anchors.centerIn: parent
+                                            textFormat: Text.PlainText
                                             text: row.modelData.due > 0 ? qsTr("%1 due").arg(row.modelData.due) : qsTr("Up to date")
                                             color: row.modelData.due > 0 ? Theme.accent : Theme.textFaint
                                             font.pixelSize: Theme.fontSm

@@ -128,6 +128,7 @@ private Q_SLOTS:
     void invisibleSignatureVerifies();
     void storesInOneProcessStaySeparate();
     void signsWithAnImportedIdentity();
+    void longReasonAndLocationAreCut();
 
 private:
     SignRequest request(const QString &input, const QString &output) const;
@@ -405,6 +406,28 @@ void SignaturesTest::secondSignatureKeepsTheFirstValid()
     QVERIFY(later.coversWholeDocument);
     QCOMPARE(later.reason, QStringLiteral("Countersigned"));
     QVERIFY2(near(later.rect, again.rect), qPrintable(describe(later.rect)));
+}
+
+// A signature's reason and location are written by whoever signed. The panel lays out every
+// character of them, so megabytes there would hold the window as a long title does.
+void SignaturesTest::longReasonAndLocationAreCut()
+{
+    QTemporaryDir dir;
+    const QString path = copyFixture(QDir(dir.path()), "twocol.pdf");
+    SignRequest longer = request(path, path);
+    longer.reason = QStringLiteral("Reason ") + QStringLiteral("word ").repeated(1000);
+    longer.location = QStringLiteral("Place ") + QStringLiteral("word ").repeated(1000);
+    const auto done = signDocument(*m_store, longer);
+    QVERIFY2(done, qPrintable(done.error()));
+
+    const auto signature = onlySignature(path);
+    QVERIFY(signature);
+    QCOMPARE(signature->status, SignatureStatus::Valid);
+    QVERIFY(signature->reason.startsWith(QStringLiteral("Reason word")));
+    QVERIFY(signature->reason.endsWith(u'…'));
+    QCOMPARE(signature->reason.size(), 2001);
+    QVERIFY(signature->location.startsWith(QStringLiteral("Place word")));
+    QCOMPARE(signature->location.size(), 301);
 }
 
 void SignaturesTest::signsInPlace()

@@ -295,8 +295,8 @@ void MindMapModel::rebuild()
     // What the hover card shows in full: the core shortens titles.
     QHash<QString, std::pair<QString, QString>> words;
     for (const mindmap::Marked &m : std::as_const(marked)) {
-        const QString quote = m.quote.simplified();
-        const QString text = m.annotation.text.trimmed();
+        const QString quote = clipped(m.quote.simplified(), kDescriptionChars);
+        const QString text = clipped(m.annotation.text.trimmed(), kDescriptionChars);
         if (m.annotation.isTextMarkup())
             words.insert(m.annotation.id, quote.isEmpty() ? std::pair{text, QString()} : std::pair{quote, text});
         else

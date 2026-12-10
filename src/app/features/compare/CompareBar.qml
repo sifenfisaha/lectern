@@ -41,6 +41,7 @@ Rectangle {
         border.color: Theme.borderStrong
     }
     component Status: Text {
+        textFormat: Text.PlainText
         anchors.verticalCenter: parent.verticalCenter
         color: Theme.textMuted
         font.pixelSize: Theme.fontSm
@@ -88,6 +89,7 @@ Rectangle {
             anchors.verticalCenter: parent.verticalCenter
             leftPadding: 8
             visible: bar.ready && bar.controller.count > 0
+            textFormat: Text.PlainText
             text: bar.controller.current >= 0
                 ? qsTr("Change %1 of %2").arg(bar.controller.current + 1).arg(bar.controller.count)
                 : bar.words(bar.controller.count, qsTr("1 change"), qsTr("%1 changes"))

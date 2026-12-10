@@ -1,7 +1,19 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 #include "base/types.h"
 
+#include <algorithm>
+
 namespace lectern {
+
+QString clipped(const QString &text, qsizetype limit)
+{
+    if (text.size() <= limit)
+        return text;
+    qsizetype end = std::max<qsizetype>(limit, 0);
+    if (end > 0 && text.at(end - 1).isHighSurrogate())
+        --end;
+    return text.first(end) + u'…';
+}
 
 QRectF Annotation::bounds() const
 {

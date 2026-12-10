@@ -100,7 +100,8 @@ Snippet snippetFor(const PageText &text, const TextRange &match, int context)
         --to;
 
     const auto flat = [&s](int a, int b) { return s.mid(a, b - a).replace(QLatin1Char('\n'), QLatin1Char(' ')); };
-    return {flat(from, begin), flat(begin, end), flat(end, to)};
+    // A pattern can match a whole page. The range says where the match is. This is what a row shows.
+    return {flat(from, begin), clipped(flat(begin, end), kExcerptChars), flat(end, to)};
 }
 
 } // namespace lectern::search

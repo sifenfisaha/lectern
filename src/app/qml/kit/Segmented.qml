@@ -79,6 +79,7 @@ Item {
                         Text {
                             visible: !!segment.modelData.text
                             anchors.verticalCenter: parent.verticalCenter
+                            textFormat: Text.PlainText
                             text: segment.modelData.text ?? ""
                             color: segment.foreground
                             font.pixelSize: Theme.fontSm

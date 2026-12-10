@@ -10,6 +10,7 @@ Text {
 
     width: size
     height: size
+    textFormat: Text.PlainText
     text: App.glyph(name)
     font.family: filled ? "Phosphor-Fill" : "Phosphor"
     font.pixelSize: size

@@ -39,6 +39,7 @@ T.ItemDelegate {
             spacing: 2
             Text {
                 width: parent.width
+                textFormat: Text.PlainText
                 text: control.title
                 color: control.selected ? Theme.accent : Theme.text
                 font.pixelSize: Theme.fontMd
@@ -48,6 +49,7 @@ T.ItemDelegate {
             Text {
                 visible: control.subtitle !== ""
                 width: parent.width
+                textFormat: Text.PlainText
                 text: control.subtitle
                 color: Theme.textMuted
                 font.pixelSize: Theme.fontSm
@@ -58,6 +60,7 @@ T.ItemDelegate {
             id: note
             anchors.right: parent.right
             anchors.verticalCenter: parent.verticalCenter
+            textFormat: Text.PlainText
             text: control.trailing
             color: Theme.textFaint
             font.pixelSize: Theme.fontSm

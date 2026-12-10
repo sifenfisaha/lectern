@@ -339,6 +339,18 @@ private slots:
         QVERIFY2(readingVocabulary.contains(g.nodes[3].keywords.first()), qPrintable(g.nodes[3].keywords.join(',')));
     }
 
+    // A keyword is drawn whole on a chip. A PDF can hold one "word" of any length.
+    void aKeywordIsAWordNotARunOfLetters()
+    {
+        QVector<DocSummary> docs = fixtureLibrary();
+        const QString run(6000, u'x');
+        docs.append(doc(QStringLiteral("Run"), QStringLiteral("lantern %1 lantern harbour %1 harbour %1").arg(run)));
+        const LibraryGraph g = buildLibraryGraph(docs);
+        QVERIFY(!g.nodes.last().keywords.isEmpty());
+        for (const QString &keyword : g.nodes.last().keywords)
+            QVERIFY2(keyword.size() <= 40, qPrintable(QStringLiteral("a keyword of %1 letters").arg(keyword.size())));
+    }
+
     void clustersFollowDenseGroupsDeterministically()
     {
         // Two triangles joined by one bridge, plus a loner.

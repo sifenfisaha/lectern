@@ -60,6 +60,7 @@ T.AbstractButton {
             }
             Text {
                 anchors.verticalCenter: parent.verticalCenter
+                textFormat: Text.PlainText
                 text: control.text
                 font: control.font
                 color: control.ink
@@ -67,6 +68,7 @@ T.AbstractButton {
             }
             Text {
                 anchors.verticalCenter: parent.verticalCenter
+                textFormat: Text.PlainText
                 text: control.count
                 color: Theme.textFaint
                 font.pixelSize: Theme.fontXs

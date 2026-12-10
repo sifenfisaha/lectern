@@ -46,6 +46,7 @@ Rectangle {
             Text {
                 id: badgeText
                 anchors.centerIn: parent
+                textFormat: Text.PlainText
                 text: badge.count > 99 ? "99+" : badge.count
                 color: Theme.accentText
                 font.pixelSize: 9

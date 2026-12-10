@@ -159,6 +159,7 @@ Window {
             spacing: 8
             Text {
                 anchors.verticalCenter: parent.verticalCenter
+                textFormat: Text.PlainText
                 text: qsTr("Focus mode. Press")
                 color: Theme.tipText
                 font.pixelSize: Theme.fontSm
@@ -166,6 +167,7 @@ Window {
             Kbd { anchors.verticalCenter: parent.verticalCenter; text: "Esc" }
             Text {
                 anchors.verticalCenter: parent.verticalCenter
+                textFormat: Text.PlainText
                 text: qsTr("to leave")
                 color: Theme.tipText
                 font.pixelSize: Theme.fontSm

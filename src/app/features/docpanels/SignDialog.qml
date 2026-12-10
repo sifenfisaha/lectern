@@ -46,6 +46,7 @@ Dialog {
         default property alias field: slot.data
         spacing: 4
         Text {
+            textFormat: Text.PlainText
             text: parent.label
             color: Theme.textMuted
             font.pixelSize: Theme.fontSm
@@ -160,6 +161,7 @@ Dialog {
                     spacing: 8
                     Spinner { size: 14; anchors.verticalCenter: parent.verticalCenter }
                     Text {
+                        textFormat: Text.PlainText
                         text: qsTr("Looking for your identities…")
                         color: Theme.textMuted
                         font.pixelSize: Theme.fontSm
@@ -168,6 +170,7 @@ Dialog {
                 Text {
                     visible: dialog.signing.phase === SigningController.LoadFailed
                     width: parent.width
+                    textFormat: Text.PlainText
                     text: dialog.signing.error
                     color: Theme.danger
                     font.pixelSize: Theme.fontSm
@@ -213,6 +216,7 @@ Dialog {
                                     color: choice.current ? Theme.accent : Theme.sunken
                                     Text {
                                         anchors.centerIn: parent
+                                        textFormat: Text.PlainText
                                         text: dialog.initials(choice.modelData.commonName)
                                         color: choice.current ? Theme.accentText : Theme.textMuted
                                         font.pixelSize: Theme.fontSm
@@ -228,6 +232,7 @@ Dialog {
                                     spacing: 2
                                     Text {
                                         width: parent.width
+                                        textFormat: Text.PlainText
                                         text: choice.modelData.commonName
                                         color: Theme.text
                                         font.pixelSize: Theme.fontMd
@@ -236,6 +241,7 @@ Dialog {
                                     }
                                     Text {
                                         width: parent.width
+                                        textFormat: Text.PlainText
                                         text: [choice.modelData.email,
                                                choice.modelData.selfSigned ? qsTr("Self-signed") : qsTr("Issued by %1").arg(choice.modelData.issuer),
                                                choice.modelData.expired ? qsTr("Expired") : qsTr("Valid until %1").arg(choice.modelData.validUntil)]
@@ -282,6 +288,7 @@ Dialog {
                     Text {
                         visible: dialog.signing.identities.length === 0
                         width: parent.width
+                        textFormat: Text.PlainText
                         text: qsTr("Create an identity to sign with. It holds your name and a private key that never leaves this computer.")
                         color: Theme.textMuted
                         font.pixelSize: Theme.fontSm
@@ -330,6 +337,7 @@ Dialog {
                         objectName: "sign-identity-error"
                         visible: dialog.signing.phase === SigningController.CreateFailed
                         width: parent.width
+                        textFormat: Text.PlainText
                         text: dialog.signing.error
                         color: Theme.danger
                         font.pixelSize: Theme.fontSm
@@ -345,6 +353,7 @@ Dialog {
                             spacing: 8
                             Spinner { size: 14; anchors.verticalCenter: parent.verticalCenter }
                             Text {
+                                textFormat: Text.PlainText
                                 text: qsTr("Making your key. This takes a few seconds.")
                                 color: Theme.textMuted
                                 font.pixelSize: Theme.fontSm
@@ -399,6 +408,7 @@ Dialog {
                         spacing: 6
                         Text {
                             width: parent.width
+                            textFormat: Text.PlainText
                             text: qsTr("Whoever receives the file will see that it has not changed since you signed it, but not that it was you, until they add your certificate to the ones they trust.")
                             color: Theme.text
                             font.pixelSize: Theme.fontSm
@@ -520,6 +530,7 @@ Dialog {
                         Text {
                             objectName: "sign-stamp-place"
                             width: parent.width
+                            textFormat: Text.PlainText
                             text: qsTr("Page %1, %2").arg(dialog.stampPage + 1).arg(dialog.cornerNames[dialog.corner] ?? "")
                             color: Theme.text
                             font.pixelSize: Theme.fontMd
@@ -527,6 +538,7 @@ Dialog {
                         }
                         Text {
                             width: parent.width
+                            textFormat: Text.PlainText
                             text: qsTr("Click a corner of the page to move the stamp. It shows your name and the date, and the reason and place when you give them.")
                             color: Theme.textMuted
                             font.pixelSize: Theme.fontSm
@@ -538,6 +550,7 @@ Dialog {
                 Text {
                     visible: !dialog.stamped
                     width: parent.width
+                    textFormat: Text.PlainText
                     text: qsTr("No page shows a mark. The signature is kept in the file, and readers that check signatures list it.")
                     color: Theme.textMuted
                     font.pixelSize: Theme.fontSm
@@ -554,6 +567,7 @@ Dialog {
                     width: (parent.width - 8) / 2
                     spacing: 4
                     Text {
+                        textFormat: Text.PlainText
                         text: qsTr("Reason (optional)")
                         color: Theme.textMuted
                         font.pixelSize: Theme.fontSm
@@ -570,6 +584,7 @@ Dialog {
                     width: (parent.width - 8) / 2
                     spacing: 4
                     Text {
+                        textFormat: Text.PlainText
                         text: qsTr("Place (optional)")
                         color: Theme.textMuted
                         font.pixelSize: Theme.fontSm
@@ -616,6 +631,7 @@ Dialog {
                             anchors.right: parent.right
                             anchors.rightMargin: 10
                             anchors.verticalCenter: parent.verticalCenter
+                            textFormat: Text.PlainText
                             text: dialog.outputPath
                             color: Theme.text
                             font.pixelSize: Theme.fontSm
@@ -636,6 +652,7 @@ Dialog {
                 }
                 Text {
                     width: parent.width
+                    textFormat: Text.PlainText
                     text: dialog.outputProblem !== "" ? dialog.outputProblem : qsTr("The original file stays as it is.")
                     color: dialog.outputProblem !== "" ? Theme.danger : Theme.textFaint
                     font.pixelSize: Theme.fontXs
@@ -674,6 +691,7 @@ Dialog {
                     spacing: 2
                     Text {
                         width: parent.width
+                        textFormat: Text.PlainText
                         text: dialog.signing.phase === SigningController.ExportFailed ? qsTr("The certificate was not saved") : qsTr("The document was not signed")
                         color: Theme.text
                         font.pixelSize: Theme.fontSm
@@ -682,6 +700,7 @@ Dialog {
                     Text {
                         objectName: "sign-error-reason"
                         width: parent.width
+                        textFormat: Text.PlainText
                         text: dialog.signing.error.replace(/^Signing failed: /, "")
                         color: Theme.textMuted
                         font.pixelSize: Theme.fontSm
@@ -701,6 +720,7 @@ Dialog {
             Spinner { size: 16; anchors.verticalCenter: parent.verticalCenter }
             Text {
                 anchors.verticalCenter: parent.verticalCenter
+                textFormat: Text.PlainText
                 text: qsTr("Signing…")
                 color: Theme.textMuted
                 font.pixelSize: Theme.fontSm

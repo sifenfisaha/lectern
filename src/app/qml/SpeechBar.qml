@@ -60,6 +60,7 @@ Item {
             anchors.right: dismiss.left
             anchors.rightMargin: 8
             anchors.verticalCenter: parent.verticalCenter
+            textFormat: Text.PlainText
             text: bar.reader.problem
             color: Theme.text
             font.pixelSize: Theme.fontSm
@@ -156,6 +157,7 @@ Item {
             anchors.verticalCenter: parent.verticalCenter
             leftPadding: 6
             rightPadding: 6
+            textFormat: Text.PlainText
             text: qsTr("Page %1").arg(bar.reader.page + 1)
             visible: bar.reader.page >= 0
             color: Theme.textMuted

@@ -40,6 +40,7 @@ Rectangle {
             spacing: 2
             Text {
                 width: parent.width
+                textFormat: Text.PlainText
                 text: parent.parent.title
                 color: Theme.text
                 font.pixelSize: Theme.fontMd
@@ -48,6 +49,7 @@ Rectangle {
             Text {
                 width: parent.width
                 visible: text !== ""
+                textFormat: Text.PlainText
                 text: parent.parent.detail
                 color: Theme.textMuted
                 font.pixelSize: Theme.fontSm
@@ -76,6 +78,7 @@ Rectangle {
             spacing: 20
 
             Text {
+                textFormat: Text.PlainText
                 text: qsTr("Settings")
                 color: Theme.text
                 font.pixelSize: Theme.font2xl

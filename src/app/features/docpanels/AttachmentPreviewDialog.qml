@@ -31,6 +31,7 @@ Dialog {
     Text {
         objectName: "attachment-preview-meta"
         width: parent.width
+        textFormat: Text.PlainText
         text: [dialog.preview.sizeText ?? "", dialog.preview.typeLabel ?? "", dialog.preview.description ?? ""]
             .filter(part => part !== "").join(" · ")
         color: Theme.textMuted
@@ -110,6 +111,7 @@ Dialog {
         Text {
             anchors.centerIn: parent
             visible: dialog.isImage && picture.status === Image.Error
+            textFormat: Text.PlainText
             text: qsTr("This picture could not be shown.")
             color: Theme.textMuted
             font.pixelSize: Theme.fontMd
@@ -119,6 +121,7 @@ Dialog {
     Text {
         visible: dialog.preview.truncated === true
         width: parent.width
+        textFormat: Text.PlainText
         text: qsTr("This shows the first 256 KB. Save the file to see all of it.")
         color: Theme.textFaint
         font.pixelSize: Theme.fontXs

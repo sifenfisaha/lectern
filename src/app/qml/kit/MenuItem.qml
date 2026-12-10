@@ -40,6 +40,7 @@ T.MenuItem {
             anchors.right: keys.left
             anchors.rightMargin: 12
             anchors.verticalCenter: parent.verticalCenter
+            textFormat: Text.PlainText
             text: control.text
             font: control.font
             color: control.foreground
@@ -49,6 +50,7 @@ T.MenuItem {
             id: keys
             anchors.right: parent.right
             anchors.verticalCenter: parent.verticalCenter
+            textFormat: Text.PlainText
             text: control.shortcut
             font.pixelSize: Theme.fontSm
             color: Theme.textFaint

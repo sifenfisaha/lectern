@@ -6,6 +6,7 @@
 // count can see red at all.
 // long.pdf: every string is over 5,000 characters. Labels are cut to 300, descriptions to 2,000
 // and excerpts to 500, while the note itself stays whole because the reader may edit it.
+// longword-a.pdf, longword-b.pdf: one word of 6,000 letters, compared.
 // See tests/fixtures/hostile/make.py.
 import QtQuick
 import Lectern
@@ -147,7 +148,12 @@ QtObject {
             Driver.move(p.x, p.y)
         },
         () => () => Driver.find("link-chip") !== null,
-        () => { checkBounded("where a link leads", 300); Driver.shot("hostile-long-link") },
+        () => {
+            const shown = Driver.findType("QQuickText", Driver.find("link-chip")).text
+            Driver.check(shown.length === 301 && shown.startsWith("https://example.com/?q=aaa"),
+                         "the chip shows the start of the link's address, " + shown.length + " characters")
+            Driver.shot("hostile-long-link")
+        },
         // A note is the reader's to edit: the editor holds all of it, the quote above it is an excerpt.
         () => { clickTextOnPage("Hostile strings") },
         () => () => Driver.find("annotation-note") !== null,
@@ -172,16 +178,49 @@ QtObject {
         () => 500,
         () => { checkBounded("in the command palette", 300); Driver.key("Escape") },
         () => 300,
+        // The mind map hangs notes under headings, and resting on one shows its text.
+        () => { App.openMindMap(view.session) },
+        () => () => Driver.findAll("mindmap-node").some(n => n.kind === "note"),
+        () => 600,
+        () => {
+            const c = Driver.center(Driver.findAll("mindmap-node").find(n => n.kind === "note"))
+            Driver.move(c.x, c.y)
+        },
+        () => () => Driver.find("mindmap-card") !== null && Driver.find("mindmap-card").opacity > 0.9,
+        () => { checkBounded("in the mind map", 2000); Driver.shot("hostile-long-mindmap") },
+        // A pattern can match a whole page. A result row shows the start of the match.
+        () => { App.openFile(Driver.fixture("book.pdf")) },
+        () => () => activeName() === "book.pdf" && App.activeView.pageCount > 0,
+        () => { Driver.key("Ctrl+F") },
+        () => () => Driver.find("find-field") !== null && Driver.find("find-field").activeFocus,
+        () => { Driver.clickName("find-regex"); Driver.type("(?s).+") },
+        () => 1500,
+        () => { Driver.clickName("sidebar-toggle") },
+        () => 400,
+        () => { Driver.clickName("sidebar-panel-search") },
+        () => () => Driver.findAll("result-row").length > 0,
+        () => 300,
+        () => { checkBounded("in the search results", 1000); Driver.key("Escape") },
+        // One "word" of 6,000 letters differs between two files. A change's row shows its start.
+        () => { App.openCompare(Driver.fixture("hostile/longword-a.pdf"), Driver.fixture("hostile/longword-b.pdf")) },
+        () => () => Driver.findAll("compare-change-row").length > 0,
+        () => 400,
+        () => { checkBounded("in the list of changes", 1000); Driver.shot("hostile-long-compare") },
         () => { stall(); App.openPage("home") },
-        () => () => Driver.findAll("library-card").length === 2,
+        () => () => Driver.findAll("library-card").length === 5,
         () => 500,
         () => {
-            checkBounded("on the library page", 300)
+            // A tab may put a few words before a title: "Mind map · Title".
+            checkBounded("on the library page", 320)
             Driver.note("the library page: longest stall " + stall() + " ms")
             // A notice from anywhere is short.
             App.toast("notice " + "word ".repeat(2000))
         },
         () => () => Driver.find("toast") !== null,
-        () => { checkBounded("in a notice", 300); Driver.shot("hostile-long-library") },
+        () => {
+            const message = Driver.find("toast").message
+            Driver.check(message.length === 301 && message.startsWith("notice word"), "a notice is cut to 300 characters, got " + message.length)
+            Driver.shot("hostile-long-library")
+        },
     ]
 }

@@ -84,6 +84,7 @@ Item {
                     anchors.right: closeButton.left
                     anchors.rightMargin: 4
                     anchors.verticalCenter: parent.verticalCenter
+                    textFormat: Text.PlainText
                     text: tab.title
                     color: tab.current ? Theme.text : Theme.textMuted
                     font.pixelSize: Theme.fontSm
@@ -167,6 +168,7 @@ Item {
                     anchors.left: paletteIcon.right
                     anchors.leftMargin: 7
                     anchors.verticalCenter: parent.verticalCenter
+                    textFormat: Text.PlainText
                     text: qsTr("Commands, tabs, files")
                     color: Theme.textFaint
                     font.pixelSize: Theme.fontSm

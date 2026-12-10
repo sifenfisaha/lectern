@@ -254,8 +254,9 @@ QVariant AnnotationModel::data(const QModelIndex &index, int role) const
     case KindRole: return annotationKindName(annotation.kind);
     case PageRole: return annotation.page;
     case ColorRole: return annotation.color;
-    case TextRole: return annotation.text;
-    case QuoteRole: return m_session ? m_session->quote(annotation.id) : QString();
+    // A row shows a few lines. The note is edited, and the quote copied, from the popover.
+    case TextRole: return clipped(annotation.text, kExcerptChars);
+    case QuoteRole: return m_session ? clipped(m_session->quote(annotation.id), kExcerptChars) : QString();
     case TopRole: return topOf(annotation);
     }
     return {};

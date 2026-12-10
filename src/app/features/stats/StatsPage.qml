@@ -101,12 +101,14 @@ Rectangle {
             Column {
                 spacing: 2
                 Text {
+                    textFormat: Text.PlainText
                     text: qsTr("Reading stats")
                     color: Theme.text
                     font.pixelSize: Theme.font2xl
                     font.weight: Font.DemiBold
                 }
                 Text {
+                    textFormat: Text.PlainText
                     text: qsTr("Time, speed and history of your reading")
                     color: Theme.textMuted
                     font.pixelSize: Theme.fontSm
@@ -238,12 +240,14 @@ Rectangle {
         Column {
             spacing: 2
             Text {
+                textFormat: Text.PlainText
                 text: parent.parent.title
                 color: Theme.text
                 font.pixelSize: Theme.fontLg
                 font.weight: Font.DemiBold
             }
             Text {
+                textFormat: Text.PlainText
                 text: parent.parent.subtitle
                 color: Theme.textMuted
                 font.pixelSize: Theme.fontSm
@@ -332,12 +336,14 @@ Rectangle {
                     y: heading.stacked ? 0 : Math.round((heading.height - implicitHeight) / 2)
                     spacing: 2
                     Text {
+                        textFormat: Text.PlainText
                         text: qsTr("Reading stats")
                         color: Theme.text
                         font.pixelSize: Theme.font2xl
                         font.weight: Font.DemiBold
                     }
                     Text {
+                        textFormat: Text.PlainText
                         text: {
                             const docs = stats.documents
                             const total = docs.reduce((sum, doc) => sum + doc.seconds, 0)
@@ -481,6 +487,7 @@ Rectangle {
                                 }
                             }
                             Text {
+                                textFormat: Text.PlainText
                                 text: stats.weekly
                                     ? qsTr("%1 a week on average").arg(App.formatDuration(Math.round(board.summary.seconds / Math.max(1, stats.buckets.length))))
                                     : qsTr("%1 a day on average").arg(App.formatDuration(board.summary.dailyAverage))
@@ -525,6 +532,7 @@ Rectangle {
                             anchors.right: parent.right
                             anchors.top: parent.top
                             anchors.topMargin: 3
+                            textFormat: Text.PlainText
                             text: {
                                 const doc = board.focusDoc
                                 if (doc.id === undefined)
@@ -562,6 +570,7 @@ Rectangle {
                 x: page.margin + 20
                 anchors.bottom: parent.bottom
                 anchors.bottomMargin: 6
+                textFormat: Text.PlainText
                 text: parent.section
                 color: Theme.textMuted
                 font.pixelSize: Theme.fontSm
@@ -624,6 +633,7 @@ Rectangle {
                             anchors.verticalCenter: parent.verticalCenter
                             anchors.verticalCenterOffset: cell.missing ? -8 : 0
                             horizontalAlignment: cell.modelData.right ? Text.AlignRight : Text.AlignLeft
+                            textFormat: Text.PlainText
                             text: page.cellText(rowItem.row, cell.modelData.key)
                             color: cell.missing ? Theme.textFaint : cell.modelData.key === "title" ? Theme.text : Theme.textMuted
                             font.pixelSize: Theme.fontMd
@@ -635,6 +645,7 @@ Rectangle {
                             visible: cell.missing
                             anchors.top: cellText.bottom
                             anchors.topMargin: 1
+                            textFormat: Text.PlainText
                             text: qsTr("File not found")
                             color: Theme.textFaint
                             font.pixelSize: Theme.fontSm
@@ -678,6 +689,7 @@ Rectangle {
                 Text {
                     anchors.centerIn: parent
                     visible: stats.rows.count === 0
+                    textFormat: Text.PlainText
                     text: qsTr("No sessions in %1").arg(page.currentRange.period)
                     color: Theme.textMuted
                     font.pixelSize: Theme.fontMd

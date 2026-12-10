@@ -53,6 +53,7 @@ Item {
         width: parent.width
         spacing: 1
         Text {
+            textFormat: Text.PlainText
             text: parent.label
             color: Theme.textFaint
             font.pixelSize: Theme.fontXs
@@ -60,6 +61,7 @@ Item {
         }
         Text {
             width: parent.width
+            textFormat: Text.PlainText
             text: parent.value
             color: Theme.text
             font.pixelSize: Theme.fontSm
@@ -147,6 +149,7 @@ Item {
             anchors.left: parent.left
             anchors.leftMargin: 14
             anchors.verticalCenter: parent.verticalCenter
+            textFormat: Text.PlainText
             text: signatures.count === 1 ? qsTr("1 signature") : qsTr("%1 signatures").arg(signatures.count)
             color: Theme.textMuted
             font.pixelSize: Theme.fontSm
@@ -241,6 +244,7 @@ Item {
                         Text {
                             objectName: "signature-signer"
                             width: parent.width
+                            textFormat: Text.PlainText
                             text: row.signer
                             color: Theme.text
                             font.pixelSize: Theme.fontMd
@@ -250,6 +254,7 @@ Item {
                         Text {
                             objectName: "signature-status"
                             width: parent.width
+                            textFormat: Text.PlainText
                             text: row.meaning.title
                             color: Theme.text
                             font.pixelSize: Theme.fontSm
@@ -259,6 +264,7 @@ Item {
                         Text {
                             visible: row.signedAt !== ""
                             width: parent.width
+                            textFormat: Text.PlainText
                             text: qsTr("Signed %1").arg(row.signedAt)
                             color: Theme.textFaint
                             font.pixelSize: Theme.fontXs
@@ -292,6 +298,7 @@ Item {
 
                     Text {
                         width: parent.width
+                        textFormat: Text.PlainText
                         text: row.meaning.text + (row.own && row.verdict === "untrusted"
                             ? " " + qsTr("It is one of your own identities, and others see the same until they trust your certificate.") : "")
                         color: Theme.textMuted

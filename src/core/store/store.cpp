@@ -157,8 +157,8 @@ DocRecord docFrom(const QSqlQuery &q)
     return {.id = q.value(0).toLongLong(),
             .path = q.value(1).toString(),
             .fingerprint = q.value(2).toString(),
-            .title = q.value(3).toString(),
-            .author = q.value(4).toString(),
+            .title = clipped(q.value(3).toString(), kLabelChars),
+            .author = clipped(q.value(4).toString(), kLabelChars),
             .pageCount = q.value(5).toInt(),
             .added = timeFrom(q.value(6)),
             .lastOpened = timeFrom(q.value(7))};

@@ -740,7 +740,8 @@ void App::copyText(const QString &text)
 
 void App::toast(const QString &message, const QString &kind)
 {
-    emit toastRequested(message, kind);
+    // A notice quotes file names, addresses and plugins, and nobody reads a long one in time.
+    emit toastRequested(clipped(message, kLabelChars), kind);
 }
 
 void App::loadGlyphs()

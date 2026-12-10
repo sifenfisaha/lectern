@@ -207,6 +207,7 @@ Popover {
                         anchors.leftMargin: 10
                         anchors.verticalCenter: parent.verticalCenter
                         width: Math.min(implicitWidth, parent.width - 220)
+                        textFormat: Text.PlainText
                         text: row.modelData.title
                         color: Theme.text
                         font.pixelSize: Theme.fontMd
@@ -218,6 +219,7 @@ Popover {
                         anchors.right: rowHint.left
                         anchors.rightMargin: 10
                         anchors.verticalCenter: parent.verticalCenter
+                        textFormat: Text.PlainText
                         text: row.modelData.subtitle
                         color: Theme.textFaint
                         font.pixelSize: Theme.fontSm
@@ -232,6 +234,7 @@ Popover {
                         Text {
                             anchors.verticalCenter: parent.verticalCenter
                             visible: row.modelData.shortcut === ""
+                            textFormat: Text.PlainText
                             text: row.modelData.group
                             color: Theme.textFaint
                             font.pixelSize: Theme.fontXs
@@ -251,6 +254,7 @@ Popover {
             visible: palette.shown.length === 0
             Text {
                 anchors.centerIn: parent
+                textFormat: Text.PlainText
                 text: qsTr("Nothing matches “%1”").arg(field.text)
                 color: Theme.textMuted
                 font.pixelSize: Theme.fontMd

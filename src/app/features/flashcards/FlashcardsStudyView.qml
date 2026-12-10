@@ -93,6 +93,7 @@ Item {
     }
 
     component KeyHint: Text {
+        textFormat: Text.PlainText
         color: Theme.textFaint
         font.pixelSize: Theme.fontXs
         font.weight: Font.Medium
@@ -123,6 +124,7 @@ Item {
             spacing: 1
             Text {
                 width: parent.width
+                textFormat: Text.PlainText
                 text: view.review.deck !== "" ? view.review.deck : qsTr("All decks")
                 color: Theme.text
                 font.pixelSize: Theme.fontLg
@@ -130,6 +132,7 @@ Item {
                 elide: Text.ElideRight
             }
             Text {
+                textFormat: Text.PlainText
                 text: qsTr("Study session")
                 color: Theme.textMuted
                 font.pixelSize: Theme.fontSm
@@ -146,6 +149,7 @@ Item {
             Text {
                 objectName: "study-left"
                 anchors.verticalCenter: parent.verticalCenter
+                textFormat: Text.PlainText
                 text: view.review.remaining === 1 ? qsTr("1 card left") : qsTr("%1 cards left").arg(view.review.remaining)
                 color: Theme.textMuted
                 font.pixelSize: Theme.fontSm
@@ -226,6 +230,7 @@ Item {
                             Text {
                                 id: newText
                                 anchors.centerIn: parent
+                                textFormat: Text.PlainText
                                 text: qsTr("New")
                                 color: Theme.accent
                                 font.pixelSize: Theme.fontXs
@@ -273,6 +278,7 @@ Item {
                             visible: view.showQuote
                             width: parent.width
                             leftPadding: 14
+                            textFormat: Text.PlainText
                             text: view.card.quote ?? ""
                             color: Theme.textMuted
                             font.pixelSize: Theme.fontMd
@@ -326,6 +332,7 @@ Item {
                     contentItem: Item {
                         Text {
                             anchors.centerIn: parent
+                            textFormat: Text.PlainText
                             text: qsTr("Show answer")
                             color: Theme.accentText
                             font.pixelSize: Theme.fontMd
@@ -335,6 +342,7 @@ Item {
                             anchors.right: parent.right
                             anchors.rightMargin: 14
                             anchors.verticalCenter: parent.verticalCenter
+                            textFormat: Text.PlainText
                             text: qsTr("Space")
                             color: Theme.accentText
                             opacity: 0.7
@@ -388,6 +396,7 @@ Item {
                                             color: grade.modelData.tint
                                         }
                                         Text {
+                                            textFormat: Text.PlainText
                                             text: grade.modelData.label
                                             color: Theme.text
                                             font.pixelSize: Theme.fontMd
@@ -397,6 +406,7 @@ Item {
                                     Text {
                                         objectName: "grade-interval"
                                         anchors.horizontalCenter: parent.horizontalCenter
+                                        textFormat: Text.PlainText
                                         text: view.review.intervals[grade.index] ?? ""
                                         color: Theme.textMuted
                                         font.pixelSize: Theme.fontSm
@@ -447,6 +457,7 @@ Item {
         Text {
             width: parent.width
             horizontalAlignment: Text.AlignHCenter
+            textFormat: Text.PlainText
             text: qsTr("All caught up")
             color: Theme.text
             font.pixelSize: Theme.font2xl
@@ -456,6 +467,7 @@ Item {
             objectName: "study-summary"
             width: parent.width
             horizontalAlignment: Text.AlignHCenter
+            textFormat: Text.PlainText
             text: {
                 const studied = view.review.studied
                 if (studied === 0)
@@ -490,6 +502,7 @@ Item {
                         spacing: 2
                         Text {
                             anchors.horizontalCenter: parent.horizontalCenter
+                            textFormat: Text.PlainText
                             text: view.review.tally[index] ?? 0
                             color: Theme.text
                             font.pixelSize: Theme.fontLg
@@ -506,6 +519,7 @@ Item {
                                 color: modelData.tint
                             }
                             Text {
+                                textFormat: Text.PlainText
                                 text: modelData.label
                                 color: Theme.textMuted
                                 font.pixelSize: Theme.fontXs
@@ -520,6 +534,7 @@ Item {
             topPadding: 6
             horizontalAlignment: Text.AlignHCenter
             visible: text !== ""
+            textFormat: Text.PlainText
             text: {
                 const due = view.page.overview.due
                 if (due > 0)

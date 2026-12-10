@@ -25,12 +25,14 @@ T.ToolTip {
     contentItem: Row {
         spacing: 8
         Text {
+            textFormat: Text.PlainText
             text: control.text
             color: Theme.tipText
             font.pixelSize: Theme.fontSm
         }
         Text {
             visible: control.shortcut !== ""
+            textFormat: Text.PlainText
             text: control.shortcut
             color: Theme.tipText
             opacity: 0.6

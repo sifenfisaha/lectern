@@ -4,6 +4,7 @@ import QtQuick
 import Lectern
 
 Text {
+    textFormat: Text.PlainText
     color: Theme.textFaint
     font.pixelSize: Theme.fontXs
     font.weight: Font.DemiBold

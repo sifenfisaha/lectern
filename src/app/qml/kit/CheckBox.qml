@@ -33,6 +33,7 @@ T.CheckBox {
         id: label
         leftPadding: 26
         verticalAlignment: Text.AlignVCenter
+        textFormat: Text.PlainText
         text: control.text
         font: control.font
         color: control.enabled ? Theme.text : Theme.textFaint

@@ -69,6 +69,7 @@ Item {
             anchors.right: exportButton.left
             anchors.rightMargin: 14
             anchors.verticalCenter: parent.verticalCenter
+            textFormat: Text.PlainText
             text: view.cards.count === 1 ? qsTr("1 card") : qsTr("%1 cards").arg(view.cards.count)
             color: Theme.textMuted
             font.pixelSize: Theme.fontSm
@@ -181,6 +182,7 @@ Item {
                         spacing: 3
                         Text {
                             width: parent.width
+                            textFormat: Text.PlainText
                             text: row.deck
                             color: Theme.textMuted
                             font.pixelSize: Theme.fontSm
@@ -188,6 +190,7 @@ Item {
                         }
                         Text {
                             width: parent.width
+                            textFormat: Text.PlainText
                             text: row.dueText
                             color: row.dueNow ? Theme.accent : Theme.textFaint
                             font.pixelSize: Theme.fontXs
@@ -245,6 +248,7 @@ Item {
             spacing: 6
             Text {
                 anchors.horizontalCenter: parent.horizontalCenter
+                textFormat: Text.PlainText
                 text: search.text !== "" ? qsTr("No card matches “%1”").arg(search.text) : qsTr("This deck has no cards")
                 color: Theme.textMuted
                 font.pixelSize: Theme.fontMd

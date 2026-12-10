@@ -29,6 +29,7 @@ Card {
         }
         Text {
             anchors.verticalCenter: parent.verticalCenter
+            textFormat: Text.PlainText
             text: tile.label
             color: Theme.textMuted
             font.pixelSize: Theme.fontSm
@@ -49,6 +50,7 @@ Card {
                 readonly property bool figure: /^\d/.test(modelData)
                 // Figures and units share one baseline.
                 y: 30 - baselineOffset
+                textFormat: Text.PlainText
                 text: modelData
                 color: figure ? Theme.text : Theme.textMuted
                 font.pixelSize: figure ? Theme.font2xl + 4 : Theme.fontMd
@@ -75,6 +77,7 @@ Card {
         Text {
             width: parent.width - (tile.captionIcon !== "" ? 17 : 0)
             anchors.verticalCenter: parent.verticalCenter
+            textFormat: Text.PlainText
             text: tile.caption
             color: tile.captionColor
             font.pixelSize: Theme.fontSm

@@ -293,6 +293,7 @@ Item {
             Text {
                 anchors.verticalCenter: parent.verticalCenter
                 width: Math.min(implicitWidth, Math.max(80, bar.width - actions.width - 300))
+                textFormat: Text.PlainText
                 text: root.session ? root.session.title : ""
                 color: Theme.text
                 font.pixelSize: Theme.fontMd
@@ -302,6 +303,7 @@ Item {
             Text {
                 anchors.verticalCenter: parent.verticalCenter
                 visible: mapModel.state === MindMapModel.Ready
+                textFormat: Text.PlainText
                 text: root.summary()
                 color: Theme.textMuted
                 font.pixelSize: Theme.fontSm
@@ -322,6 +324,7 @@ Item {
                     Icon { anchors.verticalCenter: parent.verticalCenter; name: "info"; size: 12; color: Theme.textMuted }
                     Text {
                         anchors.verticalCenter: parent.verticalCenter
+                        textFormat: Text.PlainText
                         text: qsTr("Headings found in the text")
                         color: Theme.textMuted
                         font.pixelSize: Theme.fontXs
@@ -635,6 +638,7 @@ Item {
             visible: mapModel.state === MindMapModel.Ready && viewport.width > 720
             opacity: 0.85
             component Hint: Text {
+                textFormat: Text.PlainText
                 anchors.verticalCenter: parent.verticalCenter
                 color: Theme.textFaint
                 font.pixelSize: Theme.fontXs
@@ -657,6 +661,7 @@ Item {
             spacing: 12
             Spinner { anchors.horizontalCenter: parent.horizontalCenter; size: 24 }
             Text {
+                textFormat: Text.PlainText
                 text: root.session ? qsTr("Opening %1").arg(root.session.fileName) : ""
                 color: Theme.textMuted
                 font.pixelSize: Theme.fontMd
@@ -682,6 +687,7 @@ Item {
             Text {
                 width: parent.width
                 horizontalAlignment: Text.AlignHCenter
+                textFormat: Text.PlainText
                 text: reading.text && !reading.text.complete
                       ? qsTr("Looking for headings, page %1 of %2").arg(reading.text.indexedPages).arg(reading.text.pageCount)
                       : qsTr("Looking for headings")
@@ -697,6 +703,7 @@ Item {
             Text {
                 width: parent.width
                 horizontalAlignment: Text.AlignHCenter
+                textFormat: Text.PlainText
                 text: qsTr("This PDF has no table of contents, so Lectern reads its text to find the headings.")
                 color: Theme.textMuted
                 font.pixelSize: Theme.fontSm

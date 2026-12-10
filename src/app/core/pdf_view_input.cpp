@@ -380,12 +380,15 @@ QVariantMap PdfView::annotationInfo(const QString &id) const
     const Annotation *annotation = m_session ? m_session->annotation(id) : nullptr;
     if (!annotation)
         return {};
+    // The quote is copied and made into flashcards whole. The popover shows an excerpt of it.
+    const QString quote = m_session->quote(annotation->id);
     return {{QStringLiteral("id"), annotation->id},
             {QStringLiteral("kind"), kindName(annotation->kind)},
             {QStringLiteral("page"), annotation->page},
             {QStringLiteral("color"), annotation->color},
             {QStringLiteral("text"), annotation->text},
-            {QStringLiteral("quote"), m_session->quote(annotation->id)}};
+            {QStringLiteral("quote"), quote},
+            {QStringLiteral("quoteExcerpt"), clipped(quote, kExcerptChars)}};
 }
 
 void PdfView::setAnnotationText(const QString &id, const QString &text)
@@ -481,8 +484,8 @@ void PdfView::updateCursor(const QPointF &position)
             shape = Qt::PointingHandCursor;
             switch (link->kind) {
             case Link::Kind::GoTo: target = tr("Page %1").arg(link->page + 1); break;
-            case Link::Kind::Uri: target = link->uri; break;
-            case Link::Kind::File: target = link->file; break;
+            case Link::Kind::Uri: target = clipped(link->uri, kLabelChars); break;
+            case Link::Kind::File: target = clipped(link->file, kLabelChars); break;
             }
         } else if (m_tool == Select && annotationAt(at)) {
             shape = Qt::PointingHandCursor;

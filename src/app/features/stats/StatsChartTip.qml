@@ -21,6 +21,7 @@ Rectangle {
         spacing: 2
         Text {
             id: titleText
+            textFormat: Text.PlainText
             text: tip.title
             color: Theme.tipText
             font.pixelSize: Theme.fontSm
@@ -28,6 +29,7 @@ Rectangle {
         }
         Text {
             id: detailText
+            textFormat: Text.PlainText
             text: tip.detail
             color: Theme.tipText
             opacity: 0.78

@@ -77,6 +77,7 @@ Item {
     Text {
         x: 0
         y: plot.y - height / 2
+        textFormat: Text.PlainText
         text: App.formatDuration(chart.tallest)
         color: Theme.textFaint
         font.pixelSize: Theme.fontXs
@@ -147,6 +148,7 @@ Item {
             required property int modelData
             x: Math.max(plot.x, Math.min(chart.width - width, plot.x + (modelData - 0.5) / chart.pageCount * plot.width - width / 2))
             y: plot.y + plot.height + 8
+            textFormat: Text.PlainText
             text: modelData
             color: Theme.textFaint
             font.pixelSize: Theme.fontXs

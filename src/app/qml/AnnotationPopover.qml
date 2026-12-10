@@ -72,6 +72,7 @@ Popover {
                 anchors.left: swatch.right
                 anchors.leftMargin: 8
                 anchors.verticalCenter: parent.verticalCenter
+                textFormat: Text.PlainText
                 text: qsTr("%1 · page %2").arg(popover.title()).arg((popover.info.page ?? 0) + 1)
                 color: Theme.textMuted
                 font.pixelSize: Theme.fontSm
@@ -98,7 +99,8 @@ Popover {
             objectName: "annotation-quote"
             visible: (popover.info.quote ?? "") !== ""
             width: parent.width
-            text: popover.info.quote ?? ""
+            textFormat: Text.PlainText
+            text: popover.info.quoteExcerpt ?? ""
             color: Theme.textMuted
             font.pixelSize: Theme.fontSm
             font.italic: true

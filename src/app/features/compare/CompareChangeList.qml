@@ -39,6 +39,7 @@ Rectangle {
         Text {
             x: 16
             anchors.verticalCenter: parent.verticalCenter
+            textFormat: Text.PlainText
             text: qsTr("Changes")
             color: Theme.text
             font.pixelSize: Theme.fontMd
@@ -49,6 +50,7 @@ Rectangle {
             anchors.rightMargin: 16
             anchors.verticalCenter: parent.verticalCenter
             visible: panel.controller.count > 0
+            textFormat: Text.PlainText
             text: Number(panel.controller.count).toLocaleString(Qt.locale(), "f", 0)
             color: Theme.textFaint
             font.pixelSize: Theme.fontSm
@@ -118,6 +120,7 @@ Rectangle {
                         height: 16
                         Text {
                             anchors.verticalCenter: parent.verticalCenter
+                            textFormat: Text.PlainText
                             text: row.kind === "added" ? qsTr("Added") : row.kind === "removed" ? qsTr("Removed") : qsTr("Changed")
                             color: row.current ? Theme.accent : Theme.textMuted
                             font.pixelSize: Theme.fontXs
@@ -126,6 +129,7 @@ Rectangle {
                         Text {
                             anchors.right: parent.right
                             anchors.verticalCenter: parent.verticalCenter
+                            textFormat: Text.PlainText
                             text: {
                                 if (row.kind === "removed")
                                     return qsTr("Page %1").arg(row.leftPage + 1)
@@ -152,6 +156,7 @@ Rectangle {
                             Text {
                                 id: sign
                                 width: 12
+                                textFormat: Text.PlainText
                                 text: modelData.removed ? "−" : "+"
                                 color: modelData.removed ? Theme.danger : Theme.success
                                 font.pixelSize: Theme.fontSm
@@ -205,6 +210,7 @@ Rectangle {
         Text {
             width: parent.width
             horizontalAlignment: Text.AlignHCenter
+            textFormat: Text.PlainText
             text: parent.waiting ? qsTr("Looking for changes")
                 : parent.phase === CompareController.Ready ? qsTr("No differences")
                 : qsTr("Nothing to compare yet")
@@ -216,6 +222,7 @@ Rectangle {
         Text {
             width: parent.width
             horizontalAlignment: Text.AlignHCenter
+            textFormat: Text.PlainText
             text: parent.waiting ? qsTr("The list fills in once the text of both documents has been read.")
                 : parent.phase === CompareController.Ready
                     ? qsTr("Both documents have the same words in the same order. Layout, pictures and fonts are not compared.")

@@ -53,6 +53,7 @@ Item {
                 width: plot.x - 12
                 y: -height / 2
                 horizontalAlignment: Text.AlignRight
+                textFormat: Text.PlainText
                 text: index === 0 ? "0" : App.formatDuration(index * chart.yScale.step)
                 color: Theme.textFaint
                 font.pixelSize: Theme.fontXs
@@ -112,6 +113,7 @@ Item {
                     anchors.horizontalCenter: parent.horizontalCenter
                     y: parent.height + 8
                     visible: text !== ""
+                    textFormat: Text.PlainText
                     text: column.modelData.label
                     color: column.modelData.current ? Theme.accent : Theme.textFaint
                     font.pixelSize: Theme.fontXs
@@ -140,6 +142,7 @@ Item {
         Text {
             anchors.centerIn: parent
             visible: chart.empty
+            textFormat: Text.PlainText
             text: qsTr("No reading in this period")
             color: Theme.textMuted
             font.pixelSize: Theme.fontMd

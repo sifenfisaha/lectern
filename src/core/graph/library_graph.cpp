@@ -17,6 +17,9 @@ namespace {
 constexpr int kVectorTerms = 32; // terms in each document's keyword vector
 constexpr int kKeywordCount = 8;
 constexpr int kMinTermLength = 3;
+/// Longer than any word: a run of 6,000 letters in a PDF is not a keyword, and a keyword is
+/// drawn whole.
+constexpr int kMaxTermLength = 40;
 
 double kindStrength(EdgeKind kind)
 {
@@ -77,7 +80,7 @@ QStringList words(const QString &text)
 
 bool isTerm(const QString &word)
 {
-    if (word.size() < kMinTermLength || stopWords().contains(word))
+    if (word.size() < kMinTermLength || word.size() > kMaxTermLength || stopWords().contains(word))
         return false;
     return std::any_of(word.begin(), word.end(), [](QChar c) { return c.isLetter(); });
 }

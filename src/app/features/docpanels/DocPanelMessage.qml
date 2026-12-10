@@ -35,6 +35,7 @@ Column {
     Text {
         width: parent.width
         horizontalAlignment: Text.AlignHCenter
+        textFormat: Text.PlainText
         text: message.title
         color: Theme.text
         font.pixelSize: Theme.fontMd
@@ -45,6 +46,7 @@ Column {
         visible: message.text !== ""
         width: parent.width
         horizontalAlignment: Text.AlignHCenter
+        textFormat: Text.PlainText
         text: message.text
         color: Theme.textMuted
         font.pixelSize: Theme.fontSm

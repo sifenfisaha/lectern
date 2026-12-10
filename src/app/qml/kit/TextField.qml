@@ -28,6 +28,7 @@ T.TextField {
         width: control.width - control.leftPadding - control.rightPadding
         anchors.verticalCenter: parent.verticalCenter
         visible: control.length === 0 && control.preeditText === ""
+        textFormat: Text.PlainText
         text: control.placeholderText
         color: control.placeholderTextColor
         font: control.font

@@ -25,6 +25,7 @@ T.ComboBox {
         hoverEnabled: true
         highlighted: control.highlightedIndex === index
         contentItem: Text {
+            textFormat: Text.PlainText
             text: control.textRole ? (Array.isArray(control.model) ? control.model[option.index][control.textRole] : option.model[control.textRole]) : option.model.modelData
             color: Theme.text
             font.pixelSize: Theme.fontMd
@@ -45,6 +46,7 @@ T.ComboBox {
         color: Theme.textMuted
     }
     contentItem: Text {
+        textFormat: Text.PlainText
         text: control.displayText
         color: Theme.text
         font: control.font

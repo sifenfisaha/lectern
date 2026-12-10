@@ -56,6 +56,7 @@ Item {
             border.color: Theme.accent
         }
         contentItem: Text {
+            textFormat: Text.PlainText
             text: toggle.label
             color: toggle.checked ? Theme.accent : Theme.textMuted
             font.pixelSize: Theme.fontSm
@@ -133,6 +134,7 @@ Item {
         anchors.right: options.left
         anchors.rightMargin: 8
         anchors.verticalCenter: parent.verticalCenter
+        textFormat: Text.PlainText
         text: {
             if (bar.finder.query === "")
                 return ""
@@ -166,6 +168,7 @@ Item {
         anchors.topMargin: 6
         anchors.right: panel.right
         visible: bar.finder.error !== "" && bar.finder.query !== ""
+        textFormat: Text.PlainText
         text: bar.finder.error
         color: Theme.danger
         font.pixelSize: Theme.fontSm

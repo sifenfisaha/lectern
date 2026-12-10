@@ -82,6 +82,7 @@ Item {
     }
 
     component FieldLabel: Text {
+        textFormat: Text.PlainText
         color: Theme.textMuted
         font.pixelSize: Theme.fontSm
         font.weight: Font.Medium
@@ -272,6 +273,7 @@ Item {
                     anchors.verticalCenter: parent.verticalCenter
                     spacing: 1
                     Text {
+                        textFormat: Text.PlainText
                         text: sheet.editing ? qsTr("Edit flashcard") : qsTr("New flashcard")
                         color: Theme.text
                         font.pixelSize: Theme.fontLg
@@ -281,6 +283,7 @@ Item {
                         objectName: "composer-source"
                         width: parent.width
                         visible: sheet.docTitle !== ""
+                        textFormat: Text.PlainText
                         text: sheet.page >= 0 ? qsTr("%1  ·  page %2").arg(sheet.docTitle).arg(sheet.page + 1) : sheet.docTitle
                         color: Theme.textMuted
                         font.pixelSize: Theme.fontSm
@@ -365,6 +368,7 @@ Item {
                                 anchors.leftMargin: 12
                                 anchors.right: parent.right
                                 anchors.verticalCenter: parent.verticalCenter
+                                textFormat: Text.PlainText
                                 text: sheet.selectedQuote === ""
                                     ? qsTr("Select words in the quote to hide them on the front")
                                     : qsTr("“%1” becomes the answer").arg(sheet.selectedQuote)
@@ -390,6 +394,7 @@ Item {
                         }
                         Text {
                             visible: frontBox.invalid
+                            textFormat: Text.PlainText
                             text: qsTr("Write a question, or blank out words of the quote.")
                             color: Theme.danger
                             font.pixelSize: Theme.fontSm
@@ -411,6 +416,7 @@ Item {
                         }
                         Text {
                             visible: backBox.invalid
+                            textFormat: Text.PlainText
                             text: qsTr("A card needs an answer.")
                             color: Theme.danger
                             font.pixelSize: Theme.fontSm
@@ -442,6 +448,7 @@ Item {
                                 Text {
                                     id: newDeckText
                                     anchors.centerIn: parent
+                                    textFormat: Text.PlainText
                                     text: qsTr("New deck")
                                     color: Theme.accent
                                     font.pixelSize: Theme.fontXs
@@ -490,6 +497,7 @@ Item {
                     Text {
                         anchors.verticalCenter: parent.verticalCenter
                         rightPadding: 8
+                        textFormat: Text.PlainText
                         text: qsTr("save")
                         color: Theme.textFaint
                         font.pixelSize: Theme.fontSm
@@ -497,6 +505,7 @@ Item {
                     Kbd { anchors.verticalCenter: parent.verticalCenter; text: "Esc" }
                     Text {
                         anchors.verticalCenter: parent.verticalCenter
+                        textFormat: Text.PlainText
                         text: qsTr("cancel")
                         color: Theme.textFaint
                         font.pixelSize: Theme.fontSm
@@ -517,6 +526,7 @@ Item {
                     }
                     Text {
                         anchors.verticalCenter: parent.verticalCenter
+                        textFormat: Text.PlainText
                         text: sheet.added === 1 ? qsTr("1 card added") : qsTr("%1 cards added").arg(sheet.added)
                         color: Theme.textMuted
                         font.pixelSize: Theme.fontSm

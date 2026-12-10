@@ -50,6 +50,7 @@ Item {
             anchors.right: pageLabel.left
             anchors.rightMargin: 12
             anchors.verticalCenter: parent.verticalCenter
+            textFormat: Text.PlainText
             text: pane.session ? pane.session.fileName : ""
             color: Theme.text
             font.pixelSize: Theme.fontSm
@@ -62,6 +63,7 @@ Item {
             anchors.rightMargin: 14
             anchors.verticalCenter: parent.verticalCenter
             visible: pane.ready && view.pageCount > 0
+            textFormat: Text.PlainText
             text: qsTr("Page %1 of %2").arg(view.currentPage + 1).arg(view.pageCount)
             color: Theme.textMuted
             font.pixelSize: Theme.fontSm
@@ -133,6 +135,7 @@ Item {
                     anchors.verticalCenter: parent.verticalCenter
                     // Sized from the stage, not the chip, which is sized from this text.
                     width: Math.max(0, Math.min(implicitWidth, stage.width - 110))
+                    textFormat: Text.PlainText
                     text: chip.scanning
                         ? qsTr("Reading scanned text, page %1 of %2").arg(pane.textIndex.indexedPages).arg(pane.textIndex.pageCount)
                         : qsTr("No text could be read from this document")
@@ -154,6 +157,7 @@ Item {
                 size: 24
             }
             Text {
+                textFormat: Text.PlainText
                 text: pane.session ? qsTr("Opening %1").arg(pane.session.fileName) : ""
                 color: Theme.textMuted
                 font.pixelSize: Theme.fontMd
@@ -208,6 +212,7 @@ Item {
                 Text {
                     width: parent.width
                     horizontalAlignment: Text.AlignHCenter
+                    textFormat: Text.PlainText
                     text: qsTr("This document is locked")
                     color: Theme.text
                     font.pixelSize: Theme.fontLg
@@ -217,6 +222,7 @@ Item {
                     objectName: pane.leftSide ? "compare-left-password-message" : "compare-right-password-message"
                     width: parent.width
                     horizontalAlignment: Text.AlignHCenter
+                    textFormat: Text.PlainText
                     text: passwordCard.tried ? qsTr("That password did not open it. Try again.")
                         : qsTr("Enter its password to compare it.")
                     color: passwordCard.tried ? Theme.danger : Theme.textMuted

@@ -66,12 +66,14 @@ Rectangle {
         spacing: 2
         Text {
             id: valueText
+            textFormat: Text.PlainText
             color: Theme.text
             font.pixelSize: Theme.fontMd
             font.weight: Font.Medium
         }
         Text {
             id: captionText
+            textFormat: Text.PlainText
             color: Theme.textFaint
             font.pixelSize: Theme.fontXs
         }
@@ -171,6 +173,7 @@ Rectangle {
                     Text {
                         objectName: "graph-details-title"
                         width: parent.width
+                        textFormat: Text.PlainText
                         text: panel.info.title ?? ""
                         color: Theme.text
                         font.pixelSize: Theme.fontLg
@@ -183,6 +186,7 @@ Rectangle {
                     Text {
                         width: parent.width
                         visible: text !== ""
+                        textFormat: Text.PlainText
                         text: panel.info.author ?? ""
                         color: Theme.textMuted
                         font.pixelSize: Theme.fontSm
@@ -265,6 +269,7 @@ Rectangle {
                             Text {
                                 id: word
                                 anchors.centerIn: parent
+                                textFormat: Text.PlainText
                                 text: parent.modelData
                                 color: Theme.textMuted
                                 font.pixelSize: Theme.fontXs
@@ -280,6 +285,7 @@ Rectangle {
                 x: 20
                 width: parent.width - 40
                 visible: connections.count === 0
+                textFormat: Text.PlainText
                 text: qsTr("No links, mentions or similar documents yet. They appear here as your library grows.")
                 color: Theme.textMuted
                 font.pixelSize: Theme.fontSm

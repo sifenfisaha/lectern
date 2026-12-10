@@ -67,6 +67,7 @@ Item {
                         id: label
                         anchors.verticalCenter: parent.verticalCenter
                         width: Math.min(implicitWidth, host.width - 110)
+                        textFormat: Text.PlainText
                         text: toast.message
                         color: Theme.tipText
                         font.pixelSize: Theme.fontMd

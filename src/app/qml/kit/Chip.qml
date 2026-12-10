@@ -30,6 +30,7 @@ T.AbstractButton {
             Text {
                 id: label
                 anchors.verticalCenter: parent.verticalCenter
+                textFormat: Text.PlainText
                 text: control.text
                 font: control.font
                 color: control.checked ? Theme.accent : control.hovered ? Theme.text : Theme.textMuted

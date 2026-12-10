@@ -103,19 +103,20 @@ std::pair<SignatureInfo, QByteArray> check(const Poppler::FormFieldSignature &fi
     const Poppler::CertificateInfo certificate = info.certificateInfo();
 
     SignatureInfo result;
-    result.fieldName = field.fullyQualifiedName();
+    result.fieldName = clipped(field.fullyQualifiedName(), kLabelChars);
     result.page = placement.page;
     result.rect = placement.rect;
     result.status = toStatus(info.signatureStatus());
-    result.signerName = info.signerName();
-    result.signerSubject = info.signerSubjectDN();
+    result.signerName = clipped(info.signerName(), kLabelChars);
+    result.signerSubject = clipped(info.signerSubjectDN(), kDescriptionChars);
     result.issuer = certificate.issuerInfo(Poppler::CertificateInfo::CommonName);
     if (result.issuer.isEmpty())
         result.issuer = certificate.issuerInfo(Poppler::CertificateInfo::DistinguishedName);
+    result.issuer = clipped(result.issuer, kDescriptionChars);
     if (info.signingTime() > 0)
         result.signedAt = QDateTime::fromSecsSinceEpoch(info.signingTime(), QTimeZone::UTC);
-    result.reason = info.reason();
-    result.location = info.location();
+    result.reason = clipped(info.reason(), kDescriptionChars);
+    result.location = clipped(info.location(), kLabelChars);
     result.hashAlgorithm = hashName(info.hashAlgorithm());
     result.coversWholeDocument = info.signsTotalDocument();
     return {result, info.signature()};

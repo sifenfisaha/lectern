@@ -261,6 +261,19 @@ private slots:
         QCOMPARE(s.after, QStringLiteral(" of a break"));
     }
 
+    // A pattern such as (?s).+ matches a whole page, and a result row is no place for a page.
+    void snippetShowsTheStartOfALongMatch()
+    {
+        const PageText page = makePage(0, {QStringLiteral("start ") + QStringLiteral("word ").repeated(400) + QStringLiteral("end")});
+        const QVector<TextRange> hits = compiled(QStringLiteral(".+"), Options{.regex = true}).findAll(page);
+        QCOMPARE(hits.size(), 1);
+        QVERIFY(hits[0].end - hits[0].begin > 2000);
+        const Snippet s = snippetFor(page, hits[0]);
+        QVERIFY(s.match.startsWith(QStringLiteral("start word")));
+        QVERIFY(s.match.endsWith(u'…'));
+        QCOMPARE(s.match.size(), 501);
+    }
+
     void snippetClampsOutOfRangeInput()
     {
         const PageText page = makePage(0, {QStringLiteral("one two three")});

@@ -32,6 +32,7 @@ Column {
     Text {
         width: parent.width
         horizontalAlignment: Text.AlignHCenter
+        textFormat: Text.PlainText
         text: control.title
         color: Theme.text
         font.pixelSize: Theme.fontLg
@@ -42,6 +43,7 @@ Column {
         width: parent.width
         horizontalAlignment: Text.AlignHCenter
         visible: control.text !== ""
+        textFormat: Text.PlainText
         text: control.text
         color: Theme.textMuted
         font.pixelSize: Theme.fontMd
