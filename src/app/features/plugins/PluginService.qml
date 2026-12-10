@@ -13,6 +13,8 @@ Item {
     property string panelTitle
     property string panelText
     property string panelHtml
+    /// The panel shows only the start of panelText.
+    property bool panelCut: false
     property bool panelOpen: false
     property string pendingText
 
@@ -20,10 +22,11 @@ Item {
 
     Connections {
         target: PluginManager
-        function onPanelRequested(title, text, html) {
+        function onPanelRequested(title, text, html, cut) {
             service.panelTitle = title
             service.panelText = text
             service.panelHtml = html
+            service.panelCut = cut
             service.panelOpen = true
             panelScroller.contentY = 0
         }
@@ -153,7 +156,7 @@ Item {
         Scroller {
             id: panelScroller
             anchors.top: panelHeader.bottom
-            anchors.bottom: parent.bottom
+            anchors.bottom: panelMore.top
             anchors.bottomMargin: 4
             width: parent.width
             contentHeight: panelBody.implicitHeight + 32
@@ -173,8 +176,90 @@ Item {
                 selectionColor: Theme.accentSoft
                 selectedTextColor: Theme.text
                 font.pixelSize: Theme.fontMd
-                onLinkActivated: link => App.openUrl(link)
+                onLinkActivated: link => {
+                    const address = App.addressToOpen(link)
+                    if (address === "") {
+                        App.openUrl(link) // Says why it does not open.
+                        return
+                    }
+                    linkDialog.address = address
+                    linkDialog.open()
+                }
             }
         }
+
+        // Drawing a long text can hold the window for seconds, so the panel shows its start.
+        Item {
+            id: panelMore
+            objectName: "plugin-panel-more"
+            anchors.bottom: parent.bottom
+            width: parent.width
+            height: visible ? moreText.implicitHeight + 24 : 0
+            visible: service.panelCut
+            Divider {
+                width: parent.width
+            }
+            Text {
+                id: moreText
+                x: 20
+                width: parent.width - 40
+                anchors.verticalCenter: parent.verticalCenter
+                textFormat: Text.PlainText
+                text: qsTr("The panel shows the start of this text. Copy gives all of it.")
+                color: Theme.textMuted
+                font.pixelSize: Theme.fontSm
+                wrapMode: Text.Wrap
+            }
+        }
+    }
+
+    // A plugin reads the document, and an address can carry what it read. The reader sees the
+    // whole address, as it is sent, before it opens.
+    Dialog {
+        id: linkDialog
+        property string address
+        title: qsTr("Open this link?")
+        bodyWidth: 440
+        Text {
+            width: parent.width
+            textFormat: Text.PlainText
+            text: qsTr("A plugin put this link in its panel. Opening it sends the whole address to the site.")
+            color: Theme.textMuted
+            font.pixelSize: Theme.fontSm
+            wrapMode: Text.Wrap
+        }
+        Scroller {
+            id: addressScroller
+            width: parent.width
+            height: Math.min(addressText.implicitHeight, 160)
+            contentHeight: addressText.implicitHeight
+            Text {
+                id: addressText
+                objectName: "panel-link-address"
+                width: addressScroller.width
+                textFormat: Text.PlainText
+                text: linkDialog.address
+                color: Theme.text
+                font.pixelSize: Theme.fontSm
+                font.family: "monospace"
+                wrapMode: Text.WrapAnywhere
+            }
+        }
+        actions: [
+            Button {
+                objectName: "panel-link-cancel"
+                text: qsTr("Cancel")
+                onClicked: linkDialog.close()
+            },
+            Button {
+                objectName: "panel-link-open"
+                kind: "primary"
+                text: qsTr("Open link")
+                onClicked: {
+                    linkDialog.close()
+                    App.openUrl(linkDialog.address)
+                }
+            }
+        ]
     }
 }

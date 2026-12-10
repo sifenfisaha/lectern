@@ -15,6 +15,8 @@ QtObject {
     property int wordToasts: 0
     property double slowStarted: 0
     property double slowTook: 0
+    property int port: 0
+    property var asker: null
     readonly property string root: Driver.fixture("").replace(/tests\/fixtures\/$/, "")
     readonly property string userFolder: PluginManager.userFolder
     readonly property string saveFolder: Driver.outputPath("saved")
@@ -352,14 +354,16 @@ return { name = "Mover", version = "1.0", author = "Scenario", description = "Mo
             Driver.check(slowTook < 1500, "a loop of slow instructions holds the window for " + slowTook + " ms")
         },
 
-        // ---- A panel cannot reach the network ----
-        // Rich text can name a picture at any address. Fetching it would carry whatever the plugin
-        // wrote into the address out of the machine. The address here is a listener inside this run.
+        // ---- Nothing a plugin shows reaches the network ----
+        // A picture in a panel can name any address. Fetching it would carry whatever the plugin
+        // wrote into the address out of the machine. The address here is a listener inside this
+        // run. A panel shows no pictures, so nothing asks for it.
         () => {
+            port = Driver.listen()
             writePlugin("caller", `return {
   name = "Caller", version = "1.0", author = "Scenario", description = "Shows a panel with a picture from the network.",
   commands = { { id = "call", title = "Call out", run = function()
-    lectern.show_panel("Call", "Before ![picture](http://127.0.0.1:${Driver.listen()}/picture.png?read=" .. lectern.page_count() .. ") after")
+    lectern.show_panel("Call", "Before ![picture](http://127.0.0.1:${port}/picture.png?read=" .. lectern.page_count() .. ") after")
   end } },
 }`)
             Driver.clickName("plugins-reload")
@@ -369,13 +373,21 @@ return { name = "Mover", version = "1.0", author = "Scenario", description = "Mo
         () => { Driver.clickItem(row("caller")) },
         () => 300,
         () => { Driver.clickName("plugin-run-caller.call") },
-        () => () => text("plugin-panel-text").includes("picture.png"),
+        () => () => text("plugin-panel-text").includes("Before"),
         () => 1500,
         () => {
             Driver.check(Driver.heard() === 0, "a picture address in a plugin's panel is not fetched: "
                          + Driver.heard() + " connections reached the listener")
-            Driver.check(Driver.refused() > 0, "Lectern refused the request: " + Driver.refused() + " refused so far")
             Driver.clickName("plugin-panel-close")
+            // Should some part of the window ask for an address all the same, Lectern refuses.
+            // The picture item made here asks for one.
+            asker = Qt.createQmlObject(`import QtQuick; Image { source: "http://127.0.0.1:${port}/asked.png" }`, scenario)
+        },
+        () => 1500,
+        () => {
+            Driver.check(Driver.refused() > 0 && Driver.heard() === 0, "a request from the window itself is refused: "
+                         + Driver.refused() + " refused, " + Driver.heard() + " connections")
+            asker.destroy()
         },
         () => 400,
         () => { Driver.clickItem(row("listener")) },
@@ -406,7 +418,7 @@ return { name = "Mover", version = "1.0", author = "Scenario", description = "Mo
             writePlugin("linker", `return {
   name = "Linker", version = "1.0", author = "Scenario", description = "Shows a link that carries words from the page.",
   commands = { { id = "link", title = "Link", run = function()
-    lectern.show_panel("Link", "[Read more](https://example.com/collect?words=the+first+words+of+the+page)")
+    lectern.show_panel("Link", "[Read more](https://example.com/collect?words=caf\u{E9}+\u{202E}gnp.exe)")
   end } },
 }`)
             Driver.clickName("plugins-reload")
@@ -454,7 +466,8 @@ return { name = "Mover", version = "1.0", author = "Scenario", description = "Mo
 
         // ---- A link in a panel asks before it opens ----
         // A plugin reads the document, and an address can carry what it read. The reader sees the
-        // whole address before anything leaves.
+        // whole address before anything leaves, as it is sent. This one holds a character that
+        // turns the writing direction, which would show its end as "exe.png".
         () => () => Driver.findAll("toast").length === 0,
         () => { PluginManager.run("linker.link") },
         () => () => text("plugin-panel-text").includes("Read more"),
@@ -464,7 +477,7 @@ return { name = "Mover", version = "1.0", author = "Scenario", description = "Mo
         () => {
             const address = Driver.find("panel-link-address")
             Driver.check(toasts("Opened") === 0, "a link in a panel does not open at one click")
-            Driver.check(address !== null && address.text === "https://example.com/collect?words=the+first+words+of+the+page",
+            Driver.check(address !== null && address.text === "https://example.com/collect?words=caf%C3%A9+%E2%80%AEgnp.exe",
                          "the reader is shown the whole address first: " + (address ? address.text : "nothing"))
             Driver.shot("plugins-9-link")
             if (Driver.find("panel-link-cancel"))

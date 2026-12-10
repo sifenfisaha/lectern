@@ -3,9 +3,9 @@
 pkg_check_modules(LUA REQUIRED IMPORTED_TARGET lua>=5.5)
 
 lectern_add_module(plugins
-    SOURCES host.h host.cpp script_p.h script.cpp guarded_p.h pattern.cpp table.cpp
+    SOURCES host.h host.cpp script_p.h script.cpp guarded_p.h pattern.cpp table.cpp panel.h panel.cpp
     DEPS lectern_base
-    TESTS tests/tst_host.cpp tests/tst_fallback.cpp
+    TESTS tests/tst_host.cpp tests/tst_fallback.cpp tests/tst_panel.cpp
 )
 target_link_libraries(lectern_plugins PRIVATE PkgConfig::LUA)
 

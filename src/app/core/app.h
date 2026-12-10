@@ -173,6 +173,10 @@ public:
     Q_INVOKABLE QString thumbnail(const QString &path, int page = 0) const;
     /// Opens a web or mail link in the desktop's browser. Other kinds of link are refused.
     Q_INVOKABLE void openUrl(const QUrl &url);
+    /// The address openUrl would hand to the browser, as it is sent: every character outside
+    /// ASCII is encoded, so nothing in it can change how the rest reads. Empty for a link that
+    /// openUrl refuses.
+    Q_INVOKABLE QString addressToOpen(const QUrl &url) const;
     Q_INVOKABLE void copyText(const QString &text);
     Q_INVOKABLE QString clipboardText() const;
     /// Writes text to a file. Returns false when the file cannot be written.

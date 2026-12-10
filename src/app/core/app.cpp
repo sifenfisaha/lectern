@@ -692,10 +692,24 @@ QString App::thumbnail(const QString &path, int page) const
     return ThumbnailProvider::url(path, page);
 }
 
-void App::openUrl(const QUrl &url)
+namespace {
+
+bool opensInBrowser(const QUrl &url)
 {
     static const QStringList allowed{QStringLiteral("http"), QStringLiteral("https"), QStringLiteral("mailto")};
-    if (!allowed.contains(url.scheme().toLower())) {
+    return allowed.contains(url.scheme().toLower());
+}
+
+} // namespace
+
+QString App::addressToOpen(const QUrl &url) const
+{
+    return opensInBrowser(url) ? QString::fromLatin1(url.toEncoded()) : QString();
+}
+
+void App::openUrl(const QUrl &url)
+{
+    if (!opensInBrowser(url)) {
         toast(tr("Lectern does not open “%1” links.").arg(url.scheme()), QStringLiteral("error"));
         return;
     }
