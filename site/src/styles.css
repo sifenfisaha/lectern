@@ -585,6 +585,17 @@ h2 {
 	background: var(--bg-sunken);
 	align-items: start;
 }
+/* A picture larger than its cell, cut off by the cell's edge. On the element, --size sets its
+   width against the cell, and --x and --y move it. */
+.show.bleed {
+	overflow: hidden;
+	justify-items: start;
+}
+.show.bleed .window {
+	width: var(--size, 180%);
+	max-width: none;
+	translate: var(--x, 0) var(--y, 0);
+}
 .close-up {
 	aspect-ratio: 4 / 3;
 }
