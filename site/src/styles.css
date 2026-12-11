@@ -982,8 +982,40 @@ h2 {
 .shots figure:first-child {
 	border-left: 0;
 }
-.shots .window {
-	box-shadow: none;
+.shots .art {
+	height: auto;
+	border: 1px solid var(--rule);
+	border-radius: 6px;
+	background: var(--bg-sunken);
+	overflow: hidden;
+}
+.shots .art svg {
+	width: 100%;
+	height: auto;
+}
+.art .word {
+	font: 9px var(--mono, "JetBrains Mono", monospace);
+	fill: var(--ink-faint);
+}
+.art .word.strong {
+	fill: var(--ink);
+}
+.art .row {
+	fill: none;
+}
+.art .row.on {
+	fill: var(--bg-raised);
+	stroke: var(--rule-strong);
+}
+.art .hit {
+	fill: #ff922b;
+	opacity: 0.45;
+}
+.art .hit.now {
+	opacity: 1;
+}
+.art .track {
+	fill: var(--rule-strong);
 }
 figcaption {
 	margin-top: 14px;
