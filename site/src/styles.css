@@ -585,16 +585,255 @@ h2 {
 	background: var(--bg-sunken);
 	align-items: start;
 }
-/* A picture larger than its cell, cut off by the cell's edge. On the element, --size sets its
-   width against the cell, and --x and --y move it. */
+/* A cell whose picture is larger than it is and cut off by its edge. On the element, --x and --y
+   move the picture. */
 .show.bleed {
 	overflow: hidden;
 	justify-items: start;
 }
-.show.bleed .window {
-	width: var(--size, 180%);
-	max-width: none;
+
+/* ---- Lectern's window, drawn in HTML so it stays sharp at any size. It takes the theme the
+   site is showing, as the app's own window does. ---- */
+.app {
+	--app-chrome: #111214;
+	--app-bar: #17181b;
+	--app-view: #0b0c0e;
+	--app-edge: #26282d;
+	--app-paper: #17181b;
+	--app-ink: #dcdde1;
+	--app-text: #b9bbc2;
+	--app-faint: #6f727b;
+	--app-link: #9aa5ff;
+	display: grid;
+	grid-template-columns: 44px minmax(0, 1fr);
+	width: 920px;
+	height: 620px;
 	translate: var(--x, 0) var(--y, 0);
+	border: 1px solid color-mix(in srgb, var(--app-ink) 18%, transparent);
+	border-radius: 8px;
+	overflow: hidden;
+	background: var(--app-chrome);
+	box-shadow: var(--shadow);
+	color: var(--app-text);
+	font-size: 12px;
+	line-height: 1;
+	user-select: none;
+}
+[data-theme="light"] .app {
+	--app-chrome: #f6f6f4;
+	--app-bar: #ffffff;
+	--app-view: #e8e7e3;
+	--app-edge: #dddcd7;
+	--app-paper: #ffffff;
+	--app-ink: #1a1a1a;
+	--app-text: #4a4a47;
+	--app-faint: #9b9b96;
+	--app-link: #2b3fd6;
+}
+[data-theme="sepia"] .app {
+	--app-chrome: #efe4cb;
+	--app-bar: #f4ebd6;
+	--app-view: #ddd0b1;
+	--app-edge: #d2c39f;
+	--app-paper: #f4ecd8;
+	--app-ink: #4b3a2b;
+	--app-text: #6b5847;
+	--app-faint: #a3927a;
+	--app-link: #8a4a1f;
+}
+[data-theme="contrast"] .app {
+	--app-chrome: #000000;
+	--app-bar: #000000;
+	--app-view: #000000;
+	--app-edge: #ffffff;
+	--app-paper: #000000;
+	--app-ink: #ffffff;
+	--app-text: #ffffff;
+	--app-faint: #ffffff;
+	--app-link: #ffe600;
+	border-color: #ffffff;
+}
+.app svg {
+	width: 16px;
+	height: 16px;
+	fill: none;
+	stroke: currentColor;
+	stroke-width: 1.3;
+	stroke-linecap: round;
+	stroke-linejoin: round;
+}
+.app-rail {
+	display: flex;
+	flex-direction: column;
+	align-items: center;
+	gap: 6px;
+	padding-top: 9px;
+	border-right: 1px solid var(--app-edge);
+	color: var(--app-faint);
+}
+.app-rail span {
+	display: grid;
+	place-items: center;
+	width: 28px;
+	height: 28px;
+	border-radius: 7px;
+}
+.app-rail .app-logo {
+	margin-bottom: 8px;
+	background: var(--app-ink);
+}
+.app-logo::after {
+	content: "";
+	width: 14px;
+	height: 14px;
+	background: var(--app-chrome);
+	mask: url("mark.svg") center / contain no-repeat;
+}
+.app-main {
+	display: grid;
+	grid-template-rows: 36px 38px minmax(0, 1fr);
+	min-width: 0;
+}
+.app-tabs,
+.app-tools {
+	display: flex;
+	align-items: center;
+	gap: 4px;
+	padding: 0 10px;
+	border-bottom: 1px solid var(--app-edge);
+	white-space: nowrap;
+}
+.app-tools {
+	background: var(--app-bar);
+}
+.app-tab {
+	display: flex;
+	align-items: center;
+	gap: 7px;
+	height: 26px;
+	padding: 0 12px;
+	border-radius: 6px;
+	color: var(--app-faint);
+}
+.app-tab.on {
+	width: 232px;
+	background: var(--app-bar);
+	color: var(--app-ink);
+	font-weight: 500;
+}
+.app-tab em {
+	margin-left: auto;
+	font-style: normal;
+	color: var(--app-faint);
+}
+.app-plus {
+	padding: 0 8px;
+	font-size: 15px;
+	color: var(--app-faint);
+}
+.app-icon {
+	display: grid;
+	place-items: center;
+	width: 26px;
+	height: 26px;
+	border-radius: 6px;
+}
+.app-icon.dim {
+	color: var(--app-faint);
+}
+.app-icon.on {
+	background: color-mix(in srgb, var(--app-ink) 14%, transparent);
+	color: var(--app-ink);
+}
+.app-icon b {
+	font-size: 12px;
+	font-weight: 600;
+}
+.app-icon .u {
+	text-decoration: underline;
+	text-underline-offset: 2px;
+}
+.app-icon .s {
+	text-decoration: line-through;
+}
+.app-field {
+	display: grid;
+	place-items: center;
+	width: 34px;
+	height: 24px;
+	border: 1px solid var(--app-edge);
+	border-radius: 5px;
+	color: var(--app-ink);
+}
+.app-of {
+	margin-left: 4px;
+	color: var(--app-faint);
+}
+.app-group {
+	display: flex;
+	align-items: center;
+	gap: 2px;
+	margin-left: 96px;
+}
+.app-ink {
+	width: 12px;
+	height: 12px;
+	margin-left: 8px;
+	border-radius: 50%;
+	background: #ffd43b;
+}
+.app-view {
+	overflow: hidden;
+	padding: 14px 0 0 52px;
+	background: var(--app-view);
+}
+.app-page {
+	width: 640px;
+	height: 830px;
+	padding: 54px 56px;
+	background: var(--app-paper);
+	border: 1px solid var(--app-edge);
+	color: var(--app-ink);
+	font-family: Helvetica, Arial, sans-serif;
+}
+.app-title {
+	font-size: 23px;
+	font-weight: 700;
+	letter-spacing: -0.01em;
+	white-space: nowrap;
+}
+.app-cols {
+	display: grid;
+	grid-template-columns: 1fr 1fr;
+	gap: 26px;
+	margin-top: 26px;
+}
+.app-h {
+	margin: 20px 0 12px;
+	font-size: 14px;
+	font-weight: 700;
+}
+.app-h:first-child {
+	margin-top: 0;
+}
+.app-fill {
+	display: grid;
+	gap: 7px;
+	margin-bottom: 14px;
+}
+.app-fill i {
+	height: 5px;
+	border-radius: 2px;
+	background: color-mix(in srgb, var(--app-ink) 30%, transparent);
+}
+.app-fill .has-link {
+	background: linear-gradient(90deg, var(--app-link) 0 34%, color-mix(in srgb, var(--app-ink) 30%, transparent) 34%);
+}
+.app-picture {
+	display: block;
+	height: 96px;
+	margin: 4px 0 16px;
+	background: linear-gradient(120deg, #2f7de1, #8e2fb0 55%, #d63a3a);
 }
 .close-up {
 	aspect-ratio: 4 / 3;
@@ -1165,6 +1404,9 @@ footer .hatch {
 	}
 }
 @media (max-width: 620px) {
+	.app {
+		zoom: 0.72;
+	}
 	.head-row {
 		padding: 0 calc(var(--gutter) + 8px);
 		gap: 8px;
