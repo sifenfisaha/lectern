@@ -594,7 +594,8 @@ h2 {
 
 /* ---- Lectern's window, drawn in HTML so it stays sharp at any size. It takes the theme the
    site is showing, as the app's own window does. ---- */
-.app {
+.app,
+.app-crop {
 	--app-chrome: #111214;
 	--app-bar: #17181b;
 	--app-view: #0b0c0e;
@@ -604,6 +605,8 @@ h2 {
 	--app-text: #b9bbc2;
 	--app-faint: #6f727b;
 	--app-link: #9aa5ff;
+}
+.app {
 	display: grid;
 	grid-template-columns: 44px minmax(0, 1fr);
 	width: 920px;
@@ -619,7 +622,8 @@ h2 {
 	line-height: 1;
 	user-select: none;
 }
-[data-theme="light"] .app {
+[data-theme="light"] .app,
+[data-theme="light"] .app-crop {
 	--app-chrome: #f6f6f4;
 	--app-bar: #ffffff;
 	--app-view: #e8e7e3;
@@ -630,7 +634,8 @@ h2 {
 	--app-faint: #9b9b96;
 	--app-link: #2b3fd6;
 }
-[data-theme="sepia"] .app {
+[data-theme="sepia"] .app,
+[data-theme="sepia"] .app-crop {
 	--app-chrome: #efe4cb;
 	--app-bar: #f4ebd6;
 	--app-view: #ddd0b1;
@@ -641,7 +646,8 @@ h2 {
 	--app-faint: #a3927a;
 	--app-link: #8a4a1f;
 }
-[data-theme="contrast"] .app {
+[data-theme="contrast"] .app,
+[data-theme="contrast"] .app-crop {
 	--app-chrome: #000000;
 	--app-bar: #000000;
 	--app-view: #000000;
@@ -653,7 +659,8 @@ h2 {
 	--app-link: #ffe600;
 	border-color: #ffffff;
 }
-.app svg {
+.app svg,
+.app-crop svg {
 	width: 16px;
 	height: 16px;
 	fill: none;
@@ -782,10 +789,92 @@ h2 {
 	border-radius: 50%;
 	background: #ffd43b;
 }
+.app-body {
+	display: flex;
+	min-height: 0;
+}
 .app-view {
+	flex: 1;
+	min-width: 0;
 	overflow: hidden;
 	padding: 14px 0 0 52px;
 	background: var(--app-view);
+}
+/* The whole window, as wide as its cell. Its page sits in the middle of the view. */
+.app-whole {
+	width: 100%;
+	height: auto;
+	aspect-ratio: 1040 / 640;
+	translate: none;
+}
+.app-whole .app-view {
+	display: grid;
+	justify-content: center;
+	padding-left: 0;
+}
+.app-side {
+	flex: none;
+	width: 208px;
+	padding: 14px 12px;
+	border-right: 1px solid var(--app-edge);
+	background: var(--app-chrome);
+}
+.app-side-title {
+	margin-bottom: 12px;
+	font-size: 11px;
+	font-weight: 600;
+	color: var(--app-ink);
+}
+.app-entry {
+	margin-bottom: 12px;
+	padding-left: 9px;
+	border-left: 2px solid var(--c);
+	line-height: 1.35;
+	color: var(--app-ink);
+}
+.app-entry span {
+	display: block;
+	font-size: 10px;
+	color: var(--app-faint);
+}
+.app-text {
+	margin-bottom: 14px;
+	font: 11.5px/1.36 Georgia, "Times New Roman", serif;
+	text-align: justify;
+	hyphens: auto;
+	color: var(--app-ink);
+}
+.app-text mark {
+	background: color-mix(in srgb, #8ce99a 55%, transparent);
+	color: inherit;
+}
+.app-note {
+	display: inline-block;
+	margin-left: 12px;
+	vertical-align: -3px;
+	color: #40c057;
+}
+.app-note svg {
+	fill: currentColor;
+}
+.app-struck {
+	width: max-content;
+	padding-bottom: 7px;
+	background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 6' preserveAspectRatio='none'%3E%3Cpath d='M1 4c8-4 13 3 21 0s13-4 21-1 13 3 21-1 13-3 21 1 9 2 14 0' fill='none' stroke='%23fa5252' stroke-width='1.6' stroke-linecap='round'/%3E%3C/svg%3E") left bottom / 112% 6px no-repeat;
+}
+/* A close view of the page alone. */
+.app-crop {
+	aspect-ratio: 4 / 3;
+	overflow: hidden;
+	border: 1px solid color-mix(in srgb, var(--app-ink) 18%, transparent);
+	border-radius: 8px;
+	background: var(--app-view);
+	box-shadow: var(--shadow);
+	user-select: none;
+}
+.app-crop .app-page {
+	zoom: 1.04;
+	margin: -22px 0 0 -42px;
 }
 .app-page {
 	width: 640px;
@@ -1336,6 +1425,12 @@ footer .hatch {
 }
 
 @media (max-width: 960px) {
+	.app-whole {
+		zoom: 0.8;
+	}
+	.app-side {
+		display: none;
+	}
 	.nav a.wide {
 		display: none;
 	}
@@ -1406,6 +1501,12 @@ footer .hatch {
 @media (max-width: 620px) {
 	.app {
 		zoom: 0.72;
+	}
+	.app-whole {
+		zoom: 0.42;
+	}
+	.app-crop .app-page {
+		zoom: 0.74;
 	}
 	.head-row {
 		padding: 0 calc(var(--gutter) + 8px);
