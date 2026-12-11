@@ -12,7 +12,7 @@
 	<section class="stage field field-rows" aria-label="Lectern with a document open">
 		<figure class="window rise">
 			<img class="for-light" src="{{root}}img/reading.webp" width="1600" height="1000" alt="A two-column paper open in Lectern with a highlight, a red pen stroke and a note, and the list of annotations in the sidebar">
-			<img class="for-dark" src="{{root}}img/dark.webp" width="1600" height="1000" alt="A two-column paper open in Lectern's dark theme, its pages recoloured and its picture left as it was">
+			<img class="for-dark" src="{{root}}img/reading-dark.webp" width="1600" height="1000" alt="A two-column paper open in Lectern's dark theme with a highlight, a red pen stroke and a note, and the list of annotations in the sidebar">
 		</figure>
 	</section>
 
@@ -63,19 +63,19 @@
 			</dl>
 		</div>
 		<div class="show field field-cols-a">
-			<figure class="window rise"><img loading="lazy" src="{{root}}img/sepia.webp" width="1600" height="1000" alt="A paper in the sepia theme"></figure>
+			<figure class="window rise"><img class="for-light" loading="lazy" src="{{root}}img/sepia.webp" width="1600" height="1000" alt="A paper in the sepia theme"><img class="for-dark" loading="lazy" src="{{root}}img/dark.webp" width="1600" height="1000" alt="A paper in the dark theme, its pages recoloured and its picture left as it was"></figure>
 		</div>
 	</section>
 	<section class="band shots" aria-label="More of the reading view">
-		<figure><div class="window"><img loading="lazy" src="{{root}}img/grid.webp" width="1600" height="1000" alt="Four pages of a book shown in a grid"></div><figcaption><span class="label">Grid</span> Four pages at once.</figcaption></figure>
-		<figure><div class="window"><img loading="lazy" src="{{root}}img/search.webp" width="1600" height="1000" alt="Search results for a regular expression listed beside the page"></div><figcaption><span class="label">Search</span> Every match, listed beside the page.</figcaption></figure>
-		<figure><div class="window"><img loading="lazy" src="{{root}}img/library.webp" width="1600" height="1000" alt="The library, with a thumbnail and reading progress for each document"></div><figcaption><span class="label">Library</span> Each document opens where you stopped.</figcaption></figure>
+		<figure><div class="window"><img class="for-light" loading="lazy" src="{{root}}img/grid.webp" width="1600" height="1000" alt="Four pages of a book shown in a grid"><img class="for-dark" loading="lazy" src="{{root}}img/grid-dark.webp" width="1600" height="1000" alt="Four pages of a book shown in a grid"></div><figcaption><span class="label">Grid</span> Four pages at once.</figcaption></figure>
+		<figure><div class="window"><img class="for-light" loading="lazy" src="{{root}}img/search.webp" width="1600" height="1000" alt="Search results for a regular expression listed beside the page"><img class="for-dark" loading="lazy" src="{{root}}img/search-dark.webp" width="1600" height="1000" alt="Search results for a regular expression listed beside the page"></div><figcaption><span class="label">Search</span> Every match, listed beside the page.</figcaption></figure>
+		<figure><div class="window"><img class="for-light" loading="lazy" src="{{root}}img/library.webp" width="1600" height="1000" alt="The library, with a thumbnail and reading progress for each document"><img class="for-dark" loading="lazy" src="{{root}}img/library-dark.webp" width="1600" height="1000" alt="The library, with a thumbnail and reading progress for each document"></div><figcaption><span class="label">Library</span> Each document opens where you stopped.</figcaption></figure>
 	</section>
 	<div class="hatch" aria-hidden="true"></div>
 
 	<section class="band split flip" id="annotate">
 		<div class="show field field-cols-b">
-			<figure class="window close-up rise" style="--at: 62% 30%; --zoom: 1.9"><img loading="lazy" src="{{root}}img/reading.webp" width="1600" height="1000" alt="Close view of a page with a green highlight, a note marker and a red pen stroke under a heading"></figure>
+			<figure class="window close-up rise" style="--at: 62% 30%; --zoom: 1.9"><img class="for-light" loading="lazy" src="{{root}}img/reading.webp" width="1600" height="1000" alt="Close view of a page with a green highlight, a note marker and a red pen stroke under a heading"><img class="for-dark" loading="lazy" src="{{root}}img/reading-dark.webp" width="1600" height="1000" alt="Close view of a page with a green highlight, a note marker and a red pen stroke under a heading"></figure>
 		</div>
 		<div class="words pad">
 			<p class="label accent">Annotate</p>
@@ -108,12 +108,12 @@
 				<button type="button" role="tab" aria-selected="false" aria-controls="case-signatures" style="--a:#fcc2d7;--b:#d6336c"><strong>Signatures</strong><span>The result of checking each signature on a document.</span></button>
 			</div>
 			<div class="screen">
-				<figure class="window" id="case-flashcards" role="tabpanel"><img loading="lazy" src="{{root}}img/flashcards.webp" width="1600" height="1000" alt="A flashcard showing its answer, with buttons to grade it Again, Hard, Good or Easy"></figure>
-				<figure class="window" id="case-mindmap" role="tabpanel" hidden><img loading="lazy" src="{{root}}img/mindmap.webp" width="1600" height="1000" alt="A mind map built from a book's headings"></figure>
+				<figure class="window" id="case-flashcards" role="tabpanel"><img class="for-light" loading="lazy" src="{{root}}img/flashcards.webp" width="1600" height="1000" alt="A flashcard showing its answer, with buttons to grade it Again, Hard, Good or Easy"><img class="for-dark" loading="lazy" src="{{root}}img/flashcards-dark.webp" width="1600" height="1000" alt="A flashcard showing its answer, with buttons to grade it Again, Hard, Good or Easy"></figure>
+				<figure class="window" id="case-mindmap" role="tabpanel" hidden><img class="for-light" loading="lazy" src="{{root}}img/mindmap.webp" width="1600" height="1000" alt="A mind map built from a book's headings"><img class="for-dark" loading="lazy" src="{{root}}img/mindmap-dark.webp" width="1600" height="1000" alt="A mind map built from a book's headings"></figure>
 				<figure class="window" id="case-graph" role="tabpanel" hidden><img loading="lazy" src="{{root}}img/graph.webp" width="1600" height="1000" alt="A graph of six documents joined by their links"></figure>
-				<figure class="window" id="case-stats" role="tabpanel" hidden><img loading="lazy" src="{{root}}img/stats.webp" width="1600" height="1000" alt="Reading stats for one week: time read, pages, speed, streak and a chart by day"></figure>
-				<figure class="window" id="case-compare" role="tabpanel" hidden><img loading="lazy" src="{{root}}img/compare.webp" width="1600" height="1000" alt="Two versions of a memo side by side with the changed words marked"></figure>
-				<figure class="window" id="case-signatures" role="tabpanel" hidden><img loading="lazy" src="{{root}}img/signatures.webp" width="1600" height="1000" alt="The signatures panel showing the verdict on a signed document"></figure>
+				<figure class="window" id="case-stats" role="tabpanel" hidden><img class="for-light" loading="lazy" src="{{root}}img/stats.webp" width="1600" height="1000" alt="Reading stats for one week: time read, pages, speed, streak and a chart by day"><img class="for-dark" loading="lazy" src="{{root}}img/stats-dark.webp" width="1600" height="1000" alt="Reading stats for one week: time read, pages, speed, streak and a chart by day"></figure>
+				<figure class="window" id="case-compare" role="tabpanel" hidden><img class="for-light" loading="lazy" src="{{root}}img/compare.webp" width="1600" height="1000" alt="Two versions of a memo side by side with the changed words marked"><img class="for-dark" loading="lazy" src="{{root}}img/compare-dark.webp" width="1600" height="1000" alt="Two versions of a memo side by side with the changed words marked"></figure>
+				<figure class="window" id="case-signatures" role="tabpanel" hidden><img class="for-light" loading="lazy" src="{{root}}img/signatures.webp" width="1600" height="1000" alt="The signatures panel showing the verdict on a signed document"><img class="for-dark" loading="lazy" src="{{root}}img/signatures-dark.webp" width="1600" height="1000" alt="The signatures panel showing the verdict on a signed document"></figure>
 			</div>
 		</div>
 	</section>
