@@ -533,61 +533,31 @@ h2 {
 	color: var(--ink);
 	font-weight: 600;
 }
+/* Three small drawings of Lectern itself: its four page themes, an annotated passage, a flashcard. */
 .art {
-	height: 110px;
-	color: var(--rule-strong);
+	height: 112px;
 }
-.art-lines {
-	display: grid;
-	align-content: end;
-	gap: 12px;
-}
-.art-lines span {
-	height: 9px;
-	background: repeating-linear-gradient(90deg, var(--rule-strong) 0 2px, transparent 2px 3px);
-}
-.art-lines span:nth-child(1) {
-	width: 22%;
-	background: linear-gradient(90deg, var(--field-0), var(--field-2));
-}
-.art-lines span:nth-child(2) {
-	width: 58%;
-}
-.art-lines span:nth-child(3) {
-	width: 74%;
-}
-.art-lines span:nth-child(4) {
-	width: 92%;
-}
-.art-dots {
-	display: grid;
-	align-content: end;
-	gap: 12px;
-}
-.art-dots div {
-	display: flex;
-	gap: 10px;
-	width: max-content;
-	padding: 10px 16px;
-	border: 1px solid var(--rule-strong);
-	border-radius: 999px;
-}
-.art-dots div:last-child {
-	margin-left: 34px;
-}
-.art-dots i {
-	width: 14px;
-	height: 14px;
-	border-radius: 50%;
-	background: var(--c, transparent);
-	border: 1px solid var(--c, var(--rule-strong));
-}
-.art-graph svg {
+.art svg {
+	display: block;
 	height: 100%;
 	width: auto;
 	max-width: 100%;
 }
-.art-graph .hot {
+.art .edge {
+	fill: none;
+	stroke: var(--rule-strong);
+}
+.art .text {
+	fill: var(--rule-strong);
+}
+.art .text-strong {
+	fill: var(--ink-faint);
+}
+.art .card {
+	fill: var(--bg-raised);
+	stroke: var(--rule-strong);
+}
+.art .lit {
 	fill: var(--accent);
 }
 
