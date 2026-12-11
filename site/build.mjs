@@ -8,6 +8,7 @@ import { cpSync, mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs"
 import { dirname, join } from "node:path"
 import { fileURLToPath } from "node:url"
 import { marked } from "./vendor/marked.esm.js"
+import { windows } from "./window.mjs"
 
 const site = dirname(fileURLToPath(import.meta.url))
 const repo = join(site, "..")
@@ -149,7 +150,7 @@ const fields = [["rows", 11, false, 9], ["cols-a", 23, true, 8], ["cols-b", 41, 
 
 rmSync(dist, { recursive: true, force: true })
 mkdirSync(dist, { recursive: true })
-writeFileSync(join(dist, "styles.css"), readFileSync(join(src, "styles.css"), "utf8") + "\n/* ---- Fields, drawn by build.mjs ---- */\n" + fields
+writeFileSync(join(dist, "styles.css"), readFileSync(join(src, "styles.css"), "utf8") + "\n" + readFileSync(join(src, "app.css"), "utf8") + "\n/* ---- Fields, drawn by build.mjs ---- */\n" + fields
 	+ '[data-theme="contrast"] .field {\n\tbackground: var(--bg);\n}\n')
 cpSync(join(src, "site.js"), join(dist, "site.js"))
 for (const folder of ["fonts", "img"]) cpSync(join(src, folder), join(dist, folder), { recursive: true })
@@ -165,6 +166,7 @@ page("", {
 	content: fill(readFileSync(join(src, "home.html"), "utf8"), {
 		root: "",
 		version,
+		...windows,
 		release: `${releases}/tag/v${version}`,
 		download: `${releases}/download/v${version}`,
 	}),

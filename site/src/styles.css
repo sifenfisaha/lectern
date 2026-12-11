@@ -450,8 +450,15 @@ kbd {
 [data-theme="sepia"] .for-light {
 	display: block;
 }
+/* The window stands on the stage's lower edge, which cuts it off about half way down. */
 .stage {
-	padding: clamp(18px, 5vw, 64px) clamp(14px, 9vw, 128px);
+	padding: clamp(18px, 5vw, 64px) clamp(14px, 9vw, 128px) 0;
+	overflow: hidden;
+}
+.stage .app-whole {
+	margin-bottom: -24%;
+	border-bottom-left-radius: 0;
+	border-bottom-right-radius: 0;
 }
 
 /* ---- Five facts, in cells that share their rules ---- */
@@ -533,61 +540,31 @@ h2 {
 	color: var(--ink);
 	font-weight: 600;
 }
+/* Three small drawings of Lectern itself: its four page themes, an annotated passage, a flashcard. */
 .art {
-	height: 110px;
-	color: var(--rule-strong);
+	height: 112px;
 }
-.art-lines {
-	display: grid;
-	align-content: end;
-	gap: 12px;
-}
-.art-lines span {
-	height: 9px;
-	background: repeating-linear-gradient(90deg, var(--rule-strong) 0 2px, transparent 2px 3px);
-}
-.art-lines span:nth-child(1) {
-	width: 22%;
-	background: linear-gradient(90deg, var(--field-0), var(--field-2));
-}
-.art-lines span:nth-child(2) {
-	width: 58%;
-}
-.art-lines span:nth-child(3) {
-	width: 74%;
-}
-.art-lines span:nth-child(4) {
-	width: 92%;
-}
-.art-dots {
-	display: grid;
-	align-content: end;
-	gap: 12px;
-}
-.art-dots div {
-	display: flex;
-	gap: 10px;
-	width: max-content;
-	padding: 10px 16px;
-	border: 1px solid var(--rule-strong);
-	border-radius: 999px;
-}
-.art-dots div:last-child {
-	margin-left: 34px;
-}
-.art-dots i {
-	width: 14px;
-	height: 14px;
-	border-radius: 50%;
-	background: var(--c, transparent);
-	border: 1px solid var(--c, var(--rule-strong));
-}
-.art-graph svg {
+.art svg {
+	display: block;
 	height: 100%;
 	width: auto;
 	max-width: 100%;
 }
-.art-graph .hot {
+.art .edge {
+	fill: none;
+	stroke: var(--rule-strong);
+}
+.art .text {
+	fill: var(--rule-strong);
+}
+.art .text-strong {
+	fill: var(--ink-faint);
+}
+.art .card {
+	fill: var(--bg-raised);
+	stroke: var(--rule-strong);
+}
+.art .lit {
 	fill: var(--accent);
 }
 
@@ -615,6 +592,13 @@ h2 {
 	background: var(--bg-sunken);
 	align-items: start;
 }
+/* A cell whose picture is larger than it is and cut off by its edge. On the element, --x and --y
+   move the picture. */
+.show.bleed {
+	overflow: hidden;
+	justify-items: start;
+}
+
 .close-up {
 	aspect-ratio: 4 / 3;
 }
@@ -666,8 +650,40 @@ h2 {
 .shots figure:first-child {
 	border-left: 0;
 }
-.shots .window {
-	box-shadow: none;
+.shots .art {
+	height: auto;
+	border: 1px solid var(--rule);
+	border-radius: 6px;
+	background: var(--bg-sunken);
+	overflow: hidden;
+}
+.shots .art svg {
+	width: 100%;
+	height: auto;
+}
+.art .word {
+	font: 9px var(--mono, "JetBrains Mono", monospace);
+	fill: var(--ink-faint);
+}
+.art .word.strong {
+	fill: var(--ink);
+}
+.art .row {
+	fill: none;
+}
+.art .row.on {
+	fill: var(--bg-raised);
+	stroke: var(--rule-strong);
+}
+.art .hit {
+	fill: #ff922b;
+	opacity: 0.45;
+}
+.art .hit.now {
+	opacity: 1;
+}
+.art .track {
+	fill: var(--rule-strong);
 }
 figcaption {
 	margin-top: 14px;
@@ -741,9 +757,6 @@ figcaption .label {
 	padding: clamp(16px, 3vw, 40px);
 	border-left: 1px solid var(--rule);
 	background: var(--bg-sunken);
-}
-.screen .window {
-	box-shadow: none;
 }
 [hidden] {
 	display: none !important;
@@ -1108,13 +1121,6 @@ footer .hatch {
 	transition-delay: 0.18s;
 }
 /* Without scripts every picture of the viewer shows, one under the other. */
-.no-js [role="tabpanel"][hidden] {
-	display: block !important;
-}
-.no-js .screen {
-	gap: 16px;
-}
-
 @media (max-width: 960px) {
 	.nav a.wide {
 		display: none;
