@@ -411,7 +411,6 @@ kbd {
 	line-height: 1.06;
 	letter-spacing: -0.04em;
 	margin: 20px auto 22px;
-	text-wrap: balance;
 }
 .lede {
 	max-width: 38em;
@@ -1185,6 +1184,9 @@ footer .hatch {
 	}
 }
 @media (max-width: 620px) {
+	.hero h1 br {
+		display: none;
+	}
 	.head-row {
 		padding: 0 calc(var(--gutter) + 8px);
 		gap: 8px;
