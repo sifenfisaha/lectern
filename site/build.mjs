@@ -157,10 +157,10 @@ cpSync(join(repo, "docs", "screenshots"), join(dist, "docs", "screenshots"), { r
 for (const file of ["favicon.svg", "mark.svg"]) cpSync(join(src, file), join(dist, file))
 writeFileSync(join(dist, ".nojekyll"), "")
 
-const describe = "Lectern is a desktop PDF reader for long, careful reading. It keeps your highlights inside the PDF and turns what you read into flashcards, mind maps and a graph of your library."
+const describe = "Lectern is a PDF reader for Linux. It saves your highlights and notes inside the PDF, makes flashcards from the text you select, and never connects to the network."
 page("", {
 	root: "",
-	title: "Lectern, a PDF reader for long, careful reading",
+	title: "Lectern, a PDF reader for Linux",
 	description: describe,
 	content: fill(readFileSync(join(src, "home.html"), "utf8"), {
 		root: "",

@@ -1,8 +1,8 @@
 <div class="sheet">
 	<section class="hero pad">
-		<p class="label accent rise">PDF reader &nbsp;·&nbsp; Free software &nbsp;·&nbsp; Linux</p>
-		<h1 class="rise">Lectern:<br>reading that keeps what you learn</h1>
-		<p class="lede rise">Opens large PDFs quickly, saves your highlights inside the file, and turns what you read into flashcards, mind maps and a graph of your library.</p>
+		<p class="label accent rise">Lectern {{version}} &nbsp;·&nbsp; Free software &nbsp;·&nbsp; No account</p>
+		<h1 class="rise">A PDF reader for Linux<br>that saves your annotations in the file</h1>
+		<p class="lede rise">Lectern opens large PDFs quickly and writes your highlights, pen strokes and notes into the PDF. It makes flashcards from the text you select, and it never connects to the network.</p>
 		<div class="actions rise">
 			<a class="button" href="{{download}}/Lectern-{{version}}-x86_64.AppImage">Download for Linux</a>
 			<a class="button quiet" href="{{root}}docs/">Read the docs</a>
@@ -17,30 +17,30 @@
 	</section>
 
 	<section class="facts" aria-label="Lectern in five facts">
-		<div><p class="figure">3,000</p><p class="label">pages in one file, scrolled smoothly</p></div>
-		<div><p class="figure">0</p><p class="label">network connections of its own</p></div>
-		<div><p class="figure">4</p><p class="label">themes that recolour the page</p></div>
-		<div><p class="figure">1</p><p class="label">Lua file makes a plugin</p></div>
-		<div><p class="figure">GPL-3.0</p><p class="label">free software, no account</p></div>
+		<div><p class="figure">3,000</p><p class="label">pages in one PDF, and scrolling stays smooth</p></div>
+		<div><p class="figure">0</p><p class="label">network connections</p></div>
+		<div><p class="figure">4</p><p class="label">colour themes for the page</p></div>
+		<div><p class="figure">1</p><p class="label">Lua file per plugin</p></div>
+		<div><p class="figure">GPL-3.0</p><p class="label">licence, free to use and change</p></div>
 	</section>
 
 	<section class="band lead pad">
-		<h2 class="rise">Read it, mark it, remember it</h2>
+		<h2 class="rise">What Lectern does</h2>
 	</section>
 	<section class="band trio">
 		<a href="#read">
-			<p class="blurb"><strong>Read in the light you choose.</strong> Three layouts, four themes, pattern search, text from scans, and a voice that reads along.</p>
+			<p class="blurb"><strong>Read.</strong> Three page layouts, four themes, search with regular expressions, text recognition for scanned pages, and reading aloud.</p>
 			<div class="art art-lines" aria-hidden="true"><span></span><span></span><span></span><span></span></div>
 		</a>
 		<a href="#annotate">
-			<p class="blurb"><strong>Your marks live in the file.</strong> Highlights, ink and notes are standard PDF annotations, so they travel with the document.</p>
+			<p class="blurb"><strong>Annotate.</strong> Highlights, pen strokes and notes are saved as standard PDF annotations, so they stay with the file when you send it.</p>
 			<div class="art art-dots" aria-hidden="true">
 				<div><i style="--c:#ffd43b"></i><i></i><i style="--c:#8ce99a"></i><i></i><i style="--c:#74c0fc"></i><i></i></div>
 				<div><i></i><i style="--c:#faa2c1"></i><i></i><i style="--c:#b197fc"></i><i></i><i style="--c:#ffa94d"></i></div>
 			</div>
 		</a>
 		<a href="#study">
-			<p class="blurb"><strong>Turn pages into memory.</strong> Flashcards on a schedule, a mind map of each document, and a graph of your library.</p>
+			<p class="blurb"><strong>Study.</strong> Flashcards with spaced repetition, a mind map of each document, and a graph of your library.</p>
 			<div class="art art-graph" aria-hidden="true">
 				<svg viewBox="0 0 220 110" fill="none"><path d="M34 80 88 40l52 34 48-46M88 40l22-26M140 74l-30 24M34 80l-18-30" stroke="currentColor"/><g fill="currentColor"><circle cx="34" cy="80" r="5"/><circle cx="140" cy="74" r="5"/><circle cx="188" cy="28" r="4"/><circle cx="110" cy="14" r="3"/><circle cx="110" cy="98" r="3"/><circle cx="16" cy="50" r="3"/></g><circle class="hot" cx="88" cy="40" r="8"/></svg>
 			</div>
@@ -51,15 +51,15 @@
 	<section class="band split" id="read">
 		<div class="words pad">
 			<p class="label accent">Read</p>
-			<h2>Read in the light you choose</h2>
-			<p class="sub">The swatches at the top of this page are Lectern's four themes. They recolour the paper and the ink of a PDF and leave its pictures alone. Try them: this site does the same.</p>
+			<h2>Four themes, three layouts</h2>
+			<p class="sub">The four swatches at the top of this page are Lectern's themes. Each one recolours the paper and the text of a PDF and leaves the pictures as they are. Click one to see it on this site.</p>
 			<dl class="entries">
-				<div><dt>Three ways to lay out a document</dt><dd>One page at a time, a continuous scroll, or four pages in a grid. <kbd>Ctrl+1</kbd> <kbd>Ctrl+2</kbd> <kbd>Ctrl+3</kbd></dd></div>
-				<div><dt>Selection that respects columns</dt><dd>Dragging across a two-column paper selects one column, in reading order.</dd></div>
-				<div><dt>Search with patterns</dt><dd>Whole words, case, and regular expressions, with every match listed beside the page. <kbd>Ctrl+F</kbd></dd></div>
-				<div><dt>Scanned pages become text</dt><dd>Pages without text are recognised with Tesseract as you visit them, then cached.</dd></div>
-				<div><dt>Read aloud, word by word</dt><dd>The spoken word is highlighted as your system's voice reads. <kbd>Ctrl+Shift+R</kbd></dd></div>
-				<div><dt>Focus mode</dt><dd>Hides every menu and leaves the page. <kbd>F11</kbd></dd></div>
+				<div><dt>Three layouts</dt><dd>One page at a time, a continuous scroll, or four pages in a grid. <kbd>Ctrl+1</kbd> <kbd>Ctrl+2</kbd> <kbd>Ctrl+3</kbd></dd></div>
+				<div><dt>Selection by column</dt><dd>Dragging across a two-column paper selects one column at a time, in reading order.</dd></div>
+				<div><dt>Search</dt><dd>Match whole words, case or a regular expression. Every match is listed beside the page. <kbd>Ctrl+F</kbd></dd></div>
+				<div><dt>Text from scanned pages</dt><dd>Tesseract recognises a page that has no text when you open it, and Lectern caches the result.</dd></div>
+				<div><dt>Read aloud</dt><dd>Your system's voice reads the page, and Lectern highlights each word as it is spoken. <kbd>Ctrl+Shift+R</kbd></dd></div>
+				<div><dt>Focus mode</dt><dd>Hides everything except the page. <kbd>F11</kbd></dd></div>
 			</dl>
 		</div>
 		<div class="show field field-cols-a">
@@ -68,8 +68,8 @@
 	</section>
 	<section class="band shots" aria-label="More of the reading view">
 		<figure><div class="window"><img loading="lazy" src="{{root}}img/grid.webp" width="1600" height="1000" alt="Four pages of a book shown in a grid"></div><figcaption><span class="label">Grid</span> Four pages at once.</figcaption></figure>
-		<figure><div class="window"><img loading="lazy" src="{{root}}img/search.webp" width="1600" height="1000" alt="Search results for a regular expression listed beside the page"></div><figcaption><span class="label">Search</span> A pattern, every match listed.</figcaption></figure>
-		<figure><div class="window"><img loading="lazy" src="{{root}}img/library.webp" width="1600" height="1000" alt="The library, with a thumbnail and reading progress for each document"></div><figcaption><span class="label">Library</span> It remembers your place.</figcaption></figure>
+		<figure><div class="window"><img loading="lazy" src="{{root}}img/search.webp" width="1600" height="1000" alt="Search results for a regular expression listed beside the page"></div><figcaption><span class="label">Search</span> Every match, listed beside the page.</figcaption></figure>
+		<figure><div class="window"><img loading="lazy" src="{{root}}img/library.webp" width="1600" height="1000" alt="The library, with a thumbnail and reading progress for each document"></div><figcaption><span class="label">Library</span> Each document opens where you stopped.</figcaption></figure>
 	</section>
 	<div class="hatch" aria-hidden="true"></div>
 
@@ -79,14 +79,14 @@
 		</div>
 		<div class="words pad">
 			<p class="label accent">Annotate</p>
-			<h2>Your marks live in the file</h2>
-			<p class="sub">Highlights, pen strokes and notes are written into the PDF as standard annotations, not into a database beside it. Send the file to someone and your marks go with it.</p>
+			<h2>Annotations are saved in the PDF</h2>
+			<p class="sub">Lectern writes highlights, pen strokes and notes into the PDF as standard annotations. It keeps no separate database for them. If you send the file to someone, they get your annotations with it.</p>
 			<dl class="entries">
 				<div><dt>Highlight, underline, strike through</dt><dd>Six colours, as tools or on a selection. <kbd>H</kbd> <kbd>U</kbd> <kbd>S</kbd></dd></div>
 				<div><dt>Draw and write notes</dt><dd>A pen with five inks and a width you set, and notes pinned to the page. <kbd>D</kbd> <kbd>N</kbd></dd></div>
-				<div><dt>Undo, and a backup</dt><dd>Every mark can be undone. Lectern keeps one copy of each PDF as it was before the first change.</dd></div>
+				<div><dt>Undo and a backup</dt><dd>You can undo every annotation. Lectern also keeps one copy of each PDF as it was before the first change.</dd></div>
 				<div><dt>Attached files</dt><dd>Preview, open and save the files a PDF carries.</dd></div>
-				<div><dt>Digital signatures</dt><dd>Check a document's signatures, and sign with your own identity.</dd></div>
+				<div><dt>Digital signatures</dt><dd>Check the signatures on a document, or sign it with your own certificate.</dd></div>
 			</dl>
 		</div>
 	</section>
@@ -95,17 +95,17 @@
 	<section class="band" id="study">
 		<div class="lead left pad">
 			<p class="label accent">Study</p>
-			<h2>Turn pages into memory</h2>
-			<p class="sub">Reading is the first half. Lectern gives the second half the same care: recalling what you read, seeing its shape, and knowing how you spend your hours.</p>
+			<h2>Study what you read</h2>
+			<p class="sub">Lectern makes flashcards from the text you select and schedules them for review. It also draws a mind map of each document, links the PDFs in your library, and records how long you read.</p>
 		</div>
 		<div class="viewer" data-tabs data-hover>
 			<div class="cases" role="tablist" aria-label="Ways to study">
-				<button type="button" role="tab" aria-selected="true" aria-controls="case-flashcards" style="--a:#8ce99a;--b:#2f9e44"><strong>Flashcards</strong><span>From selected text, scheduled with spaced repetition. <kbd>Ctrl+E</kbd></span></button>
-				<button type="button" role="tab" aria-selected="false" aria-controls="case-mindmap" style="--a:#99e9f2;--b:#1098ad"><strong>Mind map</strong><span>A document's headings, highlights and notes, as one map.</span></button>
-				<button type="button" role="tab" aria-selected="false" aria-controls="case-graph" style="--a:#d0bfff;--b:#7048e8"><strong>Library graph</strong><span>Your PDFs joined by links, mentions and similarity.</span></button>
+				<button type="button" role="tab" aria-selected="true" aria-controls="case-flashcards" style="--a:#8ce99a;--b:#2f9e44"><strong>Flashcards</strong><span>Made from selected text and scheduled with spaced repetition. <kbd>Ctrl+E</kbd></span></button>
+				<button type="button" role="tab" aria-selected="false" aria-controls="case-mindmap" style="--a:#99e9f2;--b:#1098ad"><strong>Mind map</strong><span>One map of a document's headings, highlights and notes.</span></button>
+				<button type="button" role="tab" aria-selected="false" aria-controls="case-graph" style="--a:#d0bfff;--b:#7048e8"><strong>Library graph</strong><span>Your PDFs, linked by their links, mentions and similarity.</span></button>
 				<button type="button" role="tab" aria-selected="false" aria-controls="case-stats" style="--a:#ffec99;--b:#e8890c"><strong>Reading stats</strong><span>Time per page, speed, streaks and history.</span></button>
 				<button type="button" role="tab" aria-selected="false" aria-controls="case-compare" style="--a:#a5d8ff;--b:#1c7ed6"><strong>Compare</strong><span>Two versions side by side, with every change listed.</span></button>
-				<button type="button" role="tab" aria-selected="false" aria-controls="case-signatures" style="--a:#fcc2d7;--b:#d6336c"><strong>Signatures</strong><span>A document's signatures, checked.</span></button>
+				<button type="button" role="tab" aria-selected="false" aria-controls="case-signatures" style="--a:#fcc2d7;--b:#d6336c"><strong>Signatures</strong><span>The result of checking each signature on a document.</span></button>
 			</div>
 			<div class="screen">
 				<figure class="window" id="case-flashcards" role="tabpanel"><img loading="lazy" src="{{root}}img/flashcards.webp" width="1600" height="1000" alt="A flashcard showing its answer, with buttons to grade it Again, Hard, Good or Easy"></figure>
@@ -122,12 +122,12 @@
 	<section class="band split" id="extend">
 		<div class="words pad">
 			<p class="label accent">Extend</p>
-			<h2>Teach it a new trick</h2>
-			<p class="sub">A plugin is one Lua file. It adds commands, reacts to a page turn, reads the text and your annotations, and shows a panel. It runs in a sandbox with no access to files, processes or the network.</p>
+			<h2>Write a plugin in Lua</h2>
+			<p class="sub">A plugin is one Lua file. It can add commands, run when you turn a page, read the text and your annotations, and show a panel. Plugins run in a sandbox and cannot reach files, processes or the network.</p>
 			<dl class="entries">
-				<div><dt>Three plugins come with Lectern</dt><dd>Word count, reading time, and export of your highlights to Markdown.</dd></div>
-				<div><dt>A starter in one click</dt><dd>The plugin page writes a working plugin for you and lists the whole API beside it.</dd></div>
-				<div><dt>Every command by name</dt><dd>Plugin commands join Lectern's own in the palette. <kbd>Ctrl+K</kbd></dd></div>
+				<div><dt>Three plugins are included</dt><dd>Word count, reading time, and export of highlights to Markdown.</dd></div>
+				<div><dt>A starter plugin</dt><dd>The plugin page creates a working plugin and lists the whole API beside it.</dd></div>
+				<div><dt>Command palette</dt><dd>Plugin commands appear in the palette with Lectern's own. <kbd>Ctrl+K</kbd></dd></div>
 			</dl>
 			<p class="after"><a class="button quiet" href="{{root}}docs/plugins/">Read the plugin guide</a></p>
 		</div>
@@ -164,23 +164,23 @@
 	<div class="hatch" aria-hidden="true"></div>
 
 	<section class="band pad promise lead" aria-labelledby="promise">
-		<h2 id="promise">Private, portable and native</h2>
+		<h2 id="promise">How Lectern is built</h2>
 	</section>
-	<section class="band" aria-label="What Lectern promises">
+	<section class="band" aria-label="How Lectern is built">
 		<ul class="pledges">
 			<li>
-				<h3>Nothing leaves your machine</h3>
-				<p>Lectern makes no network connections and refuses any that a document or a plugin asks for. A web link opens in your browser, when you click it.</p>
+				<h3>No network access</h3>
+				<p>Lectern makes no network connections, and it refuses any that a document or a plugin requests. A web link opens in your browser, and only when you click it.</p>
 				<p class="chips"><span>No account</span><span>No telemetry</span><span>Sandboxed plugins</span></p>
 			</li>
 			<li>
-				<h3>Your work is not locked in</h3>
-				<p>Annotations are standard PDF objects inside the file. The library, history and flashcards are one SQLite database in your home folder.</p>
+				<h3>Open formats</h3>
+				<p>Annotations are standard PDF objects inside the file. The library, reading history and flashcards are in one SQLite database in your home folder.</p>
 				<p class="chips"><span>Standard annotations</span><span>One SQLite file</span></p>
 			</li>
 			<li>
-				<h3>Built like a tool, not a tab</h3>
-				<p>C++23 on Qt Quick, with Poppler as the PDF engine. It opens a 3,000-page book and scrolls it smoothly, and it fits half a laptop screen.</p>
+				<h3>A native application</h3>
+				<p>Lectern is written in C++23 with Qt Quick, and Poppler is its PDF engine. It opens a 3,000-page book, scrolls it smoothly, and works in half of a laptop screen.</p>
 				<p class="chips"><span>C++23</span><span>Qt Quick</span><span>Poppler</span><span>Wayland</span></p>
 			</li>
 		</ul>
@@ -191,10 +191,10 @@
 		<div class="words pad">
 			<p class="label accent">Install</p>
 			<h2>Install Lectern</h2>
-			<p class="sub">Lectern runs on Linux. The AppImage is one file for any recent x86-64 distribution: download it, make it executable and open it. It carries its own libraries and uses your system's graphics drivers.</p>
-			<p class="sub">On Arch Linux, one package recipe builds and installs it. Or build it from source in about five minutes.</p>
+			<p class="sub">The AppImage is a single file that runs on any recent x86-64 Linux distribution. Download it, make it executable and run it. It includes its own libraries and uses your system's graphics drivers.</p>
+			<p class="sub">On Arch Linux you can build a package with makepkg. You can also build from source, which takes about five minutes.</p>
 			<p class="after"><a class="button" href="{{download}}/Lectern-{{version}}-x86_64.AppImage">Download Lectern {{version}}</a> <a class="button quiet" href="{{release}}">Release notes</a></p>
-			<p class="after"><a class="more" href="{{root}}docs/building/">What the build needs</a></p>
+			<p class="after"><a class="more" href="{{root}}docs/building/">Build requirements</a></p>
 		</div>
 		<div class="show plain">
 			<div class="listing" data-tabs>

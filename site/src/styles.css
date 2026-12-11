@@ -411,6 +411,7 @@ kbd {
 	line-height: 1.06;
 	letter-spacing: -0.04em;
 	margin: 20px auto 22px;
+	text-wrap: balance;
 }
 .lede {
 	max-width: 38em;
