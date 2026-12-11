@@ -47,7 +47,7 @@ const fill = (template, values) => template.replace(/\{\{(\w+)\}\}/g, (_, key) =
 function page(path, values) {
 	const file = join(dist, path, "index.html")
 	mkdirSync(dirname(file), { recursive: true })
-	writeFileSync(file, fill(layout, { docsCurrent: "", ...values }))
+	writeFileSync(file, fill(layout, { docsCurrent: "", version, ...values }))
 }
 
 /// Where a link written in a guide leads on the site. `from` is the guide that holds it.
@@ -107,12 +107,54 @@ function pager(current) {
 	return `<nav class="pager" aria-label="Guides">${link(guides[at - 1], "Before")}${link(guides[at + 1], "Next")}</nav>`
 }
 
+/// The stripes of a `.field`, as one CSS background: bands, each cut into blocks that fade
+/// between the field's three greens. The same seed always draws the same field. `upright`
+/// gives columns, otherwise rows. Colours stay variables, so each theme tints its own.
+function field(seed, upright, bands) {
+	// Mulberry32: small, seeded, and good enough to scatter stripes.
+	const random = () => {
+		seed = (seed + 0x6d2b79f5) | 0
+		let t = Math.imul(seed ^ (seed >>> 15), 1 | seed)
+		t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t
+		return ((t ^ (t >>> 14)) >>> 0) / 4294967296
+	}
+	const tones = [["0", "1"], ["1", "0"], ["1", "2"], ["2", "1"], ["0", "1"], ["1", "1"], ["0", "2"]]
+	// A background position in percent is measured against the room the layer leaves over.
+	const at = (start, size) => (size >= 100 ? 0 : (start / (100 - size)) * 100).toFixed(2) + "%"
+	const layers = []
+	let across = 0
+	while (across < 100) {
+		let width = Math.min(100 - across, (100 / bands) * (0.6 + 1.1 * random()))
+		// The last band takes a sliver that would be left over.
+		if (100 - across - width < 50 / bands) width = 100 - across
+		const cuts = [0, 22 + 40 * random(), 100]
+		if (random() < 0.5) cuts.splice(2, 0, cuts[1] + (100 - cuts[1]) * (0.35 + 0.4 * random()))
+		for (let i = 0; i + 1 < cuts.length; ++i) {
+			const [from, to] = tones[Math.floor(random() * tones.length)]
+			const length = cuts[i + 1] - cuts[i]
+			// A hair wider and longer than its slot, so no seam shows between neighbours.
+			const w = (width + 0.2).toFixed(2) + "%", l = (length + 0.2).toFixed(2) + "%"
+			const turn = upright ? "0deg" : "90deg"
+			const place = upright ? `${at(across, width + 0.2)} ${at(cuts[i], length + 0.2)} / ${w} ${l}` : `${at(cuts[i], length + 0.2)} ${at(across, width + 0.2)} / ${l} ${w}`
+			layers.push(`linear-gradient(${turn}, var(--field-${from}), var(--field-${to})) ${place} no-repeat`)
+		}
+		across += width
+	}
+	// The mid green lies under every stripe, for the hair of room rounding can leave.
+	return [...layers, "var(--field-1)"].join(",\n\t\t")
+}
+const fields = [["rows", 11, false, 9], ["cols-a", 23, true, 8], ["cols-b", 41, true, 8]]
+	.map(([name, seed, upright, bands]) => `.field-${name} {\n\tbackground:\n\t\t${field(seed, upright, bands)};\n}\n`)
+	.join("")
+
 rmSync(dist, { recursive: true, force: true })
 mkdirSync(dist, { recursive: true })
-for (const file of ["styles.css", "site.js"]) cpSync(join(src, file), join(dist, file))
+writeFileSync(join(dist, "styles.css"), readFileSync(join(src, "styles.css"), "utf8") + "\n/* ---- Fields, drawn by build.mjs ---- */\n" + fields
+	+ '[data-theme="contrast"] .field {\n\tbackground: var(--bg);\n}\n')
+cpSync(join(src, "site.js"), join(dist, "site.js"))
 for (const folder of ["fonts", "img"]) cpSync(join(src, folder), join(dist, folder), { recursive: true })
 cpSync(join(repo, "docs", "screenshots"), join(dist, "docs", "screenshots"), { recursive: true })
-cpSync(join(src, "favicon.svg"), join(dist, "favicon.svg"))
+for (const file of ["favicon.svg", "mark.svg"]) cpSync(join(src, file), join(dist, file))
 writeFileSync(join(dist, ".nojekyll"), "")
 
 const describe = "Lectern is a desktop PDF reader for long, careful reading. It keeps your highlights inside the PDF and turns what you read into flashcards, mind maps and a graph of your library."
