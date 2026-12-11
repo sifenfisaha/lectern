@@ -200,6 +200,89 @@ const windows = {
 	windowAnnotate: `<div class="app-crop rise" role="img" aria-label="Close view of a page with a green highlight, a note marker and a red pen stroke under a heading">${paper(true)}</div>`,
 }
 
+// The six study views, each in Lectern's window with only its tab strip.
+const railIcons = ['<path d="M3 3v10M6.5 3v10M10 3.5l3 9.5"/>', '<path d="M3 13V8M8 13V3M13 13V6"/>', '<rect x="2.5" y="5" width="9" height="8" rx="1.5"/><path d="M5 3h7.5a1 1 0 0 1 1 1v6.5"/>',
+	'<circle cx="4" cy="11.5" r="1.7"/><circle cx="12" cy="11.5" r="1.7"/><circle cx="8" cy="4" r="1.7"/><path d="M7 5.5 5 10M9 5.5l2 4.5"/>', '<path d="M3 5h3a1.5 1.5 0 1 1 3 0h4v3a1.5 1.5 0 1 0 0 3v2.5H3z"/>']
+function caseWindow({ id, tab, at, label, body, hidden }) {
+	return `<div class="app app-case" id="case-${id}" role="tabpanel" aria-label="${label}"${hidden ? " hidden" : ""}>
+<div class="app-rail"><span class="app-logo"></span>${railIcons.map((d, i) => `<span${i === at ? ' class="on"' : ""}>${icon(d)}</span>`).join("")}</div>
+<div class="app-main">
+<div class="app-tabs"><span class="app-tab">Library</span><span class="app-tab on">${tab}<em>×</em></span><span class="app-plus">+</span></div>
+${body}
+</div>
+</div>`
+}
+const lines = (count, last) => filler(count, last)
+const cases = [
+	{
+		id: "flashcards", tab: "Flashcards", at: 2, label: "A flashcard showing its answer, with buttons to grade it Again, Hard, Good or Easy",
+		body: `<div class="v v-cards">
+<p class="v-head"><b>All decks</b><span>Study session</span></p>
+<div class="v-card"><p class="v-tag">Two Column Sample</p><p class="v-q">What does the quick brown fox jump over?</p><p class="v-a">The quick brown fox jumps over the lazy dog</p><p class="v-src">Two Column Sample, page 1</p></div>
+<p class="v-grades">${[["Again", "1 min", "#fa5252"], ["Hard", "5 min", "#ffa94d"], ["Good", "10 min", "#69db7c"], ["Easy", "14 days", "#74c0fc"]].map(([name, due, c]) => `<span style="--c:${c}"><b>${name}</b>${due}</span>`).join("")}</p>
+</div>`,
+	},
+	{
+		id: "mindmap", tab: "Mind map · The Lectern Handbook", at: 3, label: "A mind map built from a book's headings",
+		body: (() => {
+			// A tree that grows to the right, so its root and first branches are what the cell shows.
+			const branch = (y, text, c, kids) => {
+				const w = text.length * 6.6 + 22, x = 196
+				let out = `<path d="M150 200C176 200 170 ${y} ${x} ${y}" stroke="${c}"/><rect x="${x}" y="${y - 13}" width="${w}" height="26" rx="13" stroke="${c}" class="v-node"/><text x="${x + w / 2}" y="${y + 4}" text-anchor="middle" class="v-strong">${text}</text>`
+				kids.forEach((kid, i) => {
+					const ky = y + (i - (kids.length - 1) / 2) * 30, start = x + w, kx = start + 30, kw = kid.length * 5.6
+					out += `<path d="M${start} ${y}C${start + 18} ${y} ${start + 12} ${ky + 5} ${kx} ${ky + 5}h${kw}" stroke="${c}"/><text x="${kx}" y="${ky}" class="v-kid">${kid}</text>`
+				})
+				return out
+			}
+			return `<div class="v v-map"><p class="v-head"><b>The Lectern Handbook</b><span>22 headings · 1 highlight</span></p><svg class="v-draw" viewBox="0 0 560 400" aria-hidden="true">
+${branch(56, "1 The Reading Loop", "#ffd43b", ["1.1 Attention and Pace", "1.2 Measuring Time"])}
+${branch(152, "2 Memory", "#ff8787", ["2.1 Forgetting Curves", "2.2 Spaced Review"])}
+${branch(248, "3 Structure", "#b197fc", ["3.1 Outlines", "3.2 Mind Maps"])}
+${branch(344, "4 Listening", "#74c0fc", ["4.1 Speech Rate", "4.2 Following Along"])}
+<rect x="6" y="183" width="144" height="34" rx="17" class="v-root"/><text x="78" y="205" text-anchor="middle" class="v-strong">The Lectern Handbook</text>
+</svg></div>`
+		})(),
+	},
+	{
+		id: "graph", tab: "Graph", at: 3, label: "A graph of six documents joined by their links",
+		body: (() => {
+			const nodes = { fd: [200, 90, "Flashcard Design", "#63e6be"], rs: [120, 160, "Reading Speed", "#91a7ff"], sr: [176, 228, "Spaced Repetition", "#63e6be"], tb: [268, 196, "Typography Basics", "#748ffc"], cc: [338, 104, "Color And Contrast", "#748ffc"], mm: [196, 330, "Memory Models", "#38d9a9"] }
+			const edges = [["fd", "rs", 1], ["fd", "sr", 1], ["rs", "tb"], ["tb", "cc"], ["sr", "mm"]]
+			return `<div class="v v-graph"><div><p class="v-head"><b>Graph</b><span>6 documents · 7 connections</span></p><svg class="v-draw" viewBox="0 0 420 400" aria-hidden="true">
+${edges.map(([a, b, on]) => `<path d="M${nodes[a][0]} ${nodes[a][1]}L${nodes[b][0]} ${nodes[b][1]}" class="${on ? "v-edge on" : "v-edge"}"/>`).join("")}
+<circle cx="200" cy="90" r="11" class="v-ring"/>
+${Object.values(nodes).map(([x, y, name, c]) => `<circle cx="${x}" cy="${y}" r="6" fill="${c}"/><text x="${x}" y="${y + 22}" text-anchor="middle" class="v-kid">${name}</text>`).join("")}
+</svg></div>
+<div class="v-detail"><p class="v-tag">Document</p><p class="v-q">Flashcard Design</p><p class="v-src">1 page · opened today</p>
+<p class="v-tag">Links to 2</p><p class="v-link">Reading Speed</p><p class="v-link">Spaced Repetition</p>
+<p class="v-tag">Linked from 1</p><p class="v-link">Spaced Repetition</p></div></div>`
+		})(),
+	},
+	{
+		id: "stats", tab: "Reading stats", at: 1, label: "Reading stats for one week: time read, pages, speed, streak and a chart by day",
+		body: `<div class="v v-stats"><p class="v-head"><b>Reading stats</b><span>30 h 57 min across 7 documents</span></p>
+<p class="v-tiles">${[["Time read", "2 h 49 min", "Up 68% on last week"], ["Pages read", "125", "About 18 a day"], ["Reading speed", "203", "words a minute"], ["Streak", "10 days", "Longest 12 days"]].map(([name, value, note]) => `<span><i>${name}</i><b>${value}</b>${note}</span>`).join("")}</p>
+<div class="v-chart"><p class="v-tag">Reading time, by day</p><p class="v-bars">${[["Sat", 30], ["Sun", 12], ["Mon", 11], ["Tue", 18], ["Wed", 52], ["Thu", 20], ["Today", 100]].map(([day, h]) => `<span style="--h:${h}">${day}</span>`).join("")}</p></div></div>`,
+	},
+	{
+		id: "compare", tab: "Compare · Reading Room Memo", at: -1, label: "Two versions of a memo side by side with the changed words marked",
+		body: `<div class="v v-compare"><div class="v-changes"><p class="v-head"><b>Changes</b><span>2 of 4</span></p>
+<p class="v-change"><span>Changed · page 1</span>desks along the <del>north</del> <ins>east</ins> wall</p>
+<p class="v-change on"><span>Changed · page 1</span>lamps is <del>two</del> <ins>three</ins> thousand dollars</p>
+<p class="v-change"><span>Added · page 2</span><ins>A follow up meeting is planned</ins></p></div>
+<div class="v-pane"><p class="v-tag">v1.pdf</p>${lines(3, 100)}<p class="app-fill"><i></i><i class="v-del"></i><i style="width:70%"></i></p>${lines(4, 55)}${lines(3, 80)}</div>
+<div class="v-pane"><p class="v-tag">v2.pdf</p>${lines(3, 100)}<p class="app-fill"><i></i><i class="v-ins"></i><i style="width:70%"></i></p>${lines(4, 55)}<p class="app-fill"><i class="v-ins" style="--to:100%"></i><i class="v-ins" style="--to:100%;width:60%"></i></p></div></div>`,
+	},
+	{
+		id: "signatures", tab: "Two Column Sample", at: -1, label: "The signatures panel showing the verdict on a signed document",
+		body: `<div class="v v-sign"><div class="v-detail"><p class="v-tag">1 signature</p><p class="v-q">Test Signer</p><p class="v-verdict">Nothing has changed since it was signed</p>
+<p class="v-tag">Covers</p><p class="v-link">The whole document</p><p class="v-tag">Reason</p><p class="v-link">Approved for testing</p><p class="v-tag">Certificate</p><p class="v-link">Valid until 11 Dec 2031</p></div>
+<div class="app-view">${paper(false)}</div></div>`,
+	},
+]
+windows.cases = cases.map((c, i) => caseWindow({ ...c, hidden: i > 0 })).join("\n")
+
 const describe = "Lectern is a PDF reader for Linux. It saves your highlights and notes inside the PDF, makes flashcards from the text you select, and never connects to the network."
 page("", {
 	root: "",

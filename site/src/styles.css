@@ -1090,8 +1090,312 @@ figcaption .label {
 	border-left: 1px solid var(--rule);
 	background: var(--bg-sunken);
 }
-.screen .window {
+/* Each study view is Lectern's window, larger than the screen and cut off at its right and
+   lower edges, so what it shows is large enough to read. */
+.screen {
+	position: relative;
+	overflow: hidden;
+	min-height: 560px;
+	padding: 0;
+}
+.app-case {
+	position: absolute;
+	top: clamp(24px, 4vw, 48px);
+	left: clamp(20px, 4vw, 52px);
+	width: 760px;
+	height: 720px;
+	translate: none;
 	box-shadow: none;
+}
+.app-case .app-main {
+	grid-template-rows: 36px minmax(0, 1fr);
+}
+.app-case .app-tab.on {
+	width: auto;
+	min-width: 150px;
+}
+.app-rail .on {
+	background: color-mix(in srgb, var(--app-ink) 14%, transparent);
+	color: var(--app-ink);
+}
+.v {
+	min-height: 0;
+	padding: 22px 26px;
+	background: var(--app-view);
+	color: var(--app-text);
+	font-size: 12px;
+	line-height: 1.4;
+}
+.v-head {
+	margin-bottom: 20px;
+}
+.v-head b {
+	display: block;
+	font-size: 15px;
+	font-weight: 600;
+	color: var(--app-ink);
+}
+.v-head span {
+	font-size: 11px;
+	color: var(--app-faint);
+}
+.v-tag {
+	margin-bottom: 8px;
+	font: 500 9.5px var(--mono);
+	letter-spacing: 0.08em;
+	text-transform: uppercase;
+	color: var(--app-faint);
+}
+.v-q {
+	font-size: 16px;
+	font-weight: 600;
+	line-height: 1.3;
+	color: var(--app-ink);
+}
+.v-src {
+	margin-top: 6px;
+	font-size: 11px;
+	color: var(--app-faint);
+}
+.v-card {
+	width: 470px;
+	margin-top: 44px;
+	padding: 22px 24px;
+	border: 1px solid var(--app-edge);
+	border-radius: 10px;
+	background: var(--app-bar);
+}
+.v-a {
+	margin-top: 16px;
+	padding-top: 16px;
+	border-top: 1px solid var(--app-edge);
+	font-size: 14px;
+	color: var(--app-ink);
+}
+.v-card .v-src {
+	margin-top: 18px;
+}
+.v-grades {
+	display: grid;
+	grid-template-columns: repeat(4, 1fr);
+	gap: 8px;
+	width: 470px;
+	margin-top: 12px;
+}
+.v-grades span {
+	padding: 9px 12px;
+	border: 1px solid var(--app-edge);
+	border-radius: 8px;
+	background: var(--app-bar);
+	font-size: 10.5px;
+	color: var(--app-faint);
+}
+.v-grades b {
+	display: block;
+	font-size: 12px;
+	font-weight: 600;
+	color: var(--app-ink);
+}
+.v-grades b::before {
+	content: "";
+	display: inline-block;
+	width: 6px;
+	height: 6px;
+	margin-right: 6px;
+	border-radius: 50%;
+	background: var(--c);
+	vertical-align: 1px;
+}
+.v-draw {
+	display: block;
+	width: auto;
+	height: auto;
+	fill: none;
+	stroke-width: 1.5;
+}
+.app .v-draw {
+	height: auto;
+	stroke-width: 1.5;
+}
+.v-map .v-draw {
+	width: 600px;
+}
+.v-graph .v-draw {
+	width: 420px;
+}
+.v-draw text {
+	stroke: none;
+	font-family: inherit;
+}
+.v-strong {
+	fill: var(--app-ink);
+	font-size: 11.5px;
+	font-weight: 600;
+}
+.v-kid {
+	fill: var(--app-text);
+	font-size: 10.5px;
+}
+.v-node {
+	fill: var(--app-bar);
+}
+.v-root {
+	fill: color-mix(in srgb, #74c0fc 26%, var(--app-bar));
+	stroke: #74c0fc;
+}
+.v-edge {
+	stroke: var(--app-faint);
+	stroke-width: 1;
+}
+.v-edge.on {
+	stroke: #91a7ff;
+	stroke-width: 1.6;
+}
+.v-ring {
+	stroke: #63e6be;
+}
+.v-graph,
+.v-sign,
+.v-compare {
+	display: flex;
+	padding: 0;
+}
+.v-graph > div:first-child {
+	padding: 22px 0 0 26px;
+}
+.v-detail {
+	flex: none;
+	width: 200px;
+	padding: 22px 16px;
+	border-left: 1px solid var(--app-edge);
+	background: var(--app-chrome);
+}
+.v-sign .v-detail {
+	border-left: 0;
+	border-right: 1px solid var(--app-edge);
+}
+.v-detail .v-tag {
+	margin-top: 20px;
+}
+.v-detail .v-tag:first-child {
+	margin-top: 0;
+}
+.v-link {
+	margin-bottom: 6px;
+	color: var(--app-ink);
+}
+.v-verdict {
+	margin-top: 8px;
+	padding-left: 9px;
+	border-left: 2px solid #40c057;
+	color: var(--app-text);
+}
+.v-sign .app-view {
+	padding-left: 28px;
+}
+.v-tiles {
+	display: grid;
+	grid-template-columns: repeat(4, 128px);
+	gap: 10px;
+}
+.v-tiles span,
+.v-chart {
+	padding: 14px;
+	border: 1px solid var(--app-edge);
+	border-radius: 8px;
+	background: var(--app-bar);
+	font-size: 10.5px;
+	color: var(--app-faint);
+}
+.v-tiles i {
+	display: block;
+	font-style: normal;
+}
+.v-tiles b {
+	display: block;
+	margin: 8px 0 4px;
+	font-size: 19px;
+	font-weight: 600;
+	letter-spacing: -0.02em;
+	color: var(--app-ink);
+}
+.v-chart {
+	width: 542px;
+	margin-top: 10px;
+}
+.v-bars {
+	display: grid;
+	grid-template-columns: repeat(7, 1fr);
+	align-items: end;
+	height: 190px;
+	margin-top: 8px;
+	text-align: center;
+}
+.v-bars span {
+	display: grid;
+	align-content: end;
+	height: 100%;
+}
+.v-bars span::before {
+	content: "";
+	justify-self: center;
+	width: 18px;
+	height: calc(var(--h) * 1.5px);
+	margin-bottom: 8px;
+	border-radius: 3px 3px 0 0;
+	background: #748ffc;
+}
+.v-changes {
+	flex: none;
+	width: 190px;
+	padding: 22px 14px;
+	border-right: 1px solid var(--app-edge);
+	background: var(--app-chrome);
+}
+.v-change {
+	margin-bottom: 8px;
+	padding: 9px 10px;
+	border: 1px solid transparent;
+	border-radius: 7px;
+	color: var(--app-text);
+}
+.v-change.on {
+	border-color: var(--app-edge);
+	background: var(--app-bar);
+	color: var(--app-ink);
+}
+.v-change span {
+	display: block;
+	margin-bottom: 3px;
+	font-size: 10px;
+	color: var(--app-faint);
+}
+.v del {
+	color: #ff8787;
+}
+.v ins {
+	color: #69db7c;
+	text-decoration: none;
+}
+.v-pane {
+	flex: none;
+	width: 236px;
+	margin: 16px 0 0 14px;
+	padding: 22px 20px;
+	border: 1px solid var(--app-edge);
+	background: var(--app-paper);
+}
+.v-pane .v-tag {
+	margin-bottom: 18px;
+}
+.app-fill .v-del {
+	background: linear-gradient(90deg, color-mix(in srgb, var(--app-ink) 30%, transparent) 0 30%, #ff8787 30% 52%, color-mix(in srgb, var(--app-ink) 30%, transparent) 52%);
+}
+.app-fill .v-ins {
+	background: linear-gradient(90deg, color-mix(in srgb, var(--app-ink) 30%, transparent) 0 30%, #69db7c 30% var(--to, 56%), color-mix(in srgb, var(--app-ink) 30%, transparent) var(--to, 56%));
+}
+.app-fill .v-ins[style*="--to:100%"] {
+	background: #69db7c;
 }
 [hidden] {
 	display: none !important;
@@ -1457,10 +1761,15 @@ footer .hatch {
 }
 /* Without scripts every picture of the viewer shows, one under the other. */
 .no-js [role="tabpanel"][hidden] {
-	display: block !important;
+	display: grid !important;
 }
 .no-js .screen {
+	display: grid;
 	gap: 16px;
+	padding: 16px;
+}
+.no-js .app-case {
+	position: static;
 }
 
 @media (max-width: 960px) {
@@ -1543,6 +1852,9 @@ footer .hatch {
 	}
 	.app-whole {
 		zoom: 0.42;
+	}
+	.screen {
+		min-height: 400px;
 	}
 	.app-crop .app-page {
 		zoom: 0.74;
