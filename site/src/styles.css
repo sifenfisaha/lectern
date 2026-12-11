@@ -450,8 +450,15 @@ kbd {
 [data-theme="sepia"] .for-light {
 	display: block;
 }
+/* The window stands on the stage's lower edge, which cuts it off about half way down. */
 .stage {
-	padding: clamp(18px, 5vw, 64px) clamp(14px, 9vw, 128px);
+	padding: clamp(18px, 5vw, 64px) clamp(14px, 9vw, 128px) 0;
+	overflow: hidden;
+}
+.stage .app-whole {
+	margin-bottom: -24%;
+	border-bottom-left-radius: 0;
+	border-bottom-right-radius: 0;
 }
 
 /* ---- Five facts, in cells that share their rules ---- */
