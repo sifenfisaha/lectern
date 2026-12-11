@@ -1184,9 +1184,6 @@ footer .hatch {
 	}
 }
 @media (max-width: 620px) {
-	.hero h1 br {
-		display: none;
-	}
 	.head-row {
 		padding: 0 calc(var(--gutter) + 8px);
 		gap: 8px;
